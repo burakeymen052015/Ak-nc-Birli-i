@@ -98,11 +98,11 @@ class BattleScene extends Phaser.Scene{
   else {g.fillStyle(0x9a794a).fillRoundedRect(dir*8,-42,9,17,3);g.lineStyle(3,metal).lineBetween(dir*12,-48,dir*24,-64);g.lineStyle(2,0x765532).lineBetween(dir*12,-48,dir*12,-37);}
   c.add(g);
   const hpbg=this.add.rectangle(0,-82,30,4,0x30241e);const hp=this.add.rectangle(-15,-82,30,3,enemy?0xc45b50:0x80b96b).setOrigin(0,0.5);c.add([hpbg,hp]);
-  c.setSize(34,78);c.setData({type,enemy,dir,hp: type==='cavalry'?145:type==='swordsman'?110:75,max:type==='cavalry'?145:type==='swordsman'?110:75,attack: type==='cavalry'?23:type==='swordsman'?17:12,speed:type==='cavalry'?58:type==='archer'?31:38,cool:0,bar:hp,dead:false});
+  c.setSize(34,78);c.meta={type,enemy,dir,hp:type==='cavalry'?145:type==='swordsman'?110:75,max:type==='cavalry'?145:type==='swordsman'?110:75,attack:type==='cavalry'?23:type==='swordsman'?17:12,speed:type==='cavalry'?58:type==='archer'?31:38,cool:0,bar:hp,dead:false};
   return c;
  }
  build(type){if(this.gold< (type==='tower'?100:120)){this.toast('Altın yetersiz.');return;}if(this.buildings.filter(b=>b.type===type).length>=3){this.toast('Bu yapıdan en fazla üç tane kurabilirsin.');return;}this.gold-=type==='tower'?100:120;let x=type==='tower'?360+this.buildings.length*42:320+this.buildings.length*46;this.buildings.push({type,x,level:1});this.drawBuilding(x,type);this.updateHud();this.toast('Yapı tamamlandı.');}
- upgrade(){if(this.gold<150){this.toast('Geliştirme için 150 altın gerekli.');return;}this.gold-=150;this.playerHp=Math.min(1400,this.playerHp+150);this.units.forEach(u=>{u.setData('max',u.getData('max')+10);u.setData('hp',Math.min(u.getData('hp')+10,u.getData('max')))});this.toast('Birlikler ve kale güçlendirildi.');this.updateHud();}
+ upgrade(){if(this.gold<150){this.toast('Geliştirme için 150 altın gerekli.');return;}this.gold-=150;this.playerHp=Math.min(1400,this.playerHp+150);this.units.forEach(u=>{u.meta.max+=10;u.meta.hp=Math.min(u.meta.hp+10,u.meta.max)});this.toast('Birlikler ve kale güçlendirildi.');this.updateHud();}
  economyTick(){if(this.gameOver)return;this.gold+=12+this.buildings.filter(b=>b.type==='barracks').length*2;this.food=Math.min(200,this.food+5);this.updateHud();this.enemyClock++;if(this.enemyClock>=7){this.enemyClock=0;let types=['swordsman','archer','swordsman','cavalry'];this.recruit(types[(this.wave+this.enemyUnits.length)%types.length],true);if(this.wave<8)this.wave++;this.waveText.setText('SEFER  '+this.wave);}}
  updateHud(){this.goldText.setText('ALTIN  '+this.gold);this.foodText.setText('ERZAK  '+this.food);}
  toast(msg){this.notice.setText(msg);this.tweens.add({targets:this.notice,alpha:0,duration:1700,onComplete:()=>this.notice.setAlpha(1).setText('')});}
@@ -112,8 +112,8 @@ class BattleScene extends Phaser.Scene{
   this.units=this.units.filter(u=>u.active);this.enemyUnits=this.enemyUnits.filter(u=>u.active);
  }
  stepSide(side,foes,friendly,dt){
-  for(const u of side){if(!u.active)continue;let d=u.data;let target=foes.filter(f=>f.active).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];let baseX=friendly?1100:160;let dist=target?Math.abs(target.x-u.x):Math.abs(baseX-u.x);d.cool=Math.max(0,d.cool-dt);
-   if(target&&dist<=(d.type==='archer'?175:35)){if(d.cool<=0){d.cool=d.type==='archer'?1.35:0.85;let dmg=d.attack*(d.type==='cavalry'?1.25:1);target.setData('hp',target.getData('hp')-dmg);target.data.bar.width=Math.max(0,30*target.data.hp/target.data.max);this.hitFx((u.x+target.x)/2,GROUND-55,dmg);if(target.data.hp<=0){this.tweens.add({targets:target,alpha:0,angle:90,duration:280,onComplete:()=>target.destroy()});if(friendly)this.gold+=8;}}}
+  for(const u of side){if(!u.active)continue;let d=u.meta;let target=foes.filter(f=>f.active).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0];let baseX=friendly?1100:160;let dist=target?Math.abs(target.x-u.x):Math.abs(baseX-u.x);d.cool=Math.max(0,d.cool-dt);
+   if(target&&dist<=(d.type==='archer'?175:35)){if(d.cool<=0){d.cool=d.type==='archer'?1.35:0.85;let dmg=d.attack*(d.type==='cavalry'?1.25:1);target.meta.hp-=dmg;target.meta.bar.width=Math.max(0,30*target.meta.hp/target.meta.max);this.hitFx((u.x+target.x)/2,GROUND-55,dmg);if(target.meta.hp<=0){this.tweens.add({targets:target,alpha:0,angle:90,duration:280,onComplete:()=>target.destroy()});if(friendly)this.gold+=8;}}}
    else if(!target&&dist<24){if(d.cool<=0){d.cool=1.2;if(friendly){this.enemyHp-=d.attack*2;this.enemyBar.clear();this.enemyBar.fillStyle(0x241f1c).fillRoundedRect(0,0,190,12,5);this.enemyBar.fillStyle(0xa7473d).fillRoundedRect(2,2,186*Math.max(0,this.enemyHp/1000),8,4);}else{this.playerHp-=d.attack*2;this.playerBar.clear();this.playerBar.fillStyle(0x241f1c).fillRoundedRect(0,0,190,12,5);this.playerBar.fillStyle(0x668d54).fillRoundedRect(2,2,186*Math.max(0,this.playerHp/1000),8,4);}}}
    else {u.x+=d.dir*d.speed*dt;u.y=GROUND-12+Math.sin(this.tick*7+u.x*.05)*1.5;}
   }
