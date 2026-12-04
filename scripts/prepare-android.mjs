@@ -28,7 +28,7 @@ if (mainActivity) {
 }
 fs.writeFileSync(manifestPath, manifest);
 
-write('res/values/strings.xml', '<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">Akıncı Birliği</string></resources>\n');
+write('res/values/strings.xml', '<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">Akıncı Birliği</string><string name="title_activity_main">Akıncı Birliği</string></resources>\n');
 
 const foreground = '<?xml version="1.0" encoding="utf-8"?>\n' +
 '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">' +
