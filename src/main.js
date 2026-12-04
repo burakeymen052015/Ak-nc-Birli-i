@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import './style.css';
 
-const W=1280,H=720,FLOOR=555,LANES=[-54,-27,0,27,54],MAX_FRIENDS=18,MAX_ENEMIES=16;
+const W=1280,H=720,FLOOR=555,LANES=[-8,-4,0,4,8],MAX_FRIENDS=18,MAX_ENEMIES=16;
 const TYPES={
   sword:{name:'KILIÇLI',cost:42,food:7,hp:120,damage:19,speed:43,range:38,rate:.82},
   bow:{name:'OKÇU',cost:58,food:9,hp:78,damage:15,speed:32,range:190,rate:1.4},
