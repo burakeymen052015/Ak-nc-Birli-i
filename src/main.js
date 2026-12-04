@@ -8,10 +8,17 @@ const TYPES={
   horse:{name:'SÜVARİ',cost:92,food:15,hp:175,damage:29,speed:68,range:45,rate:.92}
 };
 class AkıncıScene extends Phaser.Scene{
- constructor(){super('battle');this.gold=210;this.food=110;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;this.friends=[];this.enemies=[];this.buildings=[];this.elapsed=0;this.enemyClock=0;this.paused=false;this.ended=false;}
+ constructor(){super('battle');this.resetState();}
+ init(data){this.startFresh=!!data?.fresh;}
+ resetState(){
+  this.gold=210;this.food=110;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;
+  this.friends=[];this.enemies=[];this.buildings=[];this.elapsed=0;this.enemyClock=0;this.paused=false;this.ended=false;
+  TYPES.sword.hp=120;TYPES.sword.damage=19;TYPES.bow.hp=78;TYPES.bow.damage=15;TYPES.horse.hp=175;TYPES.horse.damage=29;
+ }
  create(){
+  this.resetState();
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
-  this.hud();this.controls();this.makeBuilding('barracks',258);this.restoreProgress();
+  this.hud();this.controls();this.makeBuilding('barracks',258);if(!this.startFresh)this.restoreProgress();this.startFresh=false;
   this.time.addEvent({delay:1000,loop:true,callback:()=>this.economy()});
   this.time.addEvent({delay:2000,loop:true,callback:()=>this.saveProgress()});
 
@@ -193,12 +200,16 @@ class AkıncıScene extends Phaser.Scene{
   if(this.paused){this.shade=this.add.rectangle(640,360,W,H,0x111820,.78).setDepth(200).setInteractive().on('pointerdown',()=>this.pause());this.pauseText=this.add.text(640,340,'SEFER DURAKLATILDI',{fontSize:'34px',fontStyle:'bold',color:'#f1d79d',stroke:'#29231d',strokeThickness:6}).setOrigin(.5).setDepth(201);this.pauseText.setInteractive().on('pointerdown',()=>this.pause());}
   else{this.shade?.destroy();this.pauseText?.destroy();}
  }
+ startNewCampaign(){
+  try{localStorage.removeItem('akinci-birligi-save-v1');}catch(e){}
+  this.scene.restart({fresh:true});
+ }
  finish(win){
   if(this.ended)return;this.ended=true;this.add.rectangle(640,360,W,H,0x0d1419,.86).setDepth(300);
   this.add.text(640,285,win?'ZAFER! KALE FETHEDİLDİ':'KALE DÜŞTÜ',{fontSize:'42px',fontStyle:'bold',color:win?'#f1d17f':'#e28c7d',stroke:'#241c17',strokeThickness:7}).setOrigin(.5).setDepth(301);
   this.add.text(640,350,win?'Akıncılar yeni bir yurt kazandı.':'Birliklerini yeniden düzenleyip tekrar sefere çık.',{fontSize:'19px',color:'#f0e4c8'}).setOrigin(.5).setDepth(301);
   this.add.text(640,405,'Düşürülen düşman: '+this.kills,{fontSize:'16px',color:'#d9c7a3'}).setOrigin(.5).setDepth(301);
-  this.add.text(640,470,'YENİDEN SEFERE ÇIK',{fontSize:'19px',fontStyle:'bold',color:'#fff0c8',backgroundColor:'#465d43',padding:{x:24,y:14}}).setOrigin(.5).setDepth(302).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.scene.restart());
+  this.add.text(640,470,'YENİDEN SEFERE ÇIK',{fontSize:'19px',fontStyle:'bold',color:'#fff0c8',backgroundColor:'#465d43',padding:{x:24,y:14}}).setOrigin(.5).setDepth(302).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.startNewCampaign());
  }
 }
 new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#28333a',scene:[AkıncıScene],scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},render:{antialias:true,pixelArt:false},input:{activePointers:3}});
