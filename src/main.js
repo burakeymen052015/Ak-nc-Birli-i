@@ -46,8 +46,8 @@ class AkıncıScene extends Phaser.Scene{
  clearMenu(){this.menuObjects.forEach(o=>o?.destroy());this.menuObjects=[];if(this.musicFrame){this.musicFrame.remove();this.musicFrame=null;}}
  clearResult(){this.children.list.filter(o=>o.depth>=300&&o.depth<400).forEach(o=>o.destroy());}
  clearResultDom(){
-  if(this.resultDomLayout&&this.scale)this.scale.off('resize',this.resultDomLayout);
-  this.resultDom?.remove();this.resultDom=null;this.resultDomLayout=null;
+  (this.resultDomLayouts||[]).forEach(fn=>this.scale?.off('resize',fn));
+  this.resultDomLayouts=[];this.resultDom?.remove();this.resultDom=null;
  }
  createResultDomButton(x,y,w,h,label,onClick){
   const parent=document.getElementById('game');if(!parent||!this.game?.canvas)return;
@@ -66,7 +66,7 @@ class AkıncıScene extends Phaser.Scene{
    button.style.height=(h/H*canvas.height)+'px';
    button.style.fontSize=Math.max(14,h/H*canvas.height*.34)+'px';
   };
-  this.resultDomLayout=layout;this.scale.on('resize',layout);layout();
+  if(!this.resultDomLayouts)this.resultDomLayouts=[];this.resultDomLayouts.push(layout);this.scale.on('resize',layout);layout();
  }
  menuBackdrop(title,subtitle=''){
   const shade=this.add.rectangle(640,360,W,H,0x101820,.94).setDepth(400);this.menuObjects.push(shade);
