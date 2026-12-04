@@ -19,7 +19,8 @@ class AkıncıScene extends Phaser.Scene{
   TYPES.sword.hp=120;TYPES.sword.damage=19;TYPES.bow.hp=78;TYPES.bow.damage=15;TYPES.horse.hp=175;TYPES.horse.damage=29;
  }
  create(){
-  this.resetState();
+  this.clearResultDom();this.resetState();
+  this.events.once('shutdown',()=>this.clearResultDom());
   this.setBattlePaused(true);
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
   this.hud();this.controls();this.makeBuilding('barracks',258);if(!this.startFresh)this.restoreProgress();this.startFresh=false;
@@ -44,6 +45,29 @@ class AkıncıScene extends Phaser.Scene{
  }
  clearMenu(){this.menuObjects.forEach(o=>o?.destroy());this.menuObjects=[];if(this.musicFrame){this.musicFrame.remove();this.musicFrame=null;}}
  clearResult(){this.children.list.filter(o=>o.depth>=300&&o.depth<400).forEach(o=>o.destroy());}
+ clearResultDom(){
+  if(this.resultDomLayout&&this.scale)this.scale.off('resize',this.resultDomLayout);
+  this.resultDom?.remove();this.resultDom=null;this.resultDomLayout=null;
+ }
+ createResultDomButton(x,y,w,h,label,onClick){
+  const parent=document.getElementById('game');if(!parent||!this.game?.canvas)return;
+  if(!this.resultDom){this.resultDom=document.createElement('div');Object.assign(this.resultDom.style,{position:'absolute',inset:'0',pointerEvents:'none',zIndex:'1000'});parent.appendChild(this.resultDom);}
+  const button=document.createElement('button');
+  button.type='button';button.textContent=label;
+  Object.assign(button.style,{position:'absolute',transform:'translate(-50%,-50%)',display:'flex',alignItems:'center',justifyContent:'center',padding:'6px 12px',border:'2px solid #c5a36b',borderRadius:'10px',background:'#283c48',color:'#fff4d8',fontFamily:'Arial,Helvetica,sans-serif',fontWeight:'700',cursor:'pointer',pointerEvents:'auto',boxShadow:'0 3px 12px #0009',touchAction:'manipulation',whiteSpace:'nowrap'});
+  button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();onClick();});
+  this.resultDom.appendChild(button);
+  const layout=()=>{
+   if(!this.resultDom||!this.game?.canvas||!parent.isConnected)return;
+   const canvas=this.game.canvas.getBoundingClientRect(),box=parent.getBoundingClientRect();
+   button.style.left=(canvas.left-box.left+x/W*canvas.width)+'px';
+   button.style.top=(canvas.top-box.top+y/H*canvas.height)+'px';
+   button.style.width=(w/W*canvas.width)+'px';
+   button.style.height=(h/H*canvas.height)+'px';
+   button.style.fontSize=Math.max(14,h/H*canvas.height*.34)+'px';
+  };
+  this.resultDomLayout=layout;this.scale.on('resize',layout);layout();
+ }
  menuBackdrop(title,subtitle=''){
   const shade=this.add.rectangle(640,360,W,H,0x101820,.94).setDepth(400);this.menuObjects.push(shade);
   const p=this.add.graphics().setDepth(401);p.fillStyle(0x273438,.97).fillRoundedRect(220,58,840,600,20);p.lineStyle(3,0xc2a16a,.95).strokeRoundedRect(220,58,840,600,20);this.menuObjects.push(p);
@@ -303,12 +327,9 @@ class AkıncıScene extends Phaser.Scene{
   if(win)this.add.text(640,365,'+'+reward+' FETİH AKÇESİ  •  Yeni bölüm açıldı',{fontSize:'20px',fontStyle:'bold',color:'#f3d98e'}).setOrigin(.5).setDepth(301);
   this.add.text(640,405,'Düşürülen düşman: '+this.kills,{fontSize:'17px',color:'#e9d8b8'}).setOrigin(.5).setDepth(301);
   const next=win?Math.min(100,this.campaignLevel+1):this.campaignLevel;
-  const retry=this.add.rectangle(640,475,310,62,0x465d43,1).setDepth(302).setInteractive({useHandCursor:true});
-  this.add.text(640,475,win&&this.campaignLevel<100?'SONRAKİ BÖLÜM':'TEKRAR DENE',{fontSize:'21px',fontStyle:'bold',color:'#fff4d8'}).setOrigin(.5).setDepth(303);
-  retry.on('pointerdown',()=>this.scene.restart({battleLevel:next}));
-  const menuHit=this.add.rectangle(640,545,220,54,0x283c48,1).setDepth(302).setInteractive({useHandCursor:true});
-  this.add.text(640,545,'ANA MENÜ',{fontSize:'19px',fontStyle:'bold',color:'#fff4d8'}).setOrigin(.5).setDepth(303);
-  menuHit.on('pointerdown',()=>this.returnToMenu());
+  this.clearResultDom();
+  this.createResultDomButton(640,475,310,62,win&&this.campaignLevel<100?'SONRAKİ BÖLÜM':'TEKRAR DENE',()=>{this.clearResultDom();this.launchLevel(next);});
+  this.createResultDomButton(640,545,220,54,'ANA MENÜ',()=>{this.clearResultDom();this.returnToMenu();});
  }
 }
 new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#28333a',scene:[AkıncıScene],scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH,expandParent:false},resolution:Math.max(2,Math.min(window.devicePixelRatio||1,3)),render:{antialias:true,pixelArt:false,roundPixels:false,clearBeforeRender:true},input:{activePointers:3}});
