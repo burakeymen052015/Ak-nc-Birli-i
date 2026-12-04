@@ -1,0 +1,10 @@
+{
+  "appId": "com.burakeymen.akinci",
+  "appName": "Akıncı Birliği",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false
+  }
+}
