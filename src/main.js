@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import './style.css';
 
-const W=1280,H=720,FLOOR=555,LANES=[-8,-4,0,4,8],MAX_FRIENDS=18,MAX_ENEMIES=16;
+const W=1280,H=720,FLOOR=555,LANES=[0,0,0,0,0],MAX_FRIENDS=18,MAX_ENEMIES=16;
 const TYPES={
   sword:{name:'KILIÇLI',cost:42,food:7,hp:120,damage:19,speed:43,range:38,rate:.82},
   bow:{name:'OKÇU',cost:58,food:9,hp:78,damage:15,speed:32,range:190,rate:1.4},
@@ -13,7 +13,7 @@ class AkıncıScene extends Phaser.Scene{
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
   this.hud();this.controls();this.makeBuilding('barracks',258);
   this.time.addEvent({delay:1000,loop:true,callback:()=>this.economy()});
-  this.time.addEvent({delay:500,loop:true,callback:()=>this.enemyAI()});
+
   this.input.keyboard.on('keydown-ONE',()=>this.recruit('sword'));this.input.keyboard.on('keydown-TWO',()=>this.recruit('bow'));this.input.keyboard.on('keydown-THREE',()=>this.recruit('horse'));this.input.keyboard.on('keydown-SPACE',()=>this.pause());
   this.say('Sınır karakolu hazır. İlk birliğini yetiştir!');
  }
@@ -91,8 +91,12 @@ class AkıncıScene extends Phaser.Scene{
  recruit(type,enemy=false){
   if(this.ended)return;const spec=TYPES[type];
   if(!enemy&&(this.gold<spec.cost||this.food<spec.food)){this.say('Altın veya erzak kifayet etmiyor.');return;}
+  const team=enemy?this.enemies:this.friends;
+  if(team.length>=(enemy?MAX_ENEMIES:MAX_FRIENDS)){if(!enemy)this.say('Birlik safları dolu. Önce mevcut askerlerin ilerlesin.');return;}
   if(!enemy){this.gold-=spec.cost;this.food-=spec.food;this.refresh();}
-  const team=enemy?this.enemies:this.friends;if(team.length>=(enemy?MAX_ENEMIES:MAX_FRIENDS)){if(!enemy)this.say('Birlik safları dolu. Önce mevcut askerlerin ilerlesin.');return;}const lane=team.length%LANES.length,rank=Math.floor(team.length/LANES.length);const spawn=(enemy?1040:218)+(enemy?1:-1)*rank*48;const u=this.soldier(spawn,type,enemy,enemy?-1:1,lane);team.push(u);
+  const lane=team.length%LANES.length,rank=Math.floor(team.length/LANES.length);
+  const spawn=enemy?1035+lane*15+rank*46:185-lane*15-rank*46;
+  const u=this.soldier(spawn,type,enemy,enemy?-1:1,lane);team.push(u);
  }
  soldier(x,type,enemy,dir,lane=2){
   const s=TYPES[type],c=this.add.container(x,FLOOR-8+LANES[lane]).setDepth(30+Math.random()*2),cloth=enemy?0x8f4038:(type==='bow'?0x426d85:type==='horse'?0x7b663c:0x3f6b50),skin=0xd9ae86,legs=[];
@@ -127,13 +131,14 @@ class AkıncıScene extends Phaser.Scene{
  }
  economy(){if(this.ended)return;this.gold+=12+this.buildings.filter(b=>b.type==='barracks').length*3;this.food=Math.min(250,this.food+4+this.buildings.filter(b=>b.type==='barracks').length);this.refresh();}
  enemyAI(){
-  if(this.ended||this.paused)return;this.enemyClock++;if(this.enemyClock<8||this.enemies.length>=MAX_ENEMIES-2)return;this.enemyClock=0;
+  if(this.ended||this.paused||this.enemies.length>=MAX_ENEMIES-2)return;
   const kinds=this.wave<2?['sword']:this.wave<4?['sword','bow']:['sword','bow','horse'],count=this.wave<4?1:this.wave<8?2:3;
   for(let i=0;i<count;i++)this.recruit(Phaser.Utils.Array.GetRandom(kinds),true);
   this.wave++;this.waveText.setText('SEFER '+this.wave);this.enemyHint.setText('Düşman hücum ediyor');this.time.delayedCall(2400,()=>this.enemyHint?.setText('Yeni dalga hazırlanıyor'));
  }
  update(time,delta){
   if(this.paused||this.ended)return;const dt=Math.min(delta/1000,.04);this.elapsed+=dt;
+  this.enemyClock+=dt;if(this.enemyClock>=7&&this.enemies.length<MAX_ENEMIES-2){this.enemyClock=0;this.enemyAI();}
   this.fight(this.friends,this.enemies,true,dt);this.fight(this.enemies,this.friends,false,dt);this.towerFire(dt);
   this.friends=this.friends.filter(u=>u.active);this.enemies=this.enemies.filter(u=>u.active);
   if(this.enemyHp<=0)this.finish(true);else if(this.playerHp<=0)this.finish(false);
