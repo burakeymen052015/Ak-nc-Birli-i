@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import './style.css';
 
 const W=1280,H=720,FLOOR=555,LANES=[0,0,0,0,0],MAX_FRIENDS=18,MAX_ENEMIES=16;
+const PHI=1.618,TYPE_SCALE={body:14,section:Math.round(14*PHI),display:Math.round(14*PHI*PHI)};
 const TYPES={
   sword:{name:'KILIÇLI',cost:42,food:7,hp:120,damage:19,speed:43,range:38,rate:.82},
   bow:{name:'OKÇU',cost:58,food:9,hp:78,damage:15,speed:32,range:190,rate:1.4},
@@ -35,7 +36,7 @@ class AkıncıScene extends Phaser.Scene{
   g.fillStyle(0xa28c62,.7).fillEllipse(640,FLOOR+28,730,50);
   for(let i=0;i<180;i++){let x=Phaser.Math.Between(0,W),y=Phaser.Math.Between(FLOOR+8,H-8);g.lineStyle(1,i%3?0x465f3d:0xa49a60,.6).lineBetween(x,y,x+Phaser.Math.Between(-3,3),y-Phaser.Math.Between(3,8));}
   g.fillStyle(0x344432).fillRect(0,FLOOR+3,W,5);
-  this.add.text(640,22,'AKINCI BİRLİĞİ',{fontFamily:'Georgia',fontSize:'34px',fontStyle:'bold',color:'#f5dda0',stroke:'#2a241d',strokeThickness:6}).setOrigin(.5).setDepth(100);
+  this.add.text(640,22,'AKINCI BİRLİĞİ',{fontFamily:'Georgia',fontSize:`${TYPE_SCALE.display}px`,fontStyle:'bold',color:'#f5dda0',stroke:'#2a241d',strokeThickness:6}).setOrigin(.5).setDepth(100);
   this.add.text(640,55,'SINIR SEFERİ  •  01',{fontSize:'14px',fontStyle:'bold',color:'#fff0cf',letterSpacing:4}).setOrigin(.5).setDepth(100);
  }
  decor(){
@@ -61,7 +62,7 @@ class AkıncıScene extends Phaser.Scene{
  hud(){
   const panel=(x,y,w,h)=>{const p=this.add.graphics().setDepth(110);p.fillStyle(0x172027,.94).fillRoundedRect(x,y,w,h,12);p.lineStyle(2,0xb99758,.9).strokeRoundedRect(x,y,w,h,12);};
   panel(18,82,278,82);panel(984,82,278,82);
-  this.goldText=this.add.text(36,95,'✦ 210 ALTIN',{fontSize:'22px',fontStyle:'bold',color:'#f8d98f'}).setDepth(112);
+  this.goldText=this.add.text(36,95,'✦ 210 ALTIN',{fontSize:`${TYPE_SCALE.section}px`,fontStyle:'bold',color:'#f8d98f'}).setDepth(112);
   this.foodText=this.add.text(37,126,'ERZAK 110',{fontSize:'17px',color:'#e0e8d4'}).setDepth(112);
   this.waveText=this.add.text(1130,98,'SEFER 1',{fontSize:'21px',fontStyle:'bold',color:'#f5dda0'}).setOrigin(.5).setDepth(112);
   this.enemyHint=this.add.text(1130,128,'Düşman keşifte',{fontSize:'15px',color:'#f0d2c5'}).setOrigin(.5).setDepth(112);
