@@ -20,6 +20,7 @@ class AkıncıScene extends Phaser.Scene{
  }
  create(){
   this.resetState();
+  this.time.timeScale=0;this.tweens.timeScale=0;
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
   this.hud();this.controls();this.makeBuilding('barracks',258);if(!this.startFresh)this.restoreProgress();this.startFresh=false;
   this.paused=true;this.showMainMenu();
@@ -31,11 +32,11 @@ class AkıncıScene extends Phaser.Scene{
  }
 
  menuText(x,y,value,size=22,color='#f7e5bd',origin=.5){
-  const t=this.add.text(x,y,value,{fontFamily:'Georgia',fontSize:size+'px',fontStyle:'bold',color,stroke:'#211a15',strokeThickness:4,align:'center',wordWrap:{width:780}}).setOrigin(origin).setDepth(410);this.menuObjects.push(t);return t;
+  const t=this.add.text(x,y,value,{fontFamily:'Georgia, serif',fontSize:size+'px',fontStyle:'bold',color,stroke:'#211a15',strokeThickness:2,align:'center',wordWrap:{width:780}}).setOrigin(origin).setDepth(410);this.menuObjects.push(t);return t;
  }
  menuButton(x,y,w,label,fn,sub=''){
   const g=this.add.graphics().setDepth(408);g.fillStyle(0x1c2a2d,.97).fillRoundedRect(x-w/2,y-24,w,52,9);g.lineStyle(2,0xc5a36b,1).strokeRoundedRect(x-w/2,y-24,w,52,9);
-  const t=this.add.text(x,y-2,label,{fontFamily:'Georgia',fontSize:'18px',fontStyle:'bold',color:'#fff0cf'}).setOrigin(.5).setDepth(410);
+  const t=this.add.text(x,y-2,label,{fontFamily:'Georgia',fontSize:'20px',fontStyle:'bold',color:'#fff0cf'}).setOrigin(.5).setDepth(410);
   const hit=this.add.rectangle(x,y,w,52,0xffffff,0).setDepth(412).setInteractive({useHandCursor:true}).on('pointerdown',fn);this.menuObjects.push(g,t,hit);
   if(sub)this.menuText(x,y+31,sub,12,'#d8c49e');
  }
@@ -47,7 +48,7 @@ class AkıncıScene extends Phaser.Scene{
   this.menuText(640,102,title,34,'#f7dfaa');if(subtitle)this.menuText(640,139,subtitle,14,'#d9d1b9');
  }
  showMainMenu(){
-  this.clearMenu();this.menuBackdrop('AKINCI BİRLİĞİ','Bir uç beyliğinden büyük bir devlete uzanan sefer');
+  this.time.timeScale=0;this.tweens.timeScale=0;this.clearMenu();this.menuBackdrop('AKINCI BİRLİĞİ','Bir uç beyliğinden büyük bir devlete uzanan sefer');
   this.menuText(640,205,'100 BÖLÜMLÜK FETİH SEFERİ',20,'#d9c18c');
   this.menuText(640,244,'Fetih Akçesi: '+this.fetihAkcesi+'  •  Açık Bölüm: '+this.unlockedLevel+'/100',17,'#f3d98e');
   this.menuButton(640,315,350,'SEFERE DEVAM ET',()=>this.launchLevel(Math.min(this.unlockedLevel,100)));
@@ -56,19 +57,19 @@ class AkıncıScene extends Phaser.Scene{
   this.menuText(640,555,'Her fetihte Fetih Akçesi kazan; ordunu ve kaleni kuvvetlendir.',15,'#d6d0bd');
  }
  showCampaignMap(){
-  this.clearMenu();this.menuBackdrop('100 BÖLÜMLÜK SEFER HARİTASI','Her zafer bir sonraki kalenin yolunu açar.');
+  this.time.timeScale=0;this.tweens.timeScale=0;this.clearMenu();this.menuBackdrop('100 BÖLÜMLÜK SEFER HARİTASI','Her zafer bir sonraki kalenin yolunu açar.');
   const sx=430,sy=205,cw=47,ch=37;
   for(let n=1;n<=100;n++){
    const col=(n-1)%10,row=Math.floor((n-1)/10),x=sx+col*cw,y=sy+row*ch,open=n<=this.unlockedLevel,done=this.completedLevels.includes(n);
    const g=this.add.graphics().setDepth(408);g.fillStyle(done?0x6d8654:open?0x445c62:0x292e30,1).fillRoundedRect(x-19,y-14,38,28,5);g.lineStyle(1,done?0xd5c17e:open?0xbda06a:0x555555).strokeRoundedRect(x-19,y-14,38,28,5);
-   const t=this.add.text(x,y,String(n),{fontSize:'14px',fontStyle:'bold',color:open?'#fff0cf':'#858585'}).setOrigin(.5).setDepth(410);this.menuObjects.push(g,t);
+   const t=this.add.text(x,y,String(n),{fontSize:'17px',fontStyle:'bold',color:open?'#fff0cf':'#858585'}).setOrigin(.5).setDepth(410);this.menuObjects.push(g,t);
    if(open){const hit=this.add.rectangle(x,y,40,30,0xffffff,0).setDepth(412).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.launchLevel(n));this.menuObjects.push(hit);}
   }
   this.menuText(640,590,'Yeşil: Fethedildi  •  Açık: Sefer yapılabilir  •  Koyu: Kilitli',13,'#d9d1b9');
   this.menuButton(640,625,180,'ANA MENÜ',()=>this.showMainMenu());
  }
  showUpgrades(){
-  this.clearMenu();this.menuBackdrop('KARARGÂH GELİŞTİRMELERİ','Fetih Akçesi ile kalıcı yükseltmeler satın al.');
+  this.time.timeScale=0;this.tweens.timeScale=0;this.clearMenu();this.menuBackdrop('KARARGÂH GELİŞTİRMELERİ','Fetih Akçesi ile kalıcı yükseltmeler satın al.');
   this.menuText(640,184,'Mevcut Fetih Akçesi: '+this.fetihAkcesi,20,'#f3d98e');
   const rows=[['attack','HÜCUM TALİMİ','Dost askerlerin hasarı +%12',50+this.upgrades.attack*35],['armor','ZIRH VE TEÇHİZAT','Dost askerlerin dayanıklılığı +%12',50+this.upgrades.armor*35],['income','HAZİNE NİZAMI','Saniyelik altın geliri +3',65+this.upgrades.income*40],['fortress','KALE TAHKİMATI','Kale dayanıklılığı +250',75+this.upgrades.fortress*45]];
   rows.forEach((r,i)=>{const y=250+i*78;this.menuText(440,y,r[1],17,'#f7e5bd',0);this.menuText(440,y+24,r[2]+'  •  Seviye '+this.upgrades[r[0]],13,'#cfc8b5',0);this.menuButton(830,y+5,210,'GELİŞTİR • '+r[3]+' FA',()=>this.buyUpgrade(r[0],r[3]));});
@@ -80,7 +81,7 @@ class AkıncıScene extends Phaser.Scene{
   this.fetihAkcesi-=cost;this.upgrades[key]++;this.saveProgress();this.showUpgrades();
  }
  launchLevel(level){
-  this.clearResult();this.clearMenu();this.campaignLevel=Phaser.Math.Clamp(level,1,100);this.inBattle=true;this.paused=false;this.ended=false;
+  this.clearResult();this.clearMenu();this.time.timeScale=1;this.tweens.timeScale=1;this.campaignLevel=Phaser.Math.Clamp(level,1,100);this.inBattle=true;this.paused=false;this.ended=false;
   this.friends.forEach(u=>u.destroy());this.enemies.forEach(u=>u.destroy());this.friends=[];this.enemies=[];
   this.buildings.forEach(b=>b.c.destroy());this.buildings=[];this.makeBuilding('barracks',258);
   this.playerMaxHp=1500+this.upgrades.fortress*250;this.enemyMaxHp=1500+(this.campaignLevel-1)*65;
@@ -106,7 +107,7 @@ class AkıncıScene extends Phaser.Scene{
   Object.assign(frame.style,{position:'absolute',left:'64%',top:'67%',transform:'translate(-50%,-50%)',width:'300px',height:'169px',border:'2px solid #c5a36b',borderRadius:'8px',zIndex:'9999',background:'#000'});
   document.getElementById('game').appendChild(frame);this.musicFrame=frame;
  }
- closePauseMenu(){this.clearMenu();this.paused=false;this.inBattle=true;}
+ closePauseMenu(){this.clearMenu();this.paused=false;this.inBattle=true;this.time.timeScale=1;this.tweens.timeScale=1;}
  returnToMenu(){this.clearResult();this.paused=true;this.showMainMenu();}
 
  paintLand(){
@@ -281,7 +282,7 @@ class AkıncıScene extends Phaser.Scene{
  }
  refresh(){this.goldText.setText('✦ '+this.gold+' ALTIN');this.foodText.setText('ERZAK '+this.food);}
  say(msg){this.toast.setText(msg).setAlpha(1);this.tweens.killTweensOf(this.toast);this.tweens.add({targets:this.toast,alpha:0,delay:1800,duration:450});}
- pause(){if(this.ended)return;if(!this.paused){this.paused=true;this.showPauseMenu();}else this.closePauseMenu();}
+ pause(){if(this.ended)return;if(!this.paused){this.paused=true;this.time.timeScale=0;this.tweens.timeScale=0;this.showPauseMenu();}else this.closePauseMenu();}
  startNewCampaign(){
   try{localStorage.removeItem('akinci-birligi-save-v1');localStorage.removeItem('akinci-birligi-save-v2');}catch(e){}
   this.scene.restart({fresh:true});
@@ -299,4 +300,4 @@ class AkıncıScene extends Phaser.Scene{
   this.add.text(640,545,'ANA MENÜ',{fontSize:'17px',fontStyle:'bold',color:'#fff4d8',backgroundColor:'#283c48',padding:{x:20,y:10}}).setOrigin(.5).setDepth(302).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.returnToMenu());
  }
 }
-new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#28333a',scene:[AkıncıScene],scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},resolution:Math.min(window.devicePixelRatio||1,2),render:{antialias:true,pixelArt:false,roundPixels:false},input:{activePointers:3}});
+new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#28333a',scene:[AkıncıScene],scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH,expandParent:false},resolution:Math.min(window.devicePixelRatio||1,3),render:{antialias:true,pixelArt:false,roundPixels:false,clearBeforeRender:true},input:{activePointers:3}});
