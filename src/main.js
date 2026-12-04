@@ -11,8 +11,9 @@ class AkıncıScene extends Phaser.Scene{
  constructor(){super('battle');this.gold=210;this.food=110;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;this.friends=[];this.enemies=[];this.buildings=[];this.elapsed=0;this.enemyClock=0;this.paused=false;this.ended=false;}
  create(){
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
-  this.hud();this.controls();this.makeBuilding('barracks',258);
+  this.hud();this.controls();this.makeBuilding('barracks',258);this.restoreProgress();
   this.time.addEvent({delay:1000,loop:true,callback:()=>this.economy()});
+  this.time.addEvent({delay:2000,loop:true,callback:()=>this.saveProgress()});
 
   this.input.keyboard.on('keydown-ONE',()=>this.recruit('sword'));this.input.keyboard.on('keydown-TWO',()=>this.recruit('bow'));this.input.keyboard.on('keydown-THREE',()=>this.recruit('horse'));this.input.keyboard.on('keydown-SPACE',()=>this.pause());
   this.say('Sınır karakolu hazır. İlk birliğini yetiştir!');
@@ -128,6 +129,28 @@ class AkıncıScene extends Phaser.Scene{
   if(this.age>=3){this.say('Üçüncü çağın ötesine geçilemez.');return;}if(this.gold<280){this.say('Çağ atlamak için 280 altın gerekli.');return;}
   this.gold-=280;this.age++;Object.values(TYPES).forEach(t=>{t.hp+=this.age===2?10:15;t.damage+=this.age===2?3:4;});
   this.ageText.setText(this.age===2?'ÇAĞ II • UÇ BEYLİĞİ':'ÇAĞ III • GÜÇLÜ DEVLET');this.refresh();this.say('Yeni çağ başladı! Ordun güçlendi.');
+ }
+ saveProgress(){
+  try{
+   const data={gold:this.gold,food:this.food,wave:this.wave,age:this.age,kills:this.kills,playerHp:this.playerHp,enemyHp:this.enemyHp,enemyClock:this.enemyClock,buildings:this.buildings.map(b=>({type:b.type,x:b.x})),friends:this.friends.filter(u=>u.active&&!u.meta.dead).map(u=>({x:u.x,type:u.meta.type,hp:u.meta.hp,lane:u.meta.lane})),enemies:this.enemies.filter(u=>u.active&&!u.meta.dead).map(u=>({x:u.x,type:u.meta.type,hp:u.meta.hp,lane:u.meta.lane}))};
+   localStorage.setItem('akinci-birligi-save-v1',JSON.stringify(data));
+  }catch(e){}
+ }
+ restoreProgress(){
+  try{
+   const raw=localStorage.getItem('akinci-birligi-save-v1');if(!raw)return;
+   const d=JSON.parse(raw);if(!d||typeof d.gold!=='number')return;
+   this.gold=d.gold;this.food=d.food??110;this.wave=d.wave??1;this.age=d.age??1;this.kills=d.kills??0;this.playerHp=d.playerHp??1500;this.enemyHp=d.enemyHp??1500;this.enemyClock=d.enemyClock??0;
+   const bonusHp=this.age===2?10:this.age>=3?25:0,bonusDamage=this.age===2?3:this.age>=3?7:0;
+   Object.values(TYPES).forEach(t=>{t.hp=({sword:120,bow:78,horse:175}[Object.keys(TYPES).find(k=>TYPES[k]===t)])+bonusHp;t.damage=({sword:19,bow:15,horse:29}[Object.keys(TYPES).find(k=>TYPES[k]===t)])+bonusDamage;});
+   this.buildings.forEach(b=>b.c.destroy());this.buildings=[];
+   (d.buildings||[{type:'barracks',x:258}]).forEach(b=>this.makeBuilding(b.type,b.x));
+   (d.friends||[]).forEach(v=>{const u=this.soldier(v.x,v.type,false,1,v.lane??2);u.meta.hp=v.hp??u.meta.hp;this.friends.push(u);});
+   (d.enemies||[]).forEach(v=>{const u=this.soldier(v.x,v.type,true,-1,v.lane??2);u.meta.hp=v.hp??u.meta.hp;this.enemies.push(u);});
+   this.waveText.setText('SEFER '+this.wave);this.ageText.setText(this.age===1?'ÇAĞ I • SINIR BEYLİĞİ':this.age===2?'ÇAĞ II • UÇ BEYLİĞİ':'ÇAĞ III • GÜÇLÜ DEVLET');
+   this.refresh();this.paintBar(this.playerBar,this.playerHp/1500,false);this.paintBar(this.enemyBar,this.enemyHp/1500,true);
+   this.say('Önceki seferin kaydı yüklendi.');
+  }catch(e){}
  }
  economy(){if(this.ended)return;this.gold+=12+this.buildings.filter(b=>b.type==='barracks').length*3;this.food=Math.min(250,this.food+4+this.buildings.filter(b=>b.type==='barracks').length);this.refresh();}
  enemyAI(){
