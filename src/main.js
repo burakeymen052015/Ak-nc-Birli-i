@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import './style.css';
 
-const W=1280,H=720,FLOOR=555;
+const W=1280,H=720,FLOOR=555,LANES=[-54,-27,0,27,54],MAX_FRIENDS=18,MAX_ENEMIES=16;
 const TYPES={
   sword:{name:'KILIÇLI',cost:42,food:7,hp:120,damage:19,speed:43,range:38,rate:.82},
   bow:{name:'OKÇU',cost:58,food:9,hp:78,damage:15,speed:32,range:190,rate:1.4},
@@ -92,10 +92,10 @@ class AkıncıScene extends Phaser.Scene{
   if(this.ended)return;const spec=TYPES[type];
   if(!enemy&&(this.gold<spec.cost||this.food<spec.food)){this.say('Altın veya erzak kifayet etmiyor.');return;}
   if(!enemy){this.gold-=spec.cost;this.food-=spec.food;this.refresh();}
-  const u=this.soldier(enemy?1040:218,type,enemy,enemy?-1:1);(enemy?this.enemies:this.friends).push(u);
+  const team=enemy?this.enemies:this.friends;if(team.length>=(enemy?MAX_ENEMIES:MAX_FRIENDS)){if(!enemy)this.say('Birlik safları dolu. Önce mevcut askerlerin ilerlesin.');return;}const lane=team.length%LANES.length,rank=Math.floor(team.length/LANES.length);const spawn=(enemy?1040:218)+(enemy?1:-1)*rank*48;const u=this.soldier(spawn,type,enemy,enemy?-1:1,lane);team.push(u);
  }
- soldier(x,type,enemy,dir){
-  const s=TYPES[type],c=this.add.container(x,FLOOR-8).setDepth(30+Math.random()*2),cloth=enemy?0x8f4038:(type==='bow'?0x426d85:type==='horse'?0x7b663c:0x3f6b50),skin=0xd9ae86,legs=[];
+ soldier(x,type,enemy,dir,lane=2){
+  const s=TYPES[type],c=this.add.container(x,FLOOR-8+LANES[lane]).setDepth(30+Math.random()*2),cloth=enemy?0x8f4038:(type==='bow'?0x426d85:type==='horse'?0x7b663c:0x3f6b50),skin=0xd9ae86,legs=[];
   const shadow=this.add.ellipse(0,3,type==='horse'?60:34,10,0x172019,.38),body=this.add.container(0,0);
   if(type==='horse'){
    const horse=this.add.graphics();horse.fillStyle(0x644b36).fillEllipse(-3,-24,55,31);horse.fillStyle(0x75563c).fillEllipse(23,-37,24,24);horse.fillStyle(0x30271f).fillTriangle(27,-49,39,-54,35,-39);horse.fillStyle(0x4a3729).fillTriangle(-27,-28,-43,-40,-33,-17);body.add(horse);
@@ -110,7 +110,7 @@ class AkıncıScene extends Phaser.Scene{
    body.add(art);
   }
   c.add([shadow,body]);c.setSize(type==='horse'?70:42,100);
-  c.meta={type,enemy,dir,hp:s.hp,max:s.hp,damage:s.damage,speed:s.speed,range:s.range,cool:Phaser.Math.FloatBetween(.1,.8),body,legs,dead:false};
+  c.meta={type,enemy,dir,lane,laneY:LANES[lane],hp:s.hp,max:s.hp,damage:s.damage,speed:s.speed,range:s.range,cool:Phaser.Math.FloatBetween(.1,.8),body,legs,dead:false};
   this.tweens.add({targets:body,y:-1,duration:620,ease:'Sine.easeInOut',yoyo:true,repeat:-1});
   c.meta.walk=legs.map((leg,i)=>this.tweens.add({targets:leg,angle:i%2?24:-24,duration:190,ease:'Sine.easeInOut',yoyo:true,repeat:-1,paused:true}));
   return c;
@@ -127,8 +127,8 @@ class AkıncıScene extends Phaser.Scene{
  }
  economy(){if(this.ended)return;this.gold+=12+this.buildings.filter(b=>b.type==='barracks').length*3;this.food=Math.min(250,this.food+4+this.buildings.filter(b=>b.type==='barracks').length);this.refresh();}
  enemyAI(){
-  if(this.ended||this.paused)return;this.enemyClock++;if(this.enemyClock<Math.max(3,9-this.wave))return;this.enemyClock=0;
-  const kinds=this.wave<2?['sword']:this.wave<4?['sword','bow']:['sword','bow','horse'],count=this.wave<3?1:this.wave<6?2:3;
+  if(this.ended||this.paused)return;this.enemyClock++;if(this.enemyClock<8||this.enemies.length>=MAX_ENEMIES-2)return;this.enemyClock=0;
+  const kinds=this.wave<2?['sword']:this.wave<4?['sword','bow']:['sword','bow','horse'],count=this.wave<4?1:this.wave<8?2:3;
   for(let i=0;i<count;i++)this.recruit(Phaser.Utils.Array.GetRandom(kinds),true);
   this.wave++;this.waveText.setText('SEFER '+this.wave);this.enemyHint.setText('Düşman hücum ediyor');this.time.delayedCall(2400,()=>this.enemyHint?.setText('Yeni dalga hazırlanıyor'));
  }
@@ -139,11 +139,11 @@ class AkıncıScene extends Phaser.Scene{
   if(this.enemyHp<=0)this.finish(true);else if(this.playerHp<=0)this.finish(false);
  }
  fight(side,opponents,friendly,dt){
-  for(const u of side){if(!u.active||u.meta.dead)continue;const m=u.meta,target=opponents.filter(v=>v.active&&!v.meta.dead).sort((a,b)=>Math.abs(a.x-u.x)-Math.abs(b.x-u.x))[0],base=friendly?1080:180,dist=target?Math.abs(target.x-u.x):Math.abs(base-u.x);
+  for(const u of side){if(!u.active||u.meta.dead)continue;const m=u.meta,target=opponents.filter(v=>v.active&&!v.meta.dead).sort((a,b)=>(Math.abs(a.x-u.x)+Math.abs(a.meta.lane-m.lane)*95)-(Math.abs(b.x-u.x)+Math.abs(b.meta.lane-m.lane)*95))[0],base=friendly?1080:180,dist=target?Math.abs(target.x-u.x):Math.abs(base-u.x);
    m.cool=Math.max(0,m.cool-dt);
-   if(target&&dist<=m.range){m.walk.forEach(t=>t.pause());if(m.cool<=0){m.cool=TYPES[m.type].rate;this.strike(u,target,m);}}
+   if(target&&dist<=m.range+Math.abs(target.meta.lane-m.lane)*16){m.walk.forEach(t=>t.pause());if(m.cool<=0){m.cool=TYPES[m.type].rate;this.strike(u,target,m);}}
    else if(!target&&dist<30){m.walk.forEach(t=>t.pause());if(m.cool<=0){m.cool=1.1;if(friendly){this.enemyHp-=m.damage*2.1;this.paintBar(this.enemyBar,this.enemyHp/1500,true);}else{this.playerHp-=m.damage*2.1;this.paintBar(this.playerBar,this.playerHp/1500,false);}}}
-   else{m.walk.forEach(t=>t.resume());u.x+=m.dir*m.speed*dt;u.y=FLOOR-8+Math.sin(this.elapsed*8+u.x*.04)*1.2;}
+   else{const blocker=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<(m.type==='horse'?58:42)&&((v.x-u.x)*m.dir)>0);if(blocker){m.walk.forEach(t=>t.pause());}else{m.walk.forEach(t=>t.resume());u.x+=m.dir*m.speed*dt;}u.y=FLOOR-8+m.laneY+Math.sin(this.elapsed*8+u.x*.04)*1.2;}
   }
  }
  strike(attacker,target,m){
