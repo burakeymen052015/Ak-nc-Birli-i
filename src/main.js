@@ -40,6 +40,7 @@ class AkıncıScene extends Phaser.Scene{
   if(sub)this.menuText(x,y+31,sub,12,'#d8c49e');
  }
  clearMenu(){this.menuObjects.forEach(o=>o?.destroy());this.menuObjects=[];if(this.musicFrame){this.musicFrame.remove();this.musicFrame=null;}}
+ clearResult(){this.children.list.filter(o=>o.depth>=300&&o.depth<400).forEach(o=>o.destroy());}
  menuBackdrop(title,subtitle=''){
   const shade=this.add.rectangle(640,360,W,H,0x101820,.94).setDepth(400);this.menuObjects.push(shade);
   const p=this.add.graphics().setDepth(401);p.fillStyle(0x273438,.97).fillRoundedRect(220,58,840,600,20);p.lineStyle(3,0xc2a16a,.95).strokeRoundedRect(220,58,840,600,20);this.menuObjects.push(p);
@@ -79,7 +80,7 @@ class AkıncıScene extends Phaser.Scene{
   this.fetihAkcesi-=cost;this.upgrades[key]++;this.saveProgress();this.showUpgrades();
  }
  launchLevel(level){
-  this.clearMenu();this.campaignLevel=Phaser.Math.Clamp(level,1,100);this.inBattle=true;this.paused=false;this.ended=false;
+  this.clearResult();this.clearMenu();this.campaignLevel=Phaser.Math.Clamp(level,1,100);this.inBattle=true;this.paused=false;this.ended=false;
   this.friends.forEach(u=>u.destroy());this.enemies.forEach(u=>u.destroy());this.friends=[];this.enemies=[];
   this.buildings.forEach(b=>b.c.destroy());this.buildings=[];this.makeBuilding('barracks',258);
   this.playerMaxHp=1500+this.upgrades.fortress*250;this.enemyMaxHp=1500+(this.campaignLevel-1)*65;
@@ -106,7 +107,7 @@ class AkıncıScene extends Phaser.Scene{
   document.getElementById('game').appendChild(frame);this.musicFrame=frame;
  }
  closePauseMenu(){this.clearMenu();this.paused=false;this.inBattle=true;}
- returnToMenu(){this.paused=true;this.showMainMenu();}
+ returnToMenu(){this.clearResult();this.paused=true;this.showMainMenu();}
 
  paintLand(){
   const g=this.add.graphics();
