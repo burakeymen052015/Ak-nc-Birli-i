@@ -89,21 +89,21 @@ class AkıncıScene extends Phaser.Scene{
   this.paintBar(this.playerBar,1,false);this.paintBar(this.enemyBar,1,true);this.say('Bölüm '+this.campaignLevel+' başladı. Kale fethedilmelidir!');this.saveProgress();
  }
  showPauseMenu(){
-  this.clearMenu();this.menuBackdrop('SEFER DURAKLATILDI','Askerlerin beklemede. Marşlar sırayla çalabilir.');
-  this.menuButton(640,205,300,'SEFERE DÖN',()=>this.closePauseMenu());
-  this.menuButton(640,270,300,'ANA MENÜYE DÖN',()=>{this.paused=true;this.showMainMenu();});
-  this.menuText(640,345,'MEHTER LİSTESİ',18,'#f3d98e');
-  this.menuText(640,374,'Genç Osman  •  Hücum Marşı  •  Plevne Marşı',14,'#e6ddc9');
-  this.menuText(640,397,'Yelkenler Biçilecek  •  Eski Ordu Marşı',14,'#e6ddc9');
-  this.menuButton(640,455,300,'5 MARŞI SIRAYLA ÇAL',()=>this.startMarchPlaylist(),'Resmî YouTube oynatıcısı açılır; internet gerekir.');
-  this.menuText(640,545,'Marşlar Üstâd Kemânkeş kanalının videolarından oynatılır.',12,'#c7c0ad');
+  this.clearMenu();this.menuBackdrop('SEFER DURAKLATILDI','Sefer durdu; mehter marşları sırayla çalıyor.');
+  this.menuButton(445,245,270,'SEFERE DÖN',()=>this.closePauseMenu());
+  this.menuButton(445,325,270,'ANA MENÜYE DÖN',()=>{this.paused=true;this.showMainMenu();});
+  this.menuText(815,190,'MEHTER LİSTESİ',18,'#f3d98e');
+  this.menuText(815,225,'Genç Osman  •  Hücum Marşı',14,'#e6ddc9');
+  this.menuText(815,250,'Plevne  •  Yelkenler Biçilecek',14,'#e6ddc9');
+  this.menuText(815,275,'Eski Ordu Marşı',14,'#e6ddc9');
+  this.startMarchPlaylist();
  }
  startMarchPlaylist(){
   if(this.musicFrame){this.musicFrame.remove();this.musicFrame=null;}
   const frame=document.createElement('iframe');
   frame.src='https://www.youtube.com/embed/RAvm2pIC-Ig?playlist=hyZFB2CS38U,JJ01mUvSm04,FuqwJmPc_8I,xodr5o2Shck&autoplay=1&controls=1&rel=0';
   frame.title='Üstâd Kemânkeş mehter marşları';frame.allow='autoplay; encrypted-media; picture-in-picture';frame.referrerPolicy='strict-origin-when-cross-origin';
-  Object.assign(frame.style,{position:'absolute',left:'50%',top:'72%',transform:'translate(-50%,-50%)',width:'320px',height:'180px',border:'2px solid #c5a36b',borderRadius:'8px',zIndex:'9999',background:'#000'});
+  Object.assign(frame.style,{position:'absolute',left:'64%',top:'67%',transform:'translate(-50%,-50%)',width:'300px',height:'169px',border:'2px solid #c5a36b',borderRadius:'8px',zIndex:'9999',background:'#000'});
   document.getElementById('game').appendChild(frame);this.musicFrame=frame;
  }
  closePauseMenu(){this.clearMenu();this.paused=false;this.inBattle=true;}
