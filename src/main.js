@@ -10,7 +10,7 @@ const TYPES={
 };
 class AkıncıScene extends Phaser.Scene{
  constructor(){super('battle');this.resetState();}
- init(data){this.startFresh=!!data?.fresh;}
+ init(data){this.startFresh=!!data?.fresh;this.requestedLevel=Number.isInteger(data?.battleLevel)?data.battleLevel:null;}
  resetState(){
   this.gold=210;this.food=110;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;
   this.friends=[];this.enemies=[];this.buildings=[];this.elapsed=0;this.enemyClock=0;this.paused=false;this.ended=false;
@@ -23,7 +23,8 @@ class AkıncıScene extends Phaser.Scene{
   this.setBattlePaused(true);
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
   this.hud();this.controls();this.makeBuilding('barracks',258);if(!this.startFresh)this.restoreProgress();this.startFresh=false;
-  this.paused=true;this.showMainMenu();
+  this.paused=true;
+  if(this.requestedLevel!==null){const level=this.requestedLevel;this.requestedLevel=null;this.launchLevel(level);}else this.showMainMenu();
   this.time.addEvent({delay:1000,loop:true,callback:()=>this.economy()});
   this.time.addEvent({delay:2000,loop:true,callback:()=>this.saveProgress()});
 
@@ -302,8 +303,12 @@ class AkıncıScene extends Phaser.Scene{
   if(win)this.add.text(640,365,'+'+reward+' FETİH AKÇESİ  •  Yeni bölüm açıldı',{fontSize:'20px',fontStyle:'bold',color:'#f3d98e'}).setOrigin(.5).setDepth(301);
   this.add.text(640,405,'Düşürülen düşman: '+this.kills,{fontSize:'17px',color:'#e9d8b8'}).setOrigin(.5).setDepth(301);
   const next=win?Math.min(100,this.campaignLevel+1):this.campaignLevel;
-  this.add.text(640,475,win&&this.campaignLevel<100?'SONRAKİ BÖLÜM':'TEKRAR DENE',{fontSize:'19px',fontStyle:'bold',color:'#fff4d8',backgroundColor:'#465d43',padding:{x:24,y:13}}).setOrigin(.5).setDepth(302).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.launchLevel(next));
-  this.add.text(640,545,'ANA MENÜ',{fontSize:'17px',fontStyle:'bold',color:'#fff4d8',backgroundColor:'#283c48',padding:{x:20,y:10}}).setOrigin(.5).setDepth(302).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.returnToMenu());
+  const retry=this.add.rectangle(640,475,310,62,0x465d43,1).setDepth(302).setInteractive({useHandCursor:true});
+  this.add.text(640,475,win&&this.campaignLevel<100?'SONRAKİ BÖLÜM':'TEKRAR DENE',{fontSize:'21px',fontStyle:'bold',color:'#fff4d8'}).setOrigin(.5).setDepth(303);
+  retry.on('pointerdown',()=>this.scene.restart({battleLevel:next}));
+  const menuHit=this.add.rectangle(640,545,220,54,0x283c48,1).setDepth(302).setInteractive({useHandCursor:true});
+  this.add.text(640,545,'ANA MENÜ',{fontSize:'19px',fontStyle:'bold',color:'#fff4d8'}).setOrigin(.5).setDepth(303);
+  menuHit.on('pointerdown',()=>this.returnToMenu());
  }
 }
 new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#28333a',scene:[AkıncıScene],scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH,expandParent:false},resolution:Math.max(2,Math.min(window.devicePixelRatio||1,3)),render:{antialias:true,pixelArt:false,roundPixels:false,clearBeforeRender:true},input:{activePointers:3}});
