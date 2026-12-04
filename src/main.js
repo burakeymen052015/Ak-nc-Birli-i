@@ -25,7 +25,7 @@ class AkıncıScene extends Phaser.Scene{
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
   this.hud();this.controls();this.makeBuilding('barracks',258);if(!this.startFresh)this.restoreProgress();this.startFresh=false;
   this.paused=true;
-  if(this.requestedLevel!==null){const level=this.requestedLevel;this.requestedLevel=null;this.launchLevel(level);}else this.showMainMenu();
+  if(this.requestedLevel!==null){const level=this.requestedLevel;this.requestedLevel=null;this.launchLevel(level);}else this.launchLevel(this.unlockedLevel);
   this.time.addEvent({delay:1000,loop:true,callback:()=>this.economy()});
   this.time.addEvent({delay:2000,loop:true,callback:()=>this.saveProgress()});
 
@@ -118,7 +118,7 @@ class AkıncıScene extends Phaser.Scene{
  showPauseMenu(){
   this.setBattlePaused(true);this.clearMenu();this.menuBackdrop('SEFER DURAKLATILDI','Sefer durdu; mehter marşları sırayla çalıyor.');
   this.menuButton(445,245,270,'SEFERE DÖN',()=>this.closePauseMenu());
-  this.menuButton(445,325,270,'ANA MENÜYE DÖN',()=>{this.paused=true;this.showMainMenu();});
+  this.menuButton(445,325,270,'SEFERİ YENİDEN BAŞLAT',()=>this.launchLevel(this.campaignLevel));
   this.menuText(815,190,'MEHTER LİSTESİ',18,'#f3d98e');
   this.menuText(815,225,'Genç Osman  •  Hücum Marşı',14,'#e6ddc9');
   this.menuText(815,250,'Plevne  •  Yelkenler Biçilecek',14,'#e6ddc9');
