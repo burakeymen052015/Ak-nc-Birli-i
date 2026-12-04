@@ -1,17 +1,26 @@
 # Akıncı Birliği
 
-Phaser 3 + Vite ile geliştirilen özgün 2D kale savaşı oyunu.
+Özgün, 2D yan görünüşlü kale-kale strateji oyunu. Oyuncu soldaki sınır kalesini geliştirir; asker yetiştirip sağdaki düşman kalesine hücum ederken düşman da karşı saldırılar düzenler.
 
-## Çalıştırma
-`npm install`
-`npm run dev`
+## Teknoloji
+- Phaser 3
+- Vite
+- JavaScript
 
-## İlk oynanabilir dilim
-- Sol tarafta oyuncu kalesi, sağ tarafta düşman kalesi.
-- Kılıçlı, okçu ve süvari birlikleri.
-- Birliklerin otomatik ilerlemesi, hedef seçmesi ve çatışması.
-- Altın/erzak ekonomisi, kışla ve kule inşası.
-- Kale canı, düşman dalgaları, zafer/yenilgi ve yeniden başlatma.
-- Klavye: 1/2/3 asker çıkarır, Space oyunu duraklatır.
+## Yerel çalıştırma
+```bash
+npm install
+npm run dev
+```
 
-Bu sürüm geliştirme temelidir; henüz tam oyun veya nihai sanat paketi değildir.
+## Mevcut oynanabilir dilim
+- Solda Akıncı Kalesi, sağda düşman kalesi ve arada savaş sahası.
+- Kılıçlı, okçu ve süvari birlikleri; yürüme hareketleri ve çatışma animasyonları.
+- Okçuların mermi atışı, yakın dövüş vuruşları ve birliklerin can değerleri.
+- Düşman dalgaları ve otomatik hücum yapay zekâsı.
+- Altın ve erzak ekonomisi.
+- Kışla ve düşmanlara ateş eden okçu kulesi inşası.
+- Üç gelişim çağı, kale canı, zafer/mağlubiyet ve yeniden başlatma.
+- Dokunmatik butonlar ve klavye kısayolları (1, 2, 3, Space).
+
+Bu sürüm ilk gerçek oynanabilir temelidir; nihai sürüm değildir. Sonraki geliştirmeler: özgün sprite-sheet sanatları, ses, kuşatma makineleri, görev/sefer zinciri, kayıt sistemi ve daha gelişmiş düşman taktikleri.
