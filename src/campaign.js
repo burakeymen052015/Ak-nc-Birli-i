@@ -20,11 +20,28 @@ const FACTION={player:{name:'AKINCI BEYLİĞİ',color:0x9d493b},rival:{name:'KAR
 const UNITS={inf:{name:'YAYA',cost:55,food:2,power:1},arch:{name:'OKÇU',cost:75,food:2,power:1.35},horse:{name:'ATLI AKINCI',cost:125,food:4,power:2.1}};
 export class CampaignScene extends Phaser.Scene{
  constructor(){super('campaign');this.turn=1;this.gold=620;this.food=380;this.renown=0;this.selected=0;this.notice='Divan toplandı. İlk hedefini tayin et.';this.log=[];}
+ init(data){this.battleResult=data?.battleResult??null;}
  create(){
-  this.loadGame();this.drawBackdrop();this.drawHeader();this.drawMap();this.drawSidebar();this.drawFooter();this.refresh();
+  this.loadGame();if(this.battleResult)this.applyBattleResult(this.battleResult);this.drawBackdrop();this.drawHeader();this.drawMap();this.drawSidebar();this.drawFooter();this.refresh();
   this.input.keyboard.on('keydown-SPACE',()=>this.endTurn());
   this.input.keyboard.on('keydown-ESC',()=>this.scene.start('battle',{menu:true}));
   this.events.once('shutdown',()=>this.saveGame());
+ }
+ applyBattleResult(result){
+  const from=REGIONS[result.fromId],target=REGIONS[result.targetId];
+  if(!from||!target||target.owner==='player')return;
+  from.army=Math.max(30,Math.floor(from.army*(result.won?.43:.68)));
+  if(result.won){
+   target.owner='player';target.army=Math.max(35,Math.round(Math.max(0,result.survivors||0)*17));
+   this.gold+=target.income*4;this.food+=target.food*2;this.renown+=30;
+   this.notice='FETİH! '+target.n+' ele geçirildi. Sağ kalan birlikler yeni sancağa yerleşti.';
+   this.selected=target.id;
+  }else{
+   target.army=Math.max(40,Math.floor(target.army*.78));
+   this.notice=target.n+' muhasarasında geri çekildin. Ordu kayıp verdi; yeniden hazırlanıp tekrar hücum edebilirsin.';
+   this.selected=target.id;
+  }
+  this.battleResult=null;this.checkVictory();this.saveGame();
  }
  loadGame(){
   try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(d&&Array.isArray(d.regions)){this.turn=d.turn||1;this.gold=d.gold??620;this.food=d.food??380;this.renown=d.renown||0;REGIONS.forEach((r,i)=>Object.assign(r,d.regions[i]||{}));}}catch(e){}
@@ -45,14 +62,14 @@ export class CampaignScene extends Phaser.Scene{
  drawHeader(){
   this.add.text(640,43,'AKINCI BİRLİĞİ  •  BÜYÜK SEFER',{fontFamily:'Georgia',fontSize:'29px',fontStyle:'bold',color:'#f0d9ae'}).setOrigin(.5);
   this.add.text(640,78,'ANADOLU BEYLİKLERİ  /  XIV. ASIR',{fontSize:'12px',fontStyle:'bold',letterSpacing:4,color:'#bda579'}).setOrigin(.5);
-  this.stats=this.add.text(70,123,'',{fontSize:'15px',fontStyle:'bold',color:'#f4d89e',lineSpacing:12});
+  this.stats=this.add.text(70,123,'',{fontSize:'18px',fontStyle:'bold',color:'#fff0c8',lineSpacing:11,stroke:'#101a18',strokeThickness:1});
   this.add.text(70,222,'DİVAN-I HÜMAYUN',{fontFamily:'Georgia',fontSize:'17px',fontStyle:'bold',color:'#e9d4ad'});
-  this.noticeText=this.add.text(70,258,'',{fontSize:'13px',color:'#d5d0c3',wordWrap:{width:175},lineSpacing:5});
-  this.add.text(1035,123,'SEÇİLİ SANCAK',{fontSize:'13px',fontStyle:'bold',letterSpacing:2,color:'#bda579'});
-  this.regionTitle=this.add.text(1035,153,'',{fontFamily:'Georgia',fontSize:'23px',fontStyle:'bold',color:'#f0d9ae',wordWrap:{width:185}});
-  this.regionInfo=this.add.text(1035,192,'',{fontSize:'13px',color:'#d5d0c3',wordWrap:{width:185},lineSpacing:5});
-  this.regionStats=this.add.text(1035,294,'',{fontSize:'13px',color:'#f2d9a8',lineSpacing:8});
-  this.actionHint=this.add.text(1035,380,'',{fontSize:'12px',color:'#b8c3b3',wordWrap:{width:180},lineSpacing:4});
+  this.noticeText=this.add.text(70,258,'',{fontSize:'16px',color:'#f4f0e6',wordWrap:{width:185},lineSpacing:6,stroke:'#101a18',strokeThickness:1});
+  this.add.text(1035,123,'SEÇİLİ SANCAK',{fontSize:'16px',fontStyle:'bold',letterSpacing:1,color:'#f2d9a8'});
+  this.regionTitle=this.add.text(1035,153,'',{fontFamily:'Georgia',fontSize:'27px',fontStyle:'bold',color:'#fff0c8',wordWrap:{width:185}});
+  this.regionInfo=this.add.text(1035,192,'',{fontSize:'15px',color:'#f1eee5',wordWrap:{width:185},lineSpacing:6});
+  this.regionStats=this.add.text(1035,294,'',{fontSize:'16px',fontStyle:'bold',color:'#ffe3a9',lineSpacing:9});
+  this.actionHint=this.add.text(1035,380,'',{fontSize:'14px',color:'#e4e8dd',wordWrap:{width:180},lineSpacing:5});
  }
  drawMap(){
   const g=this.add.graphics();
@@ -69,12 +86,12 @@ export class CampaignScene extends Phaser.Scene{
    const col=FACTION[r.owner].color,outer=this.add.circle(r.x,r.y,27,0x10191c,.9).setStrokeStyle(3,0xc6a66f,.9);
    const inner=this.add.circle(r.x,r.y,20,col,1).setStrokeStyle(2,0x191c1b,1);
    const crown=this.add.text(r.x,r.y-1,r.owner==='player'?'✦':r.owner==='rival'?'◆':'○',{fontSize:'17px',fontStyle:'bold',color:'#fff0ce'}).setOrigin(.5);
-   const label=this.add.text(r.x,r.y+31,r.n,{fontSize:'11px',fontStyle:'bold',color:'#f2e5c9',stroke:'#172019',strokeThickness:4}).setOrigin(.5);
+   const label=this.add.text(r.x,r.y+34,r.n,{fontSize:'14px',fontStyle:'bold',color:'#fff4d9',stroke:'#101a15',strokeThickness:5}).setOrigin(.5);
    const hit=this.add.circle(r.x,r.y,31,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>this.selectRegion(r.id));
    this.regionNodes.push({r,outer,inner,crown,label,hit});
   });
-  this.mapTitle=this.add.text(640,135,'BATI ANADOLU SEFER HARİTASI',{fontSize:'13px',fontStyle:'bold',letterSpacing:3,color:'#dfc99d'}).setOrigin(.5);
-  this.add.text(640,650,'✦ AKINCI TOPRAKLARI     ◆ RAKİP BEYLİKLER     ○ BAĞIMSIZ SANCAKLAR',{fontSize:'11px',fontStyle:'bold',color:'#c8b48d'}).setOrigin(.5);
+  this.mapTitle=this.add.text(640,135,'BATI ANADOLU SEFER HARİTASI',{fontSize:'17px',fontStyle:'bold',letterSpacing:2,color:'#fff0c8',stroke:'#142019',strokeThickness:3}).setOrigin(.5);
+  this.add.text(640,650,'✦ AKINCI TOPRAKLARI     ◆ RAKİP BEYLİKLER     ○ BAĞIMSIZ SANCAKLAR',{fontSize:'14px',fontStyle:'bold',color:'#fff0c8',stroke:'#142019',strokeThickness:3}).setOrigin(.5);
  }
  drawSidebar(){
   this.buttons=[];
@@ -90,7 +107,7 @@ export class CampaignScene extends Phaser.Scene{
   const c=this.add.container(x,y).setDepth(30),g=this.add.graphics();
   g.fillStyle(primary?0x8e4336:0x26352f,.98).fillRoundedRect(-w/2,-h/2,w,h,7);
   g.lineStyle(2,primary?0xe1bd7f:0x9b8052,.9).strokeRoundedRect(-w/2,-h/2,w,h,7);
-  const t=this.add.text(0,0,label,{fontSize:primary?'17px':'13px',fontStyle:'bold',color:'#f5e6c7'}).setOrigin(.5);
+  const t=this.add.text(0,0,label,{fontSize:primary?'19px':'16px',fontStyle:'bold',color:'#fff4dc',stroke:'#172019',strokeThickness:1}).setOrigin(.5);
   const hit=this.add.rectangle(0,0,w,h,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);
   c.add([g,t,hit]);this.buttons.push(c);return c;
  }
@@ -134,9 +151,12 @@ export class CampaignScene extends Phaser.Scene{
   this.refresh();this.saveGame();this.checkVictory();
  }
  onAttack(){
-  const r=this.selectedRegion();if(r.owner==='player')return this.notify('Önce düşman yahut bağımsız bir sancak seç.');
-  if(!REGIONS.some(x=>x.owner==='player'&&this.adjacent(x.id,r.id)))return this.notify('Bu sancak henüz sefer menzilinde değil.');
-  this.attack(r);
+  const target=this.selectedRegion();
+  if(target.owner==='player')return this.notify('Önce düşman yahut bağımsız bir sancak seç.');
+  const from=REGIONS.filter(r=>r.owner==='player'&&this.adjacent(r.id,target.id)&&r.army>80).sort((a,b)=>b.army-a.army)[0];
+  if(!from)return this.notify('Hücum için komşu sancağında en az 80 asker bulunmalı.');
+  this.saveGame();
+  this.scene.start('battle',{menu:false,fresh:true,campaign:{fromId:from.id,targetId:target.id,fromArmy:from.army,targetArmy:target.army,fromFort:from.fort||0,targetFort:target.fort||0,gold:this.gold,food:this.food,age:Math.min(3,1+Math.floor(this.renown/80))}});
  }
  endTurn(){
   this.turn++;let income=0,provisions=0;REGIONS.filter(r=>r.owner==='player').forEach(r=>{income+=r.income+(r.fort||0)*2;provisions+=r.food;});
@@ -163,8 +183,8 @@ export class CampaignScene extends Phaser.Scene{
  notify(msg){this.notice=msg;this.refresh();}
  checkVictory(){if(REGIONS.every(r=>r.owner==='player')){this.notice='ANADOLU BİRLİĞİ KURULDU! Büyük fetih tamamlandı.';this.gold+=1000;this.refresh();this.saveGame();}}
  drawFooter(){
-  this.makeButton(640,590,185,38,'SEÇİLİ SANCAĞA HÜCUM',()=>this.onAttack());
-  this.makeButton(1120,345,175,34,'SEFER MUHAREBESİ',()=>this.scene.start('battle',{menu:false,fresh:true}));
-  this.add.text(640,690,'SPACE: TURU TAMAMLA     •     ESC: SINIR MUHAREBESİ',{fontSize:'10px',fontStyle:'bold',color:'#b9a984'}).setOrigin(.5);
+  this.makeButton(640,590,235,48,'SEFER BAŞLAT  ⚔',()=>this.onAttack(),true);
+  this.makeButton(1120,345,175,42,'EĞİTİM MUHAREBESİ',()=>this.scene.start('battle',{menu:false,fresh:true}));
+  this.add.text(640,690,'SPACE: TURU TAMAMLA     •     SEFER BAŞLAT: SEÇİLİ DÜŞMAN SANCAĞINA HÜCUM',{fontSize:'13px',fontStyle:'bold',color:'#f0dfbc'}).setOrigin(.5);
  }
 }
