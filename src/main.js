@@ -187,10 +187,32 @@ class AkıncıScene extends Phaser.Scene{
    const rider=this.add.graphics();rider.fillStyle(cloth).fillRoundedRect(-9,-69,19,30,5);rider.fillStyle(skin).fillCircle(0,-78,8);rider.fillStyle(0xb69c68).fillRoundedRect(-10,-87,20,8,3);rider.fillStyle(enemy?0x6f302b:0x2f6548).fillTriangle(0,-99,6,-86,-6,-86);rider.lineStyle(4,0xb8b9ad).lineBetween(7,-65,23,-88);body.add(rider);
   }else{
    for(const lx of [-7,6]){const leg=this.add.rectangle(lx,-11,7,24,0x332f2a);legs.push(leg);body.add(leg);}
-   const art=this.add.graphics();art.fillStyle(cloth).fillRoundedRect(-12,-55,24,31,5);art.fillStyle(enemy?0x5c2926:0x927443).fillRect(-12,-29,24,5);art.fillStyle(skin).fillCircle(0,-64,8);art.fillStyle(enemy?0x4c413b:0xb6a16e).fillRoundedRect(-11,-74,22,9,4);art.fillStyle(enemy?0x78352e:0x2f6b4c).fillTriangle(0,-86,6,-73,-6,-73);
-   art.fillStyle(0x5d4731).fillRect(-16,-54,5,24);art.fillStyle(0x9d7c4d).fillRoundedRect(-19,-47,8,15,3);
-   if(type==='bow'){art.lineStyle(3,0x65442e).strokeCircle(16,-51,13);art.lineStyle(2,0xe0c58a).lineBetween(16,-64,16,-38);art.lineStyle(2,0x6e4c30).lineBetween(10,-61,22,-41);}
-   else{art.lineStyle(4,0xb8b9ad).lineBetween(11,-53,25,-75);art.lineStyle(3,0x6b4b2d).lineBetween(9,-51,15,-43);}
+   const art=this.add.graphics();
+   // Boots, greaves and articulated tunic.
+   art.fillStyle(0x282923).fillRoundedRect(-11,-17,9,8,2).fillRoundedRect(3,-17,9,8,2);
+   art.fillStyle(0x6c5b43).fillRoundedRect(-10,-27,8,13,2).fillRoundedRect(2,-27,8,13,2);
+   art.fillStyle(cloth).fillRoundedRect(-14,-57,28,34,5);
+   art.fillStyle(enemy?0x5c2926:0x927443).fillRect(-13,-30,26,5);
+   art.fillStyle(enemy?0x6c3730:0x557b57).fillTriangle(-13,-23,0,-29,13,-23);
+   art.fillStyle(0x2d2b25).fillRect(-14,-38,28,4);art.fillStyle(0xc3a36c).fillRect(-3,-40,6,7);
+   // Shoulder plates and chest lamellar armour.
+   art.fillStyle(enemy?0x603b34:0x4d5849).fillRoundedRect(-17,-57,9,13,3).fillRoundedRect(8,-57,9,13,3);
+   for(let row=0;row<3;row++){art.lineStyle(1,0xdbc18a,.8).lineBetween(-10,-53+row*7,10,-53+row*7);}
+   art.fillStyle(skin).fillCircle(0,-67,8);
+   art.fillStyle(0x3c3028).fillRoundedRect(-8,-70,16,5,2);
+   // Ottoman-style helmet, cheek guards and plume.
+   art.fillStyle(enemy?0x62534b:0xb5a06c).fillRoundedRect(-12,-79,24,10,5);
+   art.fillStyle(enemy?0x8a5548:0xd4bd82).fillEllipse(0,-81,23,9);
+   art.fillStyle(enemy?0x713b32:0x2f694c).fillTriangle(-2,-84,3,-100,8,-83);
+   art.fillStyle(0xe3c985).fillCircle(0,-79,2);
+   art.fillStyle(0x5d4731).fillRoundedRect(-18,-55,7,24,3);
+   art.fillStyle(0x9d7c4d).fillRoundedRect(-20,-49,10,15,3);
+   if(type==='bow'){
+    art.lineStyle(3,0x65442e).strokeCircle(17,-51,14);art.lineStyle(2,0xe0c58a).lineBetween(17,-65,17,-37);art.lineStyle(2,0x6e4c30).lineBetween(11,-61,23,-41);
+    art.fillStyle(0x8c6a3d).fillRoundedRect(-5,-61,5,18,2);
+   }else{
+    art.lineStyle(5,0xb9c1bf).lineBetween(12,-54,28,-83);art.lineStyle(2,0xf1dfad).lineBetween(28,-83,31,-90);art.lineStyle(4,0x65442e).lineBetween(8,-49,17,-41);
+   }
    body.add(art);
   }
   c.add([shadow,body]);c.setSize(type==='horse'?70:42,100);
