@@ -432,7 +432,7 @@ class AkıncıScene extends Phaser.Scene{
    }
    const title=this.add.text(15,-13,label,{fontSize:'19px',fontStyle:'bold',color:primary?'#fff0d5':'#ead9b9',letterSpacing:1});
    const detail=this.add.text(16,10,sub,{fontSize:'11px',color:primary?'#f0d8b6':'#bdb4a3'});
-   const hit=this.add.rectangle(180,5,390,58,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerdown',fn);
+   const hit=this.add.rectangle(180,5,360,50,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);
    c.add([bg,title,detail,hit]);root.add(c);
    hit.on('pointerover',()=>{bg.setAlpha(1);c.setX(112);}).on('pointerout',()=>{bg.setAlpha(.94);c.setX(106);});
   };
@@ -464,7 +464,7 @@ class AkıncıScene extends Phaser.Scene{
    box.lineStyle(1,0xc7a56e,.9).strokeRect(320,190,640,350);
    panel.add([shade,box,this.add.text(365,224,heading,{fontFamily:'Georgia',fontSize:'27px',fontStyle:'bold',color:'#f0d8a9'})]);
    lines.forEach((line,i)=>panel.add(this.add.text(365,286+i*38,line,{fontSize:'16px',color:'#e5dfd1'})));
-   const back=this.add.text(640,490,'GERİ DÖN',{fontSize:'15px',fontStyle:'bold',color:'#f3dfb8',backgroundColor:'#874337',padding:{x:25,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerdown',()=>{panel.destroy(true);this.infoLayer=null;});
+   const back=this.add.text(640,490,'GERİ DÖN',{fontSize:'15px',fontStyle:'bold',color:'#f3dfb8',backgroundColor:'#874337',padding:{x:25,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{panel.destroy(true);this.infoLayer=null;});
    panel.add(back);
   };
  }
