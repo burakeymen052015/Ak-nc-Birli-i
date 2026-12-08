@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import './style.css';
+import { CampaignScene } from './campaign.js';
 
 const W=1280,H=720,FLOOR=555,LANES=[0,0,0,0,0],MAX_FRIENDS=18,MAX_ENEMIES=16;
 const PHI=1.618,TYPE_SCALE={body:14,section:Math.round(14*PHI),display:Math.round(14*PHI*PHI)};
@@ -452,8 +453,8 @@ class AkıncıScene extends Phaser.Scene{
    c.add([bg,title,detail,hit]);root.add(c);
    hit.on('pointerover',()=>{bg.setAlpha(1);c.setX(112);}).on('pointerout',()=>{bg.setAlpha(.94);c.setX(106);});
   };
-  makeItem(menuY,hasSave?'SEFERE DEVAM ET':'SEFERE BAŞLA',hasSave?'Kaldığın yerden devam et':'İlk birliğini kur ve sefere çık',()=>this.closeMainMenu(),true);
-  makeItem(menuY+72,'YENİ SEFER','Yeni bir başlangıç yap',()=>this.startNewCampaign());
+  makeItem(menuY,hasSave?'BÜYÜK SEFERE DEVAM ET':'BÜYÜK SEFERE BAŞLA','Anadolu haritasında beyliğini büyüt ve fetihlere çık',()=>this.scene.start('campaign'),true);
+  makeItem(menuY+72,'SINIR MUHAREBESİ','Mevcut kale-kale savaş kipine gir',()=>this.closeMainMenu());
   makeItem(menuY+144,'SEFER REHBERİ','Birlikler, emirler ve savaş düzeni',()=>showPanel('SEFER REHBERİ',[
    '1 / 2 / 3   Kılıçlı, okçu ve süvari yetiştir.',
    'Q   Hücum emri       E   Siper emri',
@@ -514,4 +515,4 @@ class AkıncıScene extends Phaser.Scene{
   button.add([bg,text,hit]);
  }
 }
-new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#28333a',scene:[AkıncıScene],scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},resolution:Math.min(window.devicePixelRatio||1,2.5),render:{antialias:true,pixelArt:false,roundPixels:false},input:{activePointers:3}});
+new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#28333a',scene:[AkıncıScene,CampaignScene],scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},resolution:Math.min(window.devicePixelRatio||1,2.5),render:{antialias:true,pixelArt:false,roundPixels:false},input:{activePointers:3}});
