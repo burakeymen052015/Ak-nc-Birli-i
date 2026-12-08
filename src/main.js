@@ -18,7 +18,7 @@ const TYPES={
 };
 class AkıncıScene extends Phaser.Scene{
  constructor(){super('battle');this.resetState();}
- init(data){this.startFresh=!!data?.fresh;this.pendingLevel=data?.level??1;this.campaignData=data?.carry??null;this.showMenu=data?.menu!==false;}
+ init(data){this.startFresh=!!data?.fresh;this.pendingLevel=data?.level??1;this.campaignData=data?.carry??null;this.campaignContext=data?.campaign??null;this.showMenu=data?.menu!==false;}
  resetState(){
   this.level=this.pendingLevel||1;this.gold=210;this.food=110;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;
   this.friends=[];this.enemies=[];this.buildings=[];this.elapsed=0;this.enemyClock=0;this.paused=false;this.ended=false;
@@ -29,10 +29,10 @@ class AkıncıScene extends Phaser.Scene{
   this.resetState();
   if(this.campaignData){this.gold=this.campaignData.gold??210;this.food=this.campaignData.food??110;this.age=this.campaignData.age??1;this.kills=this.campaignData.kills??0;this.weaponLevel=this.campaignData.weaponLevel??0;this.armorLevel=this.campaignData.armorLevel??0;const hpBonus=this.age===2?10:this.age>=3?25:0,damageBonus=this.age===2?3:this.age>=3?7:0;Object.values(TYPES).forEach(t=>{t.hp+=hpBonus;t.damage+=damageBonus;});}
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
-  this.hud();this.controls();this.makeBuilding('barracks',258);if(!this.startFresh&&!this.campaignData)this.restoreProgress();this.startFresh=false;this.campaignData=null;
+  this.hud();this.controls();this.makeBuilding('barracks',258);if(this.campaignContext)this.prepareCampaignBattle();else if(!this.startFresh&&!this.campaignData)this.restoreProgress();this.startFresh=false;this.campaignData=null;
   if(this.showMenu)this.showMainMenu();
   this.time.addEvent({delay:1000,loop:true,callback:()=>this.economy()});
-  this.time.addEvent({delay:2000,loop:true,callback:()=>this.saveProgress()});
+  if(!this.campaignContext)this.time.addEvent({delay:2000,loop:true,callback:()=>this.saveProgress()});
 
   this.input.keyboard.on('keydown-ONE',()=>this.recruit('sword'));this.input.keyboard.on('keydown-TWO',()=>this.recruit('bow'));this.input.keyboard.on('keydown-THREE',()=>this.recruit('horse'));this.input.keyboard.on('keydown-SPACE',()=>this.pause());
   this.input.keyboard.on('keydown-Q',()=>this.activateCharge());this.input.keyboard.on('keydown-E',()=>this.activateGuard());this.input.keyboard.on('keydown-R',()=>this.upgradeWeapons());this.input.keyboard.on('keydown-T',()=>this.upgradeArmor());
@@ -296,6 +296,25 @@ class AkıncıScene extends Phaser.Scene{
   if(this.age>=3){this.say('Üçüncü çağın ötesine geçilemez.');return;}if(this.gold<280){this.say('Çağ atlamak için 280 altın gerekli.');return;}
   this.gold-=280;this.age++;Object.values(TYPES).forEach(t=>{t.hp+=this.age===2?10:15;t.damage+=this.age===2?3:4;});
   this.ageText.setText(this.age===2?'ÇAĞ II • UÇ BEYLİĞİ':'ÇAĞ III • GÜÇLÜ DEVLET');this.refresh();this.say('Yeni çağ başladı! Ordun güçlendi.');
+ }
+ prepareCampaignBattle(){
+  const c=this.campaignContext;
+  this.gold=Math.max(80,Math.min(999,Math.round(c.gold??210)));
+  this.food=Math.max(40,Math.min(350,Math.round(c.food??110)));
+  this.age=Math.max(1,Math.min(3,c.age??1));
+  const hpBonus=this.age===2?10:this.age>=3?25:0,damageBonus=this.age===2?3:this.age>=3?7:0;
+  Object.values(TYPES).forEach(t=>{t.hp+=hpBonus;t.damage+=damageBonus;});
+  this.playerHp=1500+(c.fromFort??0)*160;this.enemyHp=1500+(c.targetFort??0)*220;
+  const friendlyCount=Phaser.Math.Clamp(Math.round((c.fromArmy??180)/35),4,15);
+  const defenderCount=Phaser.Math.Clamp(Math.round((c.targetArmy??120)/29),3,13);
+  const friendlyTypes=['sword','bow','sword','horse','sword','bow','horse','sword','bow','sword','horse','bow','sword','bow','horse'];
+  const enemyTypes=['sword','sword','bow','sword','horse','bow','sword','horse','bow','sword','bow','horse','sword'];
+  for(let i=0;i<friendlyCount;i++){const type=friendlyTypes[i%friendlyTypes.length],u=this.soldier(185-(i%5)*12,type,false,1,i%LANES.length);this.friends.push(u);}
+  for(let i=0;i<defenderCount;i++){const type=enemyTypes[i%enemyTypes.length],u=this.soldier(1035+(i%4)*12,type,true,-1,i%LANES.length);this.enemies.push(u);}
+  this.wave=1;this.waveText.setText('HİSAR MUHASARASI');
+  this.ageText.setText(this.age===1?'ÇAĞ I • SINIR BEYLİĞİ':this.age===2?'ÇAĞ II • UÇ BEYLİĞİ':'ÇAĞ III • GÜÇLÜ DEVLET');
+  this.refresh();this.paintBar(this.playerBar,1,false);this.paintBar(this.enemyBar,1,true);
+  this.say('Muhasara başladı. Muharebeyi kazan ve sancağı fethet!');
  }
  saveProgress(){
   try{
