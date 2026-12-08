@@ -361,8 +361,24 @@ class AkıncıScene extends Phaser.Scene{
  say(msg){this.toast.setText(msg).setAlpha(1);this.tweens.killTweensOf(this.toast);this.tweens.add({targets:this.toast,alpha:0,delay:1800,duration:450});}
  pause(){
   if(this.ended)return;this.paused=!this.paused;
-  if(this.paused){this.shade=this.add.rectangle(640,360,W,H,0x111820,.78).setDepth(200).setInteractive().on('pointerdown',()=>this.pause());this.pauseText=this.add.text(640,340,'SEFER DURAKLATILDI',{fontSize:'38px',fontStyle:'bold',color:'#f8e0a8',stroke:'#29231d',strokeThickness:6}).setOrigin(.5).setDepth(201);this.pauseText.setInteractive().on('pointerdown',()=>this.pause());}
-  else{this.shade?.destroy();this.pauseText?.destroy();}
+  if(this.paused){
+   this.shade=this.add.rectangle(640,360,W,H,0x111820,.82).setDepth(200).setInteractive().on('pointerdown',()=>this.pause());
+   this.pauseText=this.add.text(640,315,'SEFER DURAKLATILDI',{fontSize:'38px',fontStyle:'bold',color:'#f8e0a8',stroke:'#29231d',strokeThickness:6}).setOrigin(.5).setDepth(201);
+   this.pauseText.setInteractive().on('pointerdown',()=>this.pause());
+   const menu=this.add.container(640,405).setDepth(202);
+   const bg=this.add.graphics();
+   bg.fillStyle(0x874337,.98).fillRoundedRect(-145,-27,290,54,7);
+   bg.lineStyle(2,0xd7b879,.95).strokeRoundedRect(-145,-27,290,54,7);
+   const label=this.add.text(0,0,'ANA MENÜYE DÖN',{fontSize:'19px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5);
+   const hit=this.add.rectangle(0,0,290,54,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>{
+    this.saveProgress();
+    this.shade?.destroy();this.pauseText?.destroy();menu.destroy(true);
+    this.paused=true;
+    this.showMainMenu();
+   });
+   menu.add([bg,label,hit]);this.pauseMenuButton=menu;
+  }
+  else{this.shade?.destroy();this.pauseText?.destroy();this.pauseMenuButton?.destroy(true);this.pauseMenuButton=null;}
  }
  showMainMenu(){
   this.paused=true;
