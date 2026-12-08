@@ -17,7 +17,7 @@ const TYPES={
 };
 class AkıncıScene extends Phaser.Scene{
  constructor(){super('battle');this.resetState();}
- init(data){this.startFresh=!!data?.fresh;this.pendingLevel=data?.level??1;this.campaignData=data?.carry??null;}
+ init(data){this.startFresh=!!data?.fresh;this.pendingLevel=data?.level??1;this.campaignData=data?.carry??null;this.showMenu=data?.menu!==false;}
  resetState(){
   this.level=this.pendingLevel||1;this.gold=210;this.food=110;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;
   this.friends=[];this.enemies=[];this.buildings=[];this.elapsed=0;this.enemyClock=0;this.paused=false;this.ended=false;
@@ -28,6 +28,7 @@ class AkıncıScene extends Phaser.Scene{
   if(this.campaignData){this.gold=this.campaignData.gold??210;this.food=this.campaignData.food??110;this.age=this.campaignData.age??1;this.kills=this.campaignData.kills??0;}
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
   this.hud();this.controls();this.makeBuilding('barracks',258);if(!this.startFresh&&!this.campaignData)this.restoreProgress();this.startFresh=false;this.campaignData=null;
+  if(this.showMenu)this.showMainMenu();
   this.time.addEvent({delay:1000,loop:true,callback:()=>this.economy()});
   this.time.addEvent({delay:2000,loop:true,callback:()=>this.saveProgress()});
 
@@ -186,7 +187,7 @@ class AkıncıScene extends Phaser.Scene{
    this.say('Önceki seferin kaydı yüklendi.');
   }catch(e){}
  }
- economy(){if(this.ended)return;this.gold+=12+this.buildings.filter(b=>b.type==='barracks').length*3;this.food=Math.min(250,this.food+4+this.buildings.filter(b=>b.type==='barracks').length);this.refresh();}
+ economy(){if(this.ended||this.paused)return;this.gold+=12+this.buildings.filter(b=>b.type==='barracks').length*3;this.food=Math.min(250,this.food+4+this.buildings.filter(b=>b.type==='barracks').length);this.refresh();}
  enemyAI(){
   if(this.ended||this.paused||this.enemies.length>=MAX_ENEMIES-2)return;
   const kinds=this.wave<2?['sword']:this.wave<4?['sword','bow']:['sword','bow','horse'],count=this.wave<4?1:this.wave<8?2:3;
@@ -227,16 +228,33 @@ class AkıncıScene extends Phaser.Scene{
   if(this.paused){this.shade=this.add.rectangle(640,360,W,H,0x111820,.78).setDepth(200).setInteractive().on('pointerdown',()=>this.pause());this.pauseText=this.add.text(640,340,'SEFER DURAKLATILDI',{fontSize:'38px',fontStyle:'bold',color:'#f8e0a8',stroke:'#29231d',strokeThickness:6}).setOrigin(.5).setDepth(201);this.pauseText.setInteractive().on('pointerdown',()=>this.pause());}
   else{this.shade?.destroy();this.pauseText?.destroy();}
  }
+ showMainMenu(){
+  this.paused=true;
+  this.menuLayer=this.add.container(0,0).setDepth(500);
+  const bg=this.add.rectangle(640,360,W,H,0x0b1116,.94);
+  const panel=this.add.graphics();panel.fillStyle(0x1c292d,.98).fillRoundedRect(300,105,680,510,22);panel.lineStyle(3,0xb99758,1).strokeRoundedRect(300,105,680,510,22);
+  const crest=this.add.graphics();crest.fillStyle(0x9c4438).fillTriangle(610,205,670,205,640,260);crest.fillStyle(0xe7c77e).fillCircle(640,184,29);crest.fillStyle(0x1c292d).fillCircle(651,177,23);crest.fillStyle(0xe7c77e).fillStar(662,174,5,5,17);
+  const title=this.add.text(640,285,'AKINCI BİRLİĞİ',{fontFamily:'Georgia',fontSize:'46px',fontStyle:'bold',color:'#f5dda0',stroke:'#30251b',strokeThickness:7}).setOrigin(.5);
+  const subtitle=this.add.text(640,333,'Birliğini kur. Sınırları aş. Devletini büyüt.',{fontSize:'19px',color:'#d9d0b9',letterSpacing:1}).setOrigin(.5);
+  const map=this.add.text(640,375,`MEVCUT SEFER  •  BÖLÜM ${this.level}/${LEVELS.length}  •  ${LEVELS[Math.min(this.level-1,LEVELS.length-1)].name}`,{fontSize:'14px',fontStyle:'bold',color:'#c5a96f',letterSpacing:1}).setOrigin(.5);
+  this.menuLayer.add([bg,panel,crest,title,subtitle,map]);
+  const hasSave=(()=>{try{const d=JSON.parse(localStorage.getItem('akinci-birligi-save-v1')||'null');return !!d&&typeof d.gold==='number';}catch(e){return false;}})();
+  const addButton=(y,label,fn,primary=false)=>{const c=this.add.container(640,y),g=this.add.graphics();g.fillStyle(primary?0x526d49:0x34454a,1).fillRoundedRect(-190,-27,380,54,10);g.lineStyle(2,primary?0xe2c47e:0x9b865e,1).strokeRoundedRect(-190,-27,380,54,10);const t=this.add.text(0,0,label,{fontSize:'20px',fontStyle:'bold',color:'#fff1d0'}).setOrigin(.5);const hit=this.add.rectangle(0,0,380,54,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerdown',fn);c.add([g,t,hit]);this.menuLayer.add(c);};
+  addButton(445,hasSave?'SEFERE DEVAM ET':'SEFERE BAŞLA',()=>this.closeMainMenu(),true);
+  addButton(512,'YENİ SEFER BAŞLAT',()=>this.startNewCampaign());
+  this.menuLayer.add(this.add.text(640,570,'Klavye: 1 Kılıçlı  •  2 Okçu  •  3 Süvari  •  Boşluk: Duraklat',{fontSize:'14px',color:'#aeb9b1'}).setOrigin(.5));
+ }
+ closeMainMenu(){this.menuLayer?.destroy(true);this.menuLayer=null;this.paused=false;this.say('Sefer başladı. Ordunu hazırla!');}
  startNewCampaign(){
   try{localStorage.removeItem('akinci-birligi-save-v1');}catch(e){}
-  this.scene.restart({fresh:true,level:1});
+  this.scene.restart({fresh:true,level:1,menu:false});
  }
  nextLevel(){
   const carry={gold:this.gold+120,food:this.food+50,age:this.age,kills:this.kills};
-  this.scene.restart({fresh:true,level:this.level+1,carry});
+  this.scene.restart({fresh:true,level:this.level+1,carry,menu:false});
  }
  retryLevel(){
-  this.scene.restart({fresh:true,level:this.level,carry:{gold:210,food:110,age:1,kills:this.kills}});
+  this.scene.restart({fresh:true,level:this.level,carry:{gold:210,food:110,age:1,kills:this.kills},menu:false});
  }
  finish(win){
   if(this.ended)return;this.ended=true;
