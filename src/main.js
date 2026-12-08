@@ -26,7 +26,7 @@ class AkıncıScene extends Phaser.Scene{
  }
  create(){
   this.resetState();
-  if(this.campaignData){this.gold=this.campaignData.gold??210;this.food=this.campaignData.food??110;this.age=this.campaignData.age??1;this.kills=this.campaignData.kills??0;}
+  if(this.campaignData){this.gold=this.campaignData.gold??210;this.food=this.campaignData.food??110;this.age=this.campaignData.age??1;this.kills=this.campaignData.kills??0;this.weaponLevel=this.campaignData.weaponLevel??0;this.armorLevel=this.campaignData.armorLevel??0;const hpBonus=this.age===2?10:this.age>=3?25:0,damageBonus=this.age===2?3:this.age>=3?7:0;Object.values(TYPES).forEach(t=>{t.hp+=hpBonus;t.damage+=damageBonus;});}
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
   this.hud();this.controls();this.makeBuilding('barracks',258);if(!this.startFresh&&!this.campaignData)this.restoreProgress();this.startFresh=false;this.campaignData=null;
   if(this.showMenu)this.showMainMenu();
@@ -132,12 +132,12 @@ class AkıncıScene extends Phaser.Scene{
   }else if(type==='farm'){
    g.fillStyle(0x80623c).fillRect(-48,-20,96,19);for(let i=0;i<5;i++){g.lineStyle(3,0x4f713d).lineBetween(-38+i*18,-19,-38+i*18,-52);g.fillStyle(0xc5a64e).fillEllipse(-38+i*18,-49,13,20);}
   }
-  c.add(g);c.add(this.add.text(0,-125,type==='barracks'?'KIŞLA':'OKÇU KULESİ',{fontSize:'12px',fontStyle:'bold',color:'#fff3d5',stroke:'#31271d',strokeThickness:3}).setOrigin(.5));
+  c.add(g);const buildingName={barracks:'KIŞLA',tower:'OKÇU KULESİ',stable:'AHIR',farm:'ÇİFTLİK'}[type]??'YAPI';c.add(this.add.text(0,-125,buildingName,{fontSize:'12px',fontStyle:'bold',color:'#fff3d5',stroke:'#31271d',strokeThickness:3}).setOrigin(.5));
   this.buildings.push({type,x,cool:0});
  }
  recruit(type,enemy=false){
   if(this.ended)return;const spec=TYPES[type];
-  if(!enemy&&(this.gold<spec.cost||this.food<spec.food)){this.say('Altın veya erzak kifayet etmiyor.');return;}
+  if(!enemy&&this.food<spec.food){this.say('Erzak kifayet etmiyor.');return;}
   const team=enemy?this.enemies:this.friends;
   if(team.length>=(enemy?MAX_ENEMIES:MAX_FRIENDS)){if(!enemy)this.say('Birlik safları dolu. Önce mevcut askerlerin ilerlesin.');return;}
   if(!enemy){const stable=this.buildings.filter(b=>b.type==='stable').length,actualCost=type==='horse'?Math.max(45,spec.cost-stable*12):spec.cost;if(this.gold<actualCost){this.say('Ahır indirimiyle dahi altın kifayet etmiyor.');return;}this.gold-=actualCost;this.food-=spec.food;this.refresh();}
@@ -266,7 +266,7 @@ class AkıncıScene extends Phaser.Scene{
   this.scene.restart({fresh:true,level:1,menu:false});
  }
  nextLevel(){
-  const carry={gold:this.gold+120,food:this.food+50,age:this.age,kills:this.kills};
+  const carry={gold:this.gold+120,food:this.food+50,age:this.age,kills:this.kills,weaponLevel:this.weaponLevel,armorLevel:this.armorLevel};
   this.scene.restart({fresh:true,level:this.level+1,carry,menu:false});
  }
  retryLevel(){
