@@ -144,8 +144,20 @@ export class CampaignScene extends Phaser.Scene{
   this.food-=upkeep;
   if(this.food<0){const capital=REGIONS[0];capital.army=Math.max(35,capital.army-35);this.food=0;this.notify('Erzak darlığı! Orduda firar başladı.');}
   else this.notify('Yeni tur. '+income+' akçe gelir, '+provisions+' erzak toplandı.');
-  // Rival beylik presses toward the nearest player frontier.
-  if(this.turn%2===0){const frontier=REGIONS.filter(r=>r.owner==='rival'&&REGIONS.some(p=>p.owner==='player'&&this.adjacent(p.id,r.id)));if(frontier.length){const r=Phaser.Utils.Array.GetRandom(frontier);r.army+=18;this.notice+='\nRakip beyler '+r.n+' hududuna asker yığdı.';}}
+  // Rival beylik recruits and periodically attacks the weakest exposed frontier.
+  REGIONS.filter(r=>r.owner==='rival').forEach(r=>{r.army+=7;});
+  if(this.turn%3===0){
+   const fronts=REGIONS.filter(r=>r.owner==='rival'&&REGIONS.some(p=>p.owner==='player'&&this.adjacent(p.id,r.id)));
+   if(fronts.length){
+    const target=fronts.sort((a,b)=>b.army-a.army)[0];
+    const defenders=REGIONS.filter(p=>p.owner==='player'&&this.adjacent(p.id,target.id)).sort((a,b)=>a.army-b.army)[0];
+    if(defenders){
+     const power=target.army*(.82+Math.random()*.3),guard=defenders.army*(1+(defenders.fort||0)*.4);
+     if(power>guard){defenders.owner='rival';defenders.army=Math.max(45,Math.floor(target.army*.28));target.army=Math.max(50,Math.floor(target.army*.45));this.notice='Hudut baskını! '+defenders.n+' düşman eline geçti. Geri almak için ordu topla.';}
+     else{target.army=Math.max(45,Math.floor(target.army*.55));defenders.army=Math.max(45,Math.floor(defenders.army*.7));this.notice=target.n+' önündeki düşman hücumu püskürtüldü.';}
+    }
+   }
+  }
   this.refresh();this.saveGame();
  }
  notify(msg){this.notice=msg;this.refresh();}
