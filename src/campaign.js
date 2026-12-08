@@ -84,7 +84,7 @@ export class CampaignScene extends Phaser.Scene{
   this.makeButton(1120,590,175,42,'HİSAR İNŞA ET (160)',()=>this.buildFort());
   this.makeButton(160,525,170,48,'TİCARET KERVANI',()=>this.trade());
   this.makeButton(160,582,170,48,'DİPLOMASİ',()=>this.diplomacy());
-  this.endButton=this.makeButton(640,650,235,54,'TUR'U TAMAMLA  ›',()=>this.endTurn(),true);
+  this.endButton=this.makeButton(640,650,235,54,'TURU TAMAMLA  ›',()=>this.endTurn(),true);
  }
  makeButton(x,y,w,h,label,fn,primary=false){
   const c=this.add.container(x,y).setDepth(30),g=this.add.graphics();
