@@ -495,10 +495,11 @@ class AkıncıScene extends Phaser.Scene{
   this.scene.restart({fresh:true,level:this.level+1,carry,menu:false});
  }
  retryLevel(){
-  this.scene.restart({fresh:true,level:this.level,carry:{gold:210,food:110,age:1,kills:this.kills},menu:false});
+  this.scene.restart({fresh:true,level:this.level,carry:{gold:Math.max(120,Math.floor(this.gold*.7)),food:Math.max(70,Math.floor(this.food*.7)),age:this.age,kills:this.kills,weaponLevel:this.weaponLevel,armorLevel:this.armorLevel},menu:false});
  }
  finish(win){
   if(this.ended)return;this.ended=true;
+  if(this.campaignContext){const result={won:!!win,fromId:this.campaignContext.fromId,targetId:this.campaignContext.targetId,survivors:this.friends.filter(u=>u.active&&!u.meta.dead).length,kills:this.kills};this.scene.start('campaign',{battleResult:result});return;}
   this.add.rectangle(640,360,W,H,0x0d1419,.88).setDepth(300);
   const finalWin=win&&this.level>=LEVELS.length;
   const heading=win?(finalWin?'SEFER TAMAMLANDI':'BÖLÜM TAMAMLANDI'):'KALE DÜŞTÜ';
