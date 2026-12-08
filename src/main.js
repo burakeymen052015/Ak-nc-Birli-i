@@ -182,9 +182,74 @@ class AkıncıScene extends Phaser.Scene{
   const s=TYPES[type],c=this.add.container(x,FLOOR-8+LANES[lane]).setDepth(30+Math.random()*2),cloth=enemy?0x8f4038:(type==='bow'?0x426d85:type==='horse'?0x7b663c:0x3f6b50),skin=0xd9ae86,legs=[];
   const shadow=this.add.ellipse(0,3,type==='horse'?60:34,10,0x172019,.38),body=this.add.container(0,0);
   if(type==='horse'){
-   const horse=this.add.graphics();horse.fillStyle(0x644b36).fillEllipse(-3,-24,55,31);horse.fillStyle(0x75563c).fillEllipse(23,-37,24,24);horse.fillStyle(0x30271f).fillTriangle(27,-49,39,-54,35,-39);horse.fillStyle(0x4a3729).fillTriangle(-27,-28,-43,-40,-33,-17);body.add(horse);
-   for(const lx of [-21,-7,13,25]){const leg=this.add.rectangle(lx,-9,6,23,0x44342a);legs.push(leg);body.add(leg);}
-   const rider=this.add.graphics();rider.fillStyle(cloth).fillRoundedRect(-9,-69,19,30,5);rider.fillStyle(skin).fillCircle(0,-78,8);rider.fillStyle(0xb69c68).fillRoundedRect(-10,-87,20,8,3);rider.fillStyle(enemy?0x6f302b:0x2f6548).fillTriangle(0,-99,6,-86,-6,-86);rider.lineStyle(4,0xb8b9ad).lineBetween(7,-65,23,-88);body.add(rider);
+   // A complete mounted cavalry silhouette: neck, chest, hindquarters, joints,
+   // hooves, mane, tack, saddle cloth and a separately readable rider.
+   const coat=enemy?0x59402f:0x80583a,coatLight=enemy?0x79543c:0xa87549,coatShade=0x38291f;
+   const horse=this.add.graphics();
+   // Tail and rump, then the long muscular barrel.
+   horse.lineStyle(7,coatShade,1).lineBetween(-25,-28,-43,-17);
+   horse.lineStyle(4,coatLight,1).lineBetween(-42,-18,-48,-7);
+   horse.fillStyle(coatShade).fillEllipse(-17,-29,34,32);
+   horse.fillStyle(coat).fillEllipse(-4,-31,49,34);
+   horse.fillStyle(coatLight,.8).fillEllipse(-7,-39,27,11);
+   // Shoulder, rising neck and distinct head profile.
+   horse.fillStyle(coatShade).fillEllipse(15,-32,26,35);
+   horse.fillStyle(coat).fillTriangle(5,-42,22,-78,35,-45);
+   horse.fillStyle(coatLight).fillEllipse(27,-67,17,25);
+   horse.fillStyle(coatShade).fillEllipse(34,-76,17,12);
+   horse.fillStyle(coatLight).fillEllipse(39,-71,11,7);
+   horse.fillStyle(coatShade).fillTriangle(26,-82,25,-94,33,-83);
+   horse.fillStyle(coatShade).fillTriangle(35,-82,41,-92,41,-79);
+   horse.fillStyle(0x171512).fillCircle(39,-76,1.8);
+   horse.fillStyle(0x241b16).fillEllipse(43,-69,5,3);
+   // Mane and forelock.
+   horse.fillStyle(0x241d18).fillTriangle(13,-49,17,-84,26,-72);
+   horse.fillStyle(0x33251d).fillTriangle(17,-75,22,-91,29,-78);
+   horse.fillStyle(0x33251d).fillTriangle(22,-80,32,-89,30,-76);
+   // Saddle, blanket, girth and decorated bridle.
+   horse.fillStyle(0x3b2921).fillRoundedRect(-3,-53,30,12,4);
+   horse.fillStyle(enemy?0x7b3830:0x9a3430).fillRoundedRect(-5,-50,27,9,2);
+   horse.fillStyle(0xd6b36e).fillRect(0,-49,19,2);
+   horse.fillStyle(0x34271f).fillRoundedRect(-2,-60,22,8,3);
+   horse.lineStyle(2,0xd0b47a,.95).lineBetween(33,-76,43,-65);
+   horse.lineStyle(2,0x33251d,1).lineBetween(30,-69,40,-60);
+   horse.fillStyle(0xc7a15e).fillCircle(35,-67,2);
+   // Subtle musculature and chest highlights.
+   horse.lineStyle(2,coatLight,.8).beginPath().moveTo(-24,-35).lineTo(-13,-45).lineTo(1,-43).strokePath();
+   horse.lineStyle(2,coatShade,.65).beginPath().moveTo(9,-36).lineTo(17,-48).lineTo(25,-46).strokePath();
+   body.add(horse);
+   // Four articulated legs with upper joints and dark hooves.
+   for(const [lx,rot] of [[-22,-5],[-8,4],[13,-4],[25,5]]){
+    const leg=this.add.container(lx,-15);
+    const upper=this.add.rectangle(0,4,8,16,coat);upper.setRotation(rot*Math.PI/180);
+    const lower=this.add.rectangle(0,15,5,12,coatLight);lower.setRotation(-rot*.5*Math.PI/180);
+    const hoof=this.add.rectangle(0,22,8,5,0x211b17);
+    leg.add([upper,lower,hoof]);legs.push(leg);body.add(leg);
+   }
+   // Rider with layered Ottoman-inspired armour and a clear helmet silhouette.
+   const rider=this.add.graphics();
+   rider.fillStyle(0x3a2b20).fillRoundedRect(-13,-65,27,13,5);
+   rider.fillStyle(enemy?0x7e3830:0x315d49).fillRoundedRect(-12,-83,24,28,5);
+   rider.fillStyle(enemy?0x542923:0x244637).fillTriangle(-12,-62,0,-69,12,-62);
+   rider.fillStyle(0xb78d50).fillRect(-11,-78,22,3);
+   rider.fillStyle(0xdbc18a).fillRect(-2,-81,5,6);
+   rider.fillStyle(0x4a3425).fillRoundedRect(-15,-84,8,18,3);
+   rider.fillStyle(0x4a3425).fillRoundedRect(8,-84,8,18,3);
+   rider.fillStyle(skin).fillCircle(0,-91,8);
+   rider.fillStyle(0x352a22).fillRoundedRect(-7,-94,14,4,2);
+   rider.fillStyle(enemy?0x745b50:0xbba06b).fillEllipse(0,-99,24,9);
+   rider.fillStyle(enemy?0x57332d:0x315f48).fillTriangle(-10,-100,0,-114,10,-100);
+   rider.fillStyle(0xe0c17b).fillCircle(0,-101,2);
+   // Stirrup, boot, reins and curved cavalry sabre.
+   rider.lineStyle(3,0x34271f).lineBetween(-12,-62,-17,-39);
+   rider.fillStyle(0x29231d).fillRoundedRect(-22,-43,10,6,2);
+   rider.lineStyle(2,0xd4b77a).lineBetween(14,-78,39,-68);
+   rider.lineStyle(4,0x4b3323).lineBetween(12,-79,27,-96);
+   rider.lineStyle(3,0xd9d5c7).beginPath().moveTo(27,-96).lineTo(35,-110).lineTo(33,-98).strokePath();
+   rider.fillStyle(0xd0b16d).fillCircle(12,-79,3);
+   body.add(rider);
+   // Face the enemy and friendly cavalry toward their respective objectives.
+   body.setScale(dir,1);
   }else{
    for(const lx of [-7,6]){const leg=this.add.rectangle(lx,-11,7,24,0x332f2a);legs.push(leg);body.add(leg);}
    const art=this.add.graphics();
