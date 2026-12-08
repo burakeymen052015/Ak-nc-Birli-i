@@ -233,7 +233,7 @@ class AkıncıScene extends Phaser.Scene{
   this.menuLayer=this.add.container(0,0).setDepth(500);
   const bg=this.add.rectangle(640,360,W,H,0x0b1116,.94);
   const panel=this.add.graphics();panel.fillStyle(0x1c292d,.98).fillRoundedRect(300,105,680,510,22);panel.lineStyle(3,0xb99758,1).strokeRoundedRect(300,105,680,510,22);
-  const crest=this.add.graphics();crest.fillStyle(0x9c4438).fillTriangle(610,205,670,205,640,260);crest.fillStyle(0xe7c77e).fillCircle(640,184,29);crest.fillStyle(0x1c292d).fillCircle(651,177,23);crest.fillStyle(0xe7c77e).fillStar(662,174,5,5,17);
+  const crest=this.add.graphics();crest.fillStyle(0x9c4438).fillTriangle(610,205,670,205,640,260);crest.fillStyle(0xe7c77e).fillCircle(640,184,29);crest.fillStyle(0x1c292d).fillCircle(651,177,23);crest.fillStyle(0xe7c77e).fillTriangle(655,164,669,164,662,179);crest.fillTriangle(655,178,669,178,662,163);
   const title=this.add.text(640,285,'AKINCI BİRLİĞİ',{fontFamily:'Georgia',fontSize:'46px',fontStyle:'bold',color:'#f5dda0',stroke:'#30251b',strokeThickness:7}).setOrigin(.5);
   const subtitle=this.add.text(640,333,'Birliğini kur. Sınırları aş. Devletini büyüt.',{fontSize:'19px',color:'#d9d0b9',letterSpacing:1}).setOrigin(.5);
   const map=this.add.text(640,375,`MEVCUT SEFER  •  BÖLÜM ${this.level}/${LEVELS.length}  •  ${LEVELS[Math.min(this.level-1,LEVELS.length-1)].name}`,{fontSize:'14px',fontStyle:'bold',color:'#c5a96f',letterSpacing:1}).setOrigin(.5);
