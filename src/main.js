@@ -305,8 +305,8 @@ class AkıncıScene extends Phaser.Scene{
   const hpBonus=this.age===2?10:this.age>=3?25:0,damageBonus=this.age===2?3:this.age>=3?7:0;
   Object.values(TYPES).forEach(t=>{t.hp+=hpBonus;t.damage+=damageBonus;});
   this.playerHp=1500+(c.fromFort??0)*160;this.enemyHp=1500+(c.targetFort??0)*220;
-  const friendlyCount=Phaser.Math.Clamp(Math.round((c.fromArmy??180)/35),4,15);
-  const defenderCount=Phaser.Math.Clamp(Math.round((c.targetArmy??120)/29),3,13);
+  const friendlyCount=Phaser.Math.Clamp(Math.round((c.fromArmy??180)/26),5,16);
+  const defenderCount=Phaser.Math.Clamp(Math.round((c.targetArmy??120)/38),3,12);
   const friendlyTypes=['sword','bow','sword','horse','sword','bow','horse','sword','bow','sword','horse','bow','sword','bow','horse'];
   const enemyTypes=['sword','sword','bow','sword','horse','bow','sword','horse','bow','sword','bow','horse','sword'];
   for(let i=0;i<friendlyCount;i++){const type=friendlyTypes[i%friendlyTypes.length],u=this.soldier(185-(i%5)*12,type,false,1,i%LANES.length);this.friends.push(u);}
