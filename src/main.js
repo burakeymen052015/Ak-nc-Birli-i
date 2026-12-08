@@ -366,19 +366,72 @@ class AkıncıScene extends Phaser.Scene{
  }
  showMainMenu(){
   this.paused=true;
-  this.menuLayer=this.add.container(0,0).setDepth(500);
-  const bg=this.add.rectangle(640,360,W,H,0x0b1116,.94);
-  const panel=this.add.graphics();panel.fillStyle(0x1c292d,.98).fillRoundedRect(300,105,680,510,22);panel.lineStyle(3,0xb99758,1).strokeRoundedRect(300,105,680,510,22);
-  const crest=this.add.graphics();crest.fillStyle(0x9c4438).fillTriangle(610,205,670,205,640,260);crest.fillStyle(0xe7c77e).fillCircle(640,184,29);crest.fillStyle(0x1c292d).fillCircle(651,177,23);crest.fillStyle(0xe7c77e).fillTriangle(655,164,669,164,662,179);crest.fillTriangle(655,178,669,178,662,163);
-  const title=this.add.text(640,285,'AKINCI BİRLİĞİ',{fontFamily:'Georgia',fontSize:'46px',fontStyle:'bold',color:'#f5dda0',stroke:'#30251b',strokeThickness:7}).setOrigin(.5);
-  const subtitle=this.add.text(640,333,'Birliğini kur. Sınırları aş. Devletini büyüt.',{fontSize:'19px',color:'#d9d0b9',letterSpacing:1}).setOrigin(.5);
-  const map=this.add.text(640,375,`MEVCUT SEFER  •  BÖLÜM ${this.level}/${LEVELS.length}  •  ${LEVELS[Math.min(this.level-1,LEVELS.length-1)].name}`,{fontSize:'14px',fontStyle:'bold',color:'#c5a96f',letterSpacing:1}).setOrigin(.5);
-  this.menuLayer.add([bg,panel,crest,title,subtitle,map]);
+  const layer=this.menuLayer=this.add.container(0,0).setDepth(500);
+  const g=this.add.graphics();
+  g.fillStyle(0x080f14,.84).fillRect(0,0,W,H);
+  g.fillGradientStyle(0x111c22,.98,0x17221f,.98,1).fillRoundedRect(54,35,1172,650,22);
+  g.lineStyle(2,0xc4a66c,.95).strokeRoundedRect(54,35,1172,650,22);
+  g.fillStyle(0x0b1217,.68).fillRoundedRect(75,56,1130,608,16);
+  g.fillStyle(0x9b4438,.95).fillTriangle(164,128,212,128,188,164);
+  g.fillStyle(0xd9bd7b,.95).fillCircle(188,105,24);
+  g.fillStyle(0x172027).fillCircle(198,98,20);
+  g.fillStyle(0xd9bd7b).fillTriangle(204,84,216,92,204,100);
+  g.lineStyle(1,0xb99758,.6).lineBetween(105,184,1165,184);
+  g.lineStyle(1,0xb99758,.35).lineBetween(105,603,1165,603);
+  for(const x of [110,1170]){
+   g.fillStyle(0x6b5140,.45).fillRect(x,240,4,265);
+   g.fillStyle(x<200?0x2f6e91:0x9c4438,.85).fillTriangle(x+4,248,x+4,303,x+(x<200?53:-49),276);
+   g.fillStyle(0xc6a66b,.65).fillCircle(x+2,235,5);
+  }
+  layer.add(g);
+  const add=obj=>{layer.add(obj);return obj;};
+  add(this.add.text(640,91,'AKINCI BİRLİĞİ',{fontFamily:'Georgia',fontSize:'48px',fontStyle:'bold',color:'#f4dfad',stroke:'#201a16',strokeThickness:7,shadow:{offsetX:0,offsetY:4,color:'#000000',blur:12,fill:true}}).setOrigin(.5));
+  add(this.add.text(640,143,'BİR ORDU KUR. SINIRLARI AŞ. TARİHE ADINI YAZ.',{fontSize:'14px',fontStyle:'bold',color:'#c9b98f',letterSpacing:3}).setOrigin(.5));
+  const levelName=LEVELS[Math.min(this.level-1,LEVELS.length-1)].name;
+  add(this.add.text(640,211,'SEFER DEFTERİ',{fontSize:'13px',fontStyle:'bold',color:'#c7a96c',letterSpacing:4}).setOrigin(.5));
+  add(this.add.text(640,245,`BÖLÜM ${this.level}  /  ${LEVELS.length}     •     ${levelName}`,{fontSize:'20px',fontStyle:'bold',color:'#f2e5c8'}).setOrigin(.5));
   const hasSave=(()=>{try{const d=JSON.parse(localStorage.getItem('akinci-birligi-save-v1')||'null');return !!d&&typeof d.gold==='number';}catch(e){return false;}})();
-  const addButton=(y,label,fn,primary=false)=>{const c=this.add.container(640,y),g=this.add.graphics();g.fillStyle(primary?0x526d49:0x34454a,1).fillRoundedRect(-190,-27,380,54,10);g.lineStyle(2,primary?0xe2c47e:0x9b865e,1).strokeRoundedRect(-190,-27,380,54,10);const t=this.add.text(0,0,label,{fontSize:'20px',fontStyle:'bold',color:'#fff1d0'}).setOrigin(.5);const hit=this.add.rectangle(0,0,380,54,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerdown',fn);c.add([g,t,hit]);this.menuLayer.add(c);};
-  addButton(445,hasSave?'SEFERE DEVAM ET':'SEFERE BAŞLA',()=>this.closeMainMenu(),true);
-  addButton(512,'YENİ SEFER BAŞLAT',()=>this.startNewCampaign());
-  this.menuLayer.add(this.add.text(640,570,'1 Kılıçlı • 2 Okçu • 3 Süvari • Q Hücum • E Siper • R Silah • T Zırh • Boşluk Duraklat',{fontSize:'14px',color:'#aeb9b1'}).setOrigin(.5));
+  add(this.add.text(640,279,hasSave?'KAYIT BULUNDU  •  İlerlemen muhafaza edildi':'YENİ BİR SEFER İÇİN HAZIR',{fontSize:'13px',color:hasSave?'#a9c69b':'#b9b6a9',letterSpacing:1}).setOrigin(.5));
+  const makeButton=(y,label,fn,primary=false)=>{
+   const c=this.add.container(640,y),b=this.add.graphics();
+   b.fillStyle(primary?0x526d49:0x26363a,1).fillRoundedRect(-205,-25,410,50,8);
+   b.fillStyle(0xffffff,primary?0.08:0.035).fillRoundedRect(-200,-22,400,19,5);
+   b.lineStyle(2,primary?0xe1c47e:0x927d58,.95).strokeRoundedRect(-205,-25,410,50,8);
+   const t=this.add.text(0,0,label,{fontSize:'18px',fontStyle:'bold',color:'#fff1d0',letterSpacing:1}).setOrigin(.5);
+   const hit=this.add.rectangle(0,0,410,50,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerdown',fn);
+   c.add([b,t,hit]);add(c);
+   hit.on('pointerover',()=>b.setScale(1.015)).on('pointerout',()=>b.setScale(1));
+  };
+  const showInfo=(heading,lines)=>{
+   if(this.infoLayer){this.infoLayer.destroy(true);this.infoLayer=null;return;}
+   const info=this.infoLayer=this.add.container(0,0).setDepth(520);
+   const shade=this.add.rectangle(0,0,W,H,0x070c10,.84).setOrigin(0).setInteractive();
+   const card=this.add.graphics();
+   card.fillStyle(0x1a292d,1).fillRoundedRect(300,190,680,350,16);
+   card.lineStyle(2,0xc3a46b,1).strokeRoundedRect(300,190,680,350,16);
+   info.add([shade,card,this.add.text(640,235,heading,{fontSize:'25px',fontStyle:'bold',color:'#f1dba8'}).setOrigin(.5)]);
+   lines.forEach((line,i)=>info.add(this.add.text(365,285+i*37,line,{fontSize:'16px',color:'#e2ddcf'})));
+   const close=this.add.text(640,500,'GERİ DÖN',{fontSize:'16px',fontStyle:'bold',color:'#f4d99d',backgroundColor:'#34483d',padding:{x:24,y:12}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerdown',()=>{info.destroy(true);this.infoLayer=null;});
+   info.add(close);
+  };
+  makeButton(354,hasSave?'SEFERE DEVAM ET':'SEFERE BAŞLA',()=>this.closeMainMenu(),true);
+  makeButton(416,'YENİ SEFER BAŞLAT',()=>this.startNewCampaign());
+  makeButton(478,'NASIL OYNANIR?',()=>showInfo('SEFER REHBERİ',[
+   '1 / 2 / 3   Birlik yetiştir: kılıçlı, okçu, süvari',
+   'Q   Hücum emri       E   Siper emri',
+   'R   Silahları geliştir       T   Zırhları geliştir',
+   'Altın ve erzak zamanla yenilenir. Yapılar gelirini artırır.',
+   'Düşman kalesini yık, kendi kaleni muhafaza et.'
+  ]));
+  makeButton(540,'KUMANDA VE AYARLAR',()=>showInfo('KUMANDA MERKEZİ',[
+   'Klavye: 1 / 2 / 3 ile birlik yetiştir.',
+   'Q hücum, E siper, R silah, T zırh geliştirmesi.',
+   'Boşluk: seferi duraklat.',
+   'Dokunmatik ekranda birlik ve yapı düğmelerini kullan.',
+   'İlerlemen bu cihazda otomatik kaydedilir.'
+  ]));
+  add(this.add.text(640,624,'AKINCI OCAĞI  •  SEFER HAZIRLIĞI',{fontSize:'12px',fontStyle:'bold',color:'#a99468',letterSpacing:3}).setOrigin(.5));
+  add(this.add.text(94,632,'YEREL KAYIT ETKİN',{fontSize:'11px',color:'#82978c'}));
  }
  closeMainMenu(){this.menuLayer?.destroy(true);this.menuLayer=null;this.paused=false;this.say('Sefer başladı. Ordunu hazırla!');}
  startNewCampaign(){
