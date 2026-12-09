@@ -61,6 +61,12 @@ class AkıncıScene extends Phaser.Scene{
   if(this.level===3){for(const x of [110,360,670,940,1160]){g.fillStyle(0x694536).fillTriangle(x-72,FLOOR,x,FLOOR-190,x+76,FLOOR);g.fillStyle(0xb27b55,.55).fillTriangle(x-28,FLOOR-30,x,FLOOR-145,x+33,FLOOR-30);}}
   if(this.level===4){g.fillStyle(0x397c91,.9).fillRect(0,315,W,130);for(let i=0;i<12;i++){const x=i*120;g.lineStyle(2,0xd6e0d8,.18).lineBetween(x,350,x+75,350);g.lineStyle(1,0xffffff,.12).lineBetween(x+25,385,x+115,385);}}
   if(this.level===5){for(let i=0;i<10;i++){const x=10+i*135,h=68+(i%3)*29;g.fillStyle(0x45434a).fillRect(x,362-h,92,h);g.fillStyle(0x62564f).fillTriangle(x-9,362-h,x+46,326-h,x+101,362-h);g.fillStyle(0x292e34).fillRect(x+34,362-h+22,22,30);g.fillStyle(0x9b8266,.35).fillRect(x+8,362-h+9,6,h-12);}}
+  // Sefer ilerledikçe araziye yeni savaş unsurları eklenir.
+  if(this.level%10===1||this.level%10===2){for(let i=0;i<8;i++){const x=80+i*155;g.fillStyle(0x3b3428,.9).fillRoundedRect(x,490-(i%3)*18,55,18,3);g.fillStyle(0x8a714c,.9).fillRect(x+5,493-(i%3)*18,45,6);}}
+  if(this.level%10===6||this.level%10===0){for(let i=0;i<7;i++){const x=90+i*180;g.fillStyle(0x777c78,.9).fillEllipse(x,500-(i%2)*22,68,32);g.fillStyle(0xb9c2c1,.45).fillEllipse(x-8,490-(i%2)*22,28,10);}}
+  if(this.level%10===7){g.fillStyle(0x315f75,.85).fillRect(0,430,W,45);for(let i=0;i<5;i++){const x=150+i*230;g.fillStyle(0x4c3928).fillRect(x,370,8,60);g.fillStyle(0x9a493b).fillTriangle(x+8,371,x+8,410,x+58,390);}}
+  if(this.level%10===2||this.level%10===8){for(let i=0;i<9;i++){const x=45+i*145;g.fillStyle(0x263a2d,.9).fillTriangle(x-22,510,x,445-(i%3)*12,x+22,510);}}
+  if(this.level%10===3||this.level%10===9){for(let i=0;i<6;i++){const x=60+i*220;g.fillStyle(0x6b5544,.9).fillRoundedRect(x,478,90,60,5);g.fillStyle(0x342d29).fillRect(x+32,488,25,48);}}
   // Foreground terrain with soft layered bands.
   g.fillGradientStyle(map.ground,map.ground,0x343e32,0x343e32,1).fillRect(0,FLOOR,W,H-FLOOR);
   g.fillStyle(map.path,.9).fillEllipse(640,FLOOR+35,1110,120);g.fillStyle(map.detail,.24).fillEllipse(640,FLOOR+27,880,68);
@@ -75,13 +81,13 @@ class AkıncıScene extends Phaser.Scene{
 
  decor(){
   const g=this.add.graphics();
-  const trees=this.level===2?[[320,1],[405,.85],[720,1.05],[805,.9],[925,1.1],[1010,.8]]:[[325,.8],[415,1],[720,.9],[815,1.1],[930,.85],[1010,.9]];
+  const forest=this.level%10===2||this.level%10===8;const trees=forest?[[250,1.2],[340,1.1],[450,1.25],[700,1.2],[835,1.15],[980,1.25],[1100,1.1]]:[[325,.8],[415,1],[720,.9],[815,1.1],[930,.85],[1010,.9]];
   for(const [x,scale] of trees){
    const trunk=50*scale,cy=FLOOR-trunk;
    g.fillStyle(0x2c3028).fillRoundedRect(x-6,FLOOR-trunk,12,trunk,3);
    g.fillStyle(0x1e392f).fillEllipse(x,cy-22*scale,65*scale,64*scale);
-   g.fillStyle(this.level===5?0x4b5548:0x315c43).fillEllipse(x-17*scale,cy-35*scale,42*scale,49*scale);
-   g.fillStyle(this.level===5?0x62674f:0x568052).fillEllipse(x+15*scale,cy-39*scale,37*scale,44*scale);
+   g.fillStyle(this.level%10===5?0x4b5548:0x315c43).fillEllipse(x-17*scale,cy-35*scale,42*scale,49*scale);
+   g.fillStyle(this.level%10===5?0x62674f:0x568052).fillEllipse(x+15*scale,cy-39*scale,37*scale,44*scale);
    g.fillStyle(0x91a06a,.35).fillEllipse(x-11*scale,cy-48*scale,19*scale,16*scale);
   }
   // Low rocks, shrubs and grass clumps add scale to the battlefield.
@@ -142,7 +148,7 @@ class AkıncıScene extends Phaser.Scene{
   this.toast=this.add.text(640,585,'',{fontSize:'19px',fontStyle:'bold',color:'#fff4d8',stroke:'#30271e',strokeThickness:5}).setOrigin(.5).setDepth(130);
  }
  actionButton(x,label,key,fn){
-  const c=this.add.container(x,125).setDepth(120),g=this.add.graphics();g.fillStyle(0x202c31,.98).fillRoundedRect(0,0,122,40,7);g.lineStyle(1,0xb18c52).strokeRoundedRect(0,0,122,40,7);const t=this.add.text(61,12,label,{fontSize:'12px',fontStyle:'bold',color:'#fff0ce'}).setOrigin(.5);const k=this.add.text(61,29,key,{fontSize:'10px',color:'#d9c69e'}).setOrigin(.5);const hit=this.add.rectangle(61,20,122,40,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerdown',fn);c.add([g,t,k,hit]);
+  const c=this.add.container(x,125).setDepth(120),g=this.add.graphics();g.fillStyle(0x202c31,.98).fillRoundedRect(0,0,122,40,7);g.lineStyle(1,0xb18c52).strokeRoundedRect(0,0,122,40,7);const t=this.add.text(61,12,label,{fontSize:'12px',fontStyle:'bold',color:'#fff0ce'}).setOrigin(.5);const k=this.add.text(61,29,key,{fontSize:'13px',color:'#d9c69e'}).setOrigin(.5);const hit=this.add.rectangle(61,20,122,40,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerdown',fn);c.add([g,t,k,hit]);
  }
  button(x,w,label,cost,fn){
   const c=this.add.container(x,632).setDepth(120),g=this.add.graphics();
@@ -163,7 +169,7 @@ class AkıncıScene extends Phaser.Scene{
   this.armoryLayer?.destroy(true);const root=this.armoryLayer=this.add.container(0,0).setDepth(135);
   const panel=this.add.graphics();panel.fillStyle(0x101a20,.98).fillRoundedRect(28,385,1224,275,14);panel.lineStyle(2,0xb99758).strokeRoundedRect(28,385,1224,275,14);root.add(panel);
   root.add(this.add.text(55,400,'ASKER OCAĞI',{fontSize:'21px',fontStyle:'bold',color:'#f5dcae'}));root.add(this.add.text(690,400,'YAPI OCAĞI',{fontSize:'21px',fontStyle:'bold',color:'#f5dcae'}));
-  const card=(x,y,w,h,title,detail,locked,fn)=>{const box=this.add.container(x,y),g=this.add.graphics();g.fillStyle(locked?0x252b2e:0x2b4036,.99).fillRoundedRect(0,0,w,h,8);g.lineStyle(2,locked?0x66635c:0xb18c52,.95).strokeRoundedRect(0,0,w,h,8);if(locked)g.fillStyle(0x090d10,.48).fillRoundedRect(0,0,w,h,8);const t=this.add.text(w/2,10,title,{fontSize:'16px',fontStyle:'bold',color:locked?'#b6b2a8':'#fff0cf',align:'center',wordWrap:{width:w-12}}).setOrigin(.5,0);const dt=this.add.text(w/2,42,detail,{fontSize:'13px',fontStyle:'bold',color:locked?'#c2bcb0':'#e4d8c0',align:'center',wordWrap:{width:w-12}}).setOrigin(.5,0);const hit=this.add.rectangle(w/2,h/2,w,h,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);box.add([g,t,dt,hit]);root.add(box);};
+  const card=(x,y,w,h,title,detail,locked,fn)=>{const box=this.add.container(x,y),g=this.add.graphics();g.fillStyle(locked?0x252b2e:0x2b4036,.99).fillRoundedRect(0,0,w,h,8);g.lineStyle(2,locked?0x66635c:0xb18c52,.95).strokeRoundedRect(0,0,w,h,8);if(locked)g.fillStyle(0x090d10,.48).fillRoundedRect(0,0,w,h,8);const emblem=this.add.graphics();emblem.fillStyle(locked?0x77736a:0xd1b274,1).fillCircle(w/2,19,10);emblem.fillStyle(locked?0x44413d:0x31483a,1).fillCircle(w/2,19,6);const t=this.add.text(w/2,10,title,{fontSize:'16px',fontStyle:'bold',color:locked?'#b6b2a8':'#fff0cf',align:'center',wordWrap:{width:w-12}}).setOrigin(.5,0);const dt=this.add.text(w/2,42,detail,{fontSize:'13px',fontStyle:'bold',color:locked?'#c2bcb0':'#e4d8c0',align:'center',wordWrap:{width:w-12}}).setOrigin(.5,0);const hit=this.add.rectangle(w/2,h/2,w,h,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);box.add([g,emblem,t,dt,hit]);root.add(box);};
   Object.entries(TYPES).forEach(([key,v],i)=>{const x=50+(i%7)*164,y=438+Math.floor(i/7)*94,ok=!!this.unlockedUnits[key]&&this.level>=v.unlock,n=this.reserves[key]??0,detail=ok?(n?'Hak: '+n+' • '+v.cost+' akçe':'HAK BİTTİ • '+v.cost*2+' akçe ile yenile'):'KİLİTLİ • BÖLÜM '+v.unlock;card(x,y,150,82,v.name,detail,!ok,()=>{if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}if(n){this.recruit(key);return;}const fee=v.cost*2;if(this.gold<fee){this.say(fee+' akçe gerekli.');return;}this.gold-=fee;this.reserves[key]=Math.max(1,Math.ceil(v.stock/2));this.refresh();this.drawArmory();this.say(v.name+' hakkı yenilendi.');});});
   STRUCTURES.forEach((v,i)=>{const x=700+(i%3)*174,y=438+Math.floor(i/3)*94,ok=this.level>=v.unlock,n=this.structureStock[v.id]??0,detail=ok?(n?'Hak: '+n+' • '+v.cost+' akçe':'HAK BİTTİ • '+v.cost*2+' akçe ile yenile'):'KİLİTLİ • BÖLÜM '+v.unlock;card(x,y,158,82,v.name,detail,!ok,()=>{if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}if(n){this.build(v.id);return;}const fee=v.cost*2;if(this.gold<fee){this.say(fee+' akçe gerekli.');return;}this.gold-=fee;this.structureStock[v.id]=Math.max(1,Math.ceil(v.stock/2));this.refresh();this.drawArmory();this.say(v.name+' hakkı yenilendi.');});});
   root.add(this.add.text(55,630,'Haklar her yeni bölümde yenilenir. Tükenirse akçe harcayarak tekrar alabilirsin.',{fontSize:'14px',color:'#e8ddc7'}));
@@ -481,7 +487,7 @@ class AkıncıScene extends Phaser.Scene{
     bg.fillStyle(0xb68e59,.85).fillRect(-12,-23,3,58);
    }
    const title=this.add.text(15,-13,label,{fontSize:'19px',fontStyle:'bold',color:primary?'#fff0d5':'#ead9b9',letterSpacing:1});
-   const detail=this.add.text(16,10,sub,{fontSize:'11px',color:primary?'#f0d8b6':'#bdb4a3'});
+   const detail=this.add.text(16,10,sub,{fontSize:'15px',color:primary?'#f0d8b6':'#bdb4a3'});
    const hit=this.add.rectangle(180,5,360,50,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);
    c.add([bg,title,detail,hit]);root.add(c);
    hit.on('pointerover',()=>{bg.setAlpha(1);c.setX(112);}).on('pointerout',()=>{bg.setAlpha(.94);c.setX(106);});
