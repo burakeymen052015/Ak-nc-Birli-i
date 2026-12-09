@@ -43,9 +43,12 @@ akinji:{name:'AKINCI',cost:112,food:12,hp:140,damage:28,speed:78,range:42,rate:.
  kapikulu:{name:'KAPIKULU AĞASI',cost:280,food:18,hp:270,damage:58,speed:52,range:48,rate:.68,unlock:1,stock:1,color:0x9a7845}
 };
 const PACKS=[
- {id:'nefer',name:'NEFER PAKETİ',cost:8,detail:'Uygun fiyatlı temel birlik paketi',weights:{common:82,rare:16,epic:2,legendary:0}},
- {id:'basic',name:'AKINCI PAKETİ',cost:18,detail:'Yaygın ve nadir birlikler',weights:{common:70,rare:25,epic:5,legendary:0}},
- {id:'elite',name:'SERHAT PAKETİ',cost:45,detail:'Nadir ve seçkin birlik şansı',weights:{common:35,rare:42,epic:20,legendary:3}},
+ {id:'copper',name:'BAŞLANGIÇ PAKETİ',cost:1,detail:'En düşük ücret • Efsanevi çıkmaz',weights:{common:99,rare:1,epic:0,legendary:0}},
+ {id:'iron',name:'NEFER PAKETİ',cost:2,detail:'Ucuz paket • Çok düşük nadir şansı',weights:{common:97,rare:3,epic:0,legendary:0}},
+ {id:'field',name:'AKINCI PAKETİ',cost:3,detail:'Temel birlikler • Düşük destansı şansı',weights:{common:94,rare:5,epic:1,legendary:0}},
+ {id:'nefer',name:'SERHAT PAKETİ',cost:8,detail:'Uygun fiyatlı temel birlik paketi',weights:{common:82,rare:16,epic:2,legendary:0}},
+ {id:'basic',name:'USTA PAKETİ',cost:18,detail:'Yaygın ve nadir birlikler',weights:{common:70,rare:25,epic:5,legendary:0}},
+ {id:'elite',name:'SEÇKİN PAKET',cost:45,detail:'Nadir ve seçkin birlik şansı',weights:{common:35,rare:42,epic:20,legendary:3}},
  {id:'royal',name:'SULTAN PAKETİ',cost:95,detail:'Destansı ve efsanevi birlik şansı',weights:{common:10,rare:35,epic:40,legendary:15}}
 ];
 const PACK_POOL=[
@@ -719,14 +722,14 @@ class AkıncıScene extends Phaser.Scene{
   root.add(this.add.text(640,153,'AKINCI OCAĞI • PAKETLER',{fontFamily:'Georgia',fontSize:'30px',fontStyle:'bold',color:'#f3dfb8'}).setOrigin(.5));
   root.add(this.add.text(640,194,'Mevcut zümrüt: '+this.gems,{fontSize:'16px',fontStyle:'bold',color:'#9de1bd'}).setOrigin(.5));
   PACKS.forEach((p,i)=>{
-   const x=95+i*275,box=this.add.container(x,245),g=this.add.graphics();
-   g.fillStyle(0x263b35,1).fillRoundedRect(0,0,240,205,12);g.lineStyle(2,0xb99758,.9).strokeRoundedRect(0,0,240,205,12);
-   g.fillStyle([0x65917a,0x547f9e,0x94714c][i],.35).fillCircle(120,63,42);
-   g.lineStyle(3,0xe3c47f,.9).strokeCircle(120,63,30);g.lineBetween(120,35,120,91);g.lineBetween(92,63,148,63);
-   const chances=Object.entries(p.weights).filter(([,w])=>w>0).map(([k,w])=>({common:'Yaygın',rare:'Nadir',epic:'Destansı',legendary:'Efsanevi'}[k]+' %'+w)).join('  •  ');
-   const name=this.add.text(120,111,p.name,{fontSize:'17px',fontStyle:'bold',color:'#fff0d5',align:'center',wordWrap:{width:215}}).setOrigin(.5);
-   const detail=this.add.text(120,139,chances,{fontSize:'10px',color:'#d8c9a9',align:'center',wordWrap:{width:215}}).setOrigin(.5);
-   const button=this.add.text(120,181,'AÇ  •  '+p.cost+' ZÜMRÜT',{fontSize:'13px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#8d4436',padding:{x:13,y:9}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>this.openPack(p));
+   const col=i%4,row=Math.floor(i/4),x=82+col*282,y=220+row*168,box=this.add.container(x,y),g=this.add.graphics();
+   const accent=[0x8d9b83,0x7897a9,0x9b805c,0x65917a,0x547f9e,0x94714c,0xc3a36b][i]||0x65917a;
+   g.fillStyle(0x263b35,1).fillRoundedRect(0,0,252,150,11);g.lineStyle(2,accent,.95).strokeRoundedRect(0,0,252,150,11);
+   g.fillStyle(accent,.2).fillCircle(34,34,22);g.lineStyle(2,0xe3c47f,.9).strokeCircle(34,34,16);g.lineBetween(34,19,34,49);g.lineBetween(19,34,49,34);
+   const chances=Object.entries(p.weights).filter(([,w])=>w>0).map(([k,w])=>({common:'Yaygın',rare:'Nadir',epic:'Destansı',legendary:'Efsanevi'}[k]+' %'+w)).join(' • ');
+   const name=this.add.text(66,17,p.name,{fontSize:'14px',fontStyle:'bold',color:'#fff0d5',wordWrap:{width:175}}).setOrigin(0);
+   const detail=this.add.text(16,66,chances+'\\n'+p.detail,{fontSize:'10px',color:'#d8c9a9',align:'center',wordWrap:{width:220},lineSpacing:3}).setOrigin(0);
+   const button=this.add.text(126,126,'AÇ  •  '+p.cost+' ZÜMRÜT',{fontSize:'12px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#8d4436',padding:{x:12,y:7}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>this.openPack(p));
    box.add([g,name,detail,button]);root.add(box);
   });
   const back=this.add.text(640,555,'ANA MENÜYE DÖN',{fontSize:'15px',fontStyle:'bold',color:'#f3dfb8',backgroundColor:'#34443c',padding:{x:22,y:11}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{root.destroy(true);this.menuPackLayer=null;});
