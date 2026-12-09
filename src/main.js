@@ -256,17 +256,21 @@ class AkıncıScene extends Phaser.Scene{
    g.fillStyle(0x101a1d,.48).fillRoundedRect(12,16,54,74,5);
    const emblem=this.add.graphics();this.drawArmoryIcon(emblem,kind,locked?0x8a877e:iconColor);emblem.setPosition(24,37);emblem.setScale(1.22);
    const titleText=this.add.text(80,12,title,{fontSize:'14px',fontStyle:'bold',color:locked?'#bcb7ad':'#fff0cf',wordWrap:{width:w-90},lineSpacing:1}).setOrigin(0,0);
-   const detailText=this.add.text(80,43,detail,{fontSize:'11px',fontStyle:'bold',color:locked?'#c0b9aa':'#e5d9c2',wordWrap:{width:w-91},lineSpacing:2}).setOrigin(0,0);
+   const detailText=this.add.text(80,43,detail,{fontSize:'11px',fontStyle:'bold',color:locked?'#c0b9aa':'#e5d9c2',wordWrap:{width:w-91},lineSpacing:2});
+   detailText.setOrigin(0,0);
    const foot=this.add.text(80,84,subline,{fontSize:'9px',fontStyle:'bold',color:locked?'#918d83':'#c7ad7d'}).setOrigin(0,0);
-   const hit=this.add.rectangle(w/2,54,w,108,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>{if(!this.armoryDragMoved)fn();});
-   box.add([g,emblem,titleText,detailText,foot,hit]);strip.add(box);
+   box.add([g,emblem,titleText,detailText,foot]);
    if(selected==='units'&&TYPES[kind]){
+    // Portre artık kartın çocuğu: kart kaydığında asker resmi de onunla birlikte gider.
     emblem.setAlpha(0);
     const portrait=this.soldier(0,kind,false,1,2);
-    portrait.setPosition(x+39,viewport.y+56).setScale(.48).setDepth(140);
-    portrait.meta.walk.forEach(t=>t.stop());this.tweens.killTweensOf(portrait.meta.body);
-    root.add(portrait);
+    portrait.setPosition(39,56).setScale(.43);
+    portrait.meta.walk?.forEach(t=>t.stop());
+    if(portrait.meta.body)this.tweens.killTweensOf(portrait.meta.body);
+    box.add(portrait);
    }
+   const hit=this.add.rectangle(w/2,54,w,108,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>{if(!this.armoryDragMoved)fn();});
+   box.add(hit);strip.add(box);
   };
   if(selected==='units'){
    Object.entries(TYPES).sort(([ka],[kb])=>{const rank=k=>k==='sword'?3:(this.unlockedUnits[k]&&(this.reserves[k]??0)>0?2:(this.unlockedUnits[k]?1:0));return rank(kb)-rank(ka);}).forEach(([key,v],i)=>{
@@ -293,19 +297,69 @@ class AkıncıScene extends Phaser.Scene{
   }
   const contentWidth=selected==='units'?Object.keys(TYPES).length*238:selected==='buildings'?STRUCTURES.length*272:PACKS.length*390;
   const maxScroll=Math.max(0,contentWidth-viewport.w);
-  this.armoryScroll=Phaser.Math.Clamp(this.armoryScroll||0,0,maxScroll);strip.x=viewport.x-this.armoryScroll;
-  root.add(this.add.text(1218,492,'YATAY KAYDIR  ◀  ▶',{fontSize:'10px',fontStyle:'bold',color:'#d8c49e'}).setOrigin(1,0));
-  root.add(this.add.text(58,642,selected==='packs'?'Paketlerden çıkan askerler koleksiyonuna eklenir. Yerleştirme hakkı bir kullanımlıktır.':'Kartları sürükleyerek kaydır. Yaya sınırsızdır; diğer askerler paketlerden çıkar.',{fontSize:'10px',color:'#b9b09e'}));
+  this.armoryScroll=Phaser.Math.Clamp(this.armoryScroll||0,0,maxScroll);
+  strip.x=viewport.x-this.armoryScroll;
+  // İnce kaydırma izi, içerikte ne kadar ilerlediğini gösterir.
+  const track=this.add.graphics().setDepth(1);
+  track.fillStyle(0x34413b,.95).fillRoundedRect(viewport.x,649,viewport.w,4,2);
+  const thumbW=maxScroll>0?Math.max(76,viewport.w*viewport.w/contentWidth):viewport.w;
+  const thumbX=viewport.x+(maxScroll>0?(this.armoryScroll/maxScroll)*(viewport.w-thumbW):0);
+  track.fillStyle(0xd1ad70,1).fillRoundedRect(thumbX,648,thumbW,6,3);
+  root.add(track);
+  root.add(this.add.text(1218,492,'KAYDIR  ◀  ▶',{fontSize:'10px',fontStyle:'bold',color:'#d8c49e'}).setOrigin(1,0));
+  root.add(this.add.text(58,642,selected==='packs'?'Paketlerden çıkan askerler koleksiyonuna eklenir. Yerleştirme hakkı bir kullanımlıktır.':'Kartları sağa-sola sürükle. Yaya sınırsızdır; diğer askerler paketlerden çıkar.',{fontSize:'10px',color:'#b9b09e'}));
   this.armoryPointerDown=false;this.armoryDragMoved=false;
   if(this.armoryPointerDownHandler)this.input.off('pointerdown',this.armoryPointerDownHandler);
   if(this.armoryPointerMoveHandler)this.input.off('pointermove',this.armoryPointerMoveHandler);
   if(this.armoryPointerUpHandler)this.input.off('pointerup',this.armoryPointerUpHandler);
-  this.armoryPointerDownHandler=p=>{if(this.armoryOpen&&p.x>=viewport.x&&p.x<=viewport.x+viewport.w&&p.y>=viewport.y&&p.y<=viewport.y+viewport.h){this.armoryPointerDown=true;this.armoryDragMoved=false;this.armoryDragStartX=p.x;this.armoryStartScroll=this.armoryScroll;}};
-  this.armoryPointerMoveHandler=p=>{if(!this.armoryOpen||!this.armoryPointerDown)return;const d=this.armoryDragStartX-p.x;if(Math.abs(d)>4)this.armoryDragMoved=true;this.armoryScroll=Phaser.Math.Clamp(this.armoryStartScroll+d,0,maxScroll);strip.x=viewport.x-this.armoryScroll;};
-  this.armoryPointerUpHandler=()=>{this.armoryPointerDown=false;this.time.delayedCall(90,()=>{this.armoryDragMoved=false;});};
-  this.input.on('pointerdown',this.armoryPointerDownHandler);this.input.on('pointermove',this.armoryPointerMoveHandler);this.input.on('pointerup',this.armoryPointerUpHandler);
+  this.armoryPointerDownHandler=p=>{
+   if(this.armoryOpen&&p.x>=viewport.x&&p.x<=viewport.x+viewport.w&&p.y>=viewport.y&&p.y<=viewport.y+viewport.h){
+    this.tweens.killTweensOf(strip);
+    this.armoryPointerDown=true;this.armoryDragMoved=false;this.armoryDragStartX=p.x;this.armoryStartScroll=this.armoryScroll;
+    this.armoryLastX=p.x;this.armoryLastMoveAt=this.time.now;this.armoryVelocity=0;
+   }
+  };
+  this.armoryPointerMoveHandler=p=>{
+   if(!this.armoryOpen||!this.armoryPointerDown)return;
+   const d=this.armoryDragStartX-p.x,step=p.x-this.armoryLastX,now=this.time.now,elapsed=Math.max(8,now-this.armoryLastMoveAt);
+   if(Math.abs(d)>4)this.armoryDragMoved=true;
+   this.armoryVelocity=(-step/elapsed)*16;
+   this.armoryScroll=Phaser.Math.Clamp(this.armoryStartScroll+d,0,maxScroll);
+   strip.x=viewport.x-this.armoryScroll;
+   this.armoryLastX=p.x;this.armoryLastMoveAt=now;
+   track.clear();track.fillStyle(0x34413b,.95).fillRoundedRect(viewport.x,649,viewport.w,4,2);
+   const tx=viewport.x+(maxScroll>0?(this.armoryScroll/maxScroll)*(viewport.w-thumbW):0);
+   track.fillStyle(0xd1ad70,1).fillRoundedRect(tx,648,thumbW,6,3);
+  };
+  this.armoryPointerUpHandler=()=>{
+   if(this.armoryPointerDown&&this.armoryDragMoved&&Math.abs(this.armoryVelocity)>0.25){
+    const destination=Phaser.Math.Clamp(this.armoryScroll+this.armoryVelocity*115,0,maxScroll);
+    this.tweens.add({targets:strip,x:viewport.x-destination,duration:Math.min(520,180+Math.abs(this.armoryVelocity)*90),ease:'Cubic.easeOut',onUpdate:()=>{
+     this.armoryScroll=viewport.x-strip.x;
+     track.clear();track.fillStyle(0x34413b,.95).fillRoundedRect(viewport.x,649,viewport.w,4,2);
+     const tx=viewport.x+(maxScroll>0?(this.armoryScroll/maxScroll)*(viewport.w-thumbW):0);
+     track.fillStyle(0xd1ad70,1).fillRoundedRect(tx,648,thumbW,6,3);
+    },onComplete:()=>{this.armoryScroll=destination;}});
+   }
+   this.armoryPointerDown=false;
+   this.time.delayedCall(100,()=>{this.armoryDragMoved=false;});
+  };
+  this.input.on('pointerdown',this.armoryPointerDownHandler);
+  this.input.on('pointermove',this.armoryPointerMoveHandler);
+  this.input.on('pointerup',this.armoryPointerUpHandler);
   if(this.armoryWheelHandler)this.input.off('wheel',this.armoryWheelHandler);
-  this.armoryWheelHandler=(p,objects,dx,dy)=>{if(this.armoryOpen&&p.y>=viewport.y&&p.y<=viewport.y+viewport.h){this.armoryScroll=Phaser.Math.Clamp(this.armoryScroll+dy,0,maxScroll);strip.x=viewport.x-this.armoryScroll;}};
+  this.armoryWheelHandler=(p,objects,dx,dy)=>{
+   if(!this.armoryOpen||p.y<viewport.y||p.y>viewport.y+viewport.h)return;
+   const delta=Math.abs(dx)>Math.abs(dy)?dx:dy;
+   this.tweens.killTweensOf(strip);
+   const destination=Phaser.Math.Clamp(this.armoryScroll+delta*1.15,0,maxScroll);
+   this.tweens.add({targets:strip,x:viewport.x-destination,duration:180,ease:'Sine.easeOut',onUpdate:()=>{
+    this.armoryScroll=viewport.x-strip.x;
+    track.clear();track.fillStyle(0x34413b,.95).fillRoundedRect(viewport.x,649,viewport.w,4,2);
+    const tx=viewport.x+(maxScroll>0?(this.armoryScroll/maxScroll)*(viewport.w-thumbW):0);
+    track.fillStyle(0xd1ad70,1).fillRoundedRect(tx,648,thumbW,6,3);
+   },onComplete:()=>{this.armoryScroll=destination;}});
+  };
   this.input.on('wheel',this.armoryWheelHandler);
  }
  makeBuilding(type,x){
