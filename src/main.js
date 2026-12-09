@@ -166,14 +166,61 @@ class AkıncıScene extends Phaser.Scene{
   this.add.text(1236,24,'Ⅱ',{fontSize:'26px',fontStyle:'bold',color:'#f6e4bd',backgroundColor:'#202b31',padding:{x:11,y:4}}).setOrigin(1,0).setDepth(140).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.pause());
  }
  toggleArmory(){this.armoryOpen=!this.armoryOpen;if(this.armoryOpen)this.drawArmory();else{this.armoryLayer?.destroy(true);this.armoryLayer=null;}this.armoryToggleLabel?.setText(this.armoryOpen?'OCAĞI KAPAT  ▼':'ASKER & YAPI OCAĞI  ▲');}
+
+ drawArmoryIcon(g,kind,color){
+  g.lineStyle(3,color,1);g.fillStyle(color,1);
+  if(kind==='sword'){g.fillRoundedRect(5,14,12,20,3);g.lineBetween(3,28,20,11);g.lineBetween(0,20,12,32);g.lineBetween(1,34,9,26);}
+  else if(kind==='bow'){g.beginPath();g.moveTo(8,5);g.lineTo(22,18);g.lineTo(8,31);g.strokePath();g.lineBetween(8,5,8,31);g.lineBetween(7,18,29,18);g.fillTriangle(29,18,23,14,23,22);}
+  else if(kind==='horse'){g.fillEllipse(14,18,19,13);g.fillTriangle(14,17,19,2,25,17);g.fillCircle(23,7,5);g.lineBetween(22,3,26,0);g.lineBetween(17,25,15,32);g.lineBetween(8,24,6,32);}
+  else if(kind==='levent'){g.fillEllipse(15,13,17,17);g.lineBetween(15,22,15,34);g.lineBetween(15,13,5,5);g.lineBetween(15,13,25,5);g.fillCircle(15,13,4);}
+  else if(kind==='janissary'){g.fillEllipse(15,19,22,13);g.fillRoundedRect(7,8,16,10,4);g.fillTriangle(9,8,15,0,21,8);g.lineBetween(15,1,23,0);}
+  else if(kind==='serdengeci'){g.lineBetween(4,30,25,7);g.lineBetween(3,8,26,30);g.lineBetween(1,25,9,33);g.lineBetween(20,3,29,11);g.lineBetween(1,3,9,11);g.lineBetween(21,25,29,33);}
+  else if(kind==='akinji'){g.fillTriangle(3,29,15,4,27,29);g.lineBetween(15,5,15,34);g.lineBetween(15,10,27,3);g.fillTriangle(27,3,21,4,25,10);}
+  else if(kind==='topcu'){g.fillCircle(9,26,7);g.fillCircle(25,26,7);g.lineBetween(8,19,25,10);g.lineBetween(20,7,30,2);g.lineBetween(13,21,25,21);}
+  else if(kind==='humbaraci'){g.fillCircle(15,18,9);g.lineBetween(15,2,15,7);g.lineBetween(15,29,15,34);g.lineBetween(0,18,5,18);g.lineBetween(25,18,31,18);g.lineBetween(5,7,9,11);g.lineBetween(22,25,27,30);}
+  else if(kind==='barracks'){g.fillRect(5,15,22,17);g.fillTriangle(2,15,16,3,30,15);g.fillRect(13,22,7,10);}
+  else if(kind==='tower'){g.fillRect(7,12,18,20);g.fillRect(3,8,7,6);g.fillRect(12,8,7,6);g.fillRect(21,8,7,6);g.fillTriangle(5,8,16,0,27,8);}
+  else if(kind==='farm'){g.lineBetween(15,32,15,7);g.lineBetween(15,15,6,8);g.lineBetween(15,20,25,11);g.lineBetween(6,8,3,13);g.lineBetween(25,11,28,16);g.lineBetween(15,25,7,20);g.lineBetween(15,27,24,21);}
+  else if(kind==='stable'){g.fillRect(4,13,24,19);g.fillTriangle(2,13,16,3,30,13);g.fillRect(12,21,8,11);g.fillCircle(24,25,3);}
+ }
  drawArmory(){
   this.armoryLayer?.destroy(true);const root=this.armoryLayer=this.add.container(0,0).setDepth(135);
-  const panel=this.add.graphics();panel.fillStyle(0x101a20,.98).fillRoundedRect(28,385,1224,275,14);panel.lineStyle(2,0xb99758).strokeRoundedRect(28,385,1224,275,14);root.add(panel);
-  root.add(this.add.text(55,400,'ASKER OCAĞI',{fontSize:'21px',fontStyle:'bold',color:'#f5dcae'}));root.add(this.add.text(690,400,'YAPI OCAĞI',{fontSize:'21px',fontStyle:'bold',color:'#f5dcae'}));
-  const card=(x,y,w,h,title,detail,locked,fn,iconColor=0xd1b274)=>{const box=this.add.container(x,y),g=this.add.graphics();g.fillStyle(locked?0x252b2e:0x2b4036,.99).fillRoundedRect(0,0,w,h,8);g.lineStyle(2,locked?0x66635c:0xb18c52,.95).strokeRoundedRect(0,0,w,h,8);if(locked)g.fillStyle(0x090d10,.48).fillRoundedRect(0,0,w,h,8);const emblem=this.add.graphics();emblem.fillStyle(locked?0x77736a:iconColor,1).fillRoundedRect(9,8,18,24,5);emblem.fillStyle(locked?0x44413d:0xe1c99b,1).fillCircle(18,8,6);emblem.lineStyle(3,locked?0x77736a:0xe5d5b4,1).lineBetween(25,16,33,5);const t=this.add.text(w/2,6,title,{fontSize:'16px',fontStyle:'bold',color:locked?'#b6b2a8':'#fff0cf',align:'center',wordWrap:{width:w-12}}).setOrigin(.5,0);const dt=this.add.text(w/2,31,detail,{fontSize:'13px',fontStyle:'bold',color:locked?'#c2bcb0':'#e4d8c0',align:'center',wordWrap:{width:w-12}}).setOrigin(.5,0);const hit=this.add.rectangle(w/2,h/2,w,h,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);box.add([g,emblem,t,dt,hit]);root.add(box);};
-  Object.entries(TYPES).forEach(([key,v],i)=>{const x=50+(i%3)*205,y=430+Math.floor(i/3)*65,ok=!!this.unlockedUnits[key]&&this.level>=v.unlock,n=this.reserves[key]??0,detail=ok?(n?'Hak: '+n+' • '+v.cost+' akçe':'HAK BİTTİ • '+v.cost*2+' akçe ile yenile'):'KİLİTLİ • BÖLÜM '+v.unlock;card(x,y,185,58,v.name,detail,!ok,()=>{if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}if(n){this.recruit(key);return;}const fee=v.cost*2;if(this.gold<fee){this.say(fee+' akçe gerekli.');return;}this.gold-=fee;this.reserves[key]=Math.max(1,Math.ceil(v.stock/2));this.refresh();this.drawArmory();this.say(v.name+' hakkı yenilendi.');},v.color);});
-  STRUCTURES.forEach((v,i)=>{const x=700+(i%2)*260,y=438+Math.floor(i/2)*92,ok=this.level>=v.unlock,n=this.structureStock[v.id]??0,detail=ok?(n?'Hak: '+n+' • '+v.cost+' akçe':'HAK BİTTİ • '+v.cost*2+' akçe ile yenile'):'KİLİTLİ • BÖLÜM '+v.unlock;card(x,y,235,82,v.name,detail,!ok,()=>{if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}if(n){this.build(v.id);return;}const fee=v.cost*2;if(this.gold<fee){this.say(fee+' akçe gerekli.');return;}this.gold-=fee;this.structureStock[v.id]=Math.max(1,Math.ceil(v.stock/2));this.refresh();this.drawArmory();this.say(v.name+' hakkı yenilendi.');},0xb18b59);});
-  root.add(this.add.text(55,632,'Haklar her yeni bölümde yenilenir. Tükenirse akçe harcayarak tekrar alabilirsin.',{fontSize:'14px',color:'#e8ddc7'}));
+  const panel=this.add.graphics();panel.fillStyle(0x101a20,.985).fillRoundedRect(28,445,1224,210,13);panel.lineStyle(2,0xb99758).strokeRoundedRect(28,445,1224,210,13);root.add(panel);
+  root.add(this.add.text(50,453,'ASKER OCAĞI',{fontSize:'18px',fontStyle:'bold',color:'#f5dcae'}));
+  root.add(this.add.text(710,453,'YAPI OCAĞI',{fontSize:'18px',fontStyle:'bold',color:'#f5dcae'}));
+  const card=(x,y,w,h,title,detail,locked,fn,iconColor,kind)=>{
+   const box=this.add.container(x,y),g=this.add.graphics();
+   g.fillStyle(locked?0x252b2e:0x2b4036,.99).fillRoundedRect(0,0,w,h,7);
+   g.lineStyle(1.5,locked?0x66635c:0xb18c52,.95).strokeRoundedRect(0,0,w,h,7);
+   if(locked)g.fillStyle(0x090d10,.28).fillRoundedRect(0,0,w,h,7);
+   const emblem=this.add.graphics();emblem.fillStyle(0x19231f,1).fillRoundedRect(5,5,38,h-10,6);
+   this.drawArmoryIcon(emblem,kind,locked?0x77736a:iconColor);
+   const t=this.add.text(51,5,title,{fontSize:'14px',fontStyle:'bold',color:locked?'#b6b2a8':'#fff0cf',wordWrap:{width:w-57}}).setOrigin(0,0);
+   const dt=this.add.text(51,25,detail,{fontSize:'11px',fontStyle:'bold',color:locked?'#c2bcb0':'#e4d8c0',wordWrap:{width:w-57}}).setOrigin(0,0);
+   const hit=this.add.rectangle(w/2,h/2,w,h,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);
+   box.add([g,emblem,t,dt,hit]);root.add(box);
+  };
+  Object.entries(TYPES).forEach(([key,v],i)=>{
+   const x=48+(i%3)*216,y=481+Math.floor(i/3)*50,ok=!!this.unlockedUnits[key]&&this.level>=v.unlock,n=this.reserves[key]??0;
+   const detail=ok?(n?'Hak: '+n+'  •  '+v.cost+' akçe':'HAK BİTTİ  •  '+v.cost*2+' akçe ile yenile'):'KİLİTLİ  •  BÖLÜM '+v.unlock;
+   card(x,y,205,44,v.name,detail,!ok,()=>{
+    if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}
+    if(n){this.recruit(key);return;}
+    const fee=v.cost*2;if(this.gold<fee){this.say(fee+' akçe gerekli.');return;}
+    this.gold-=fee;this.reserves[key]=Math.max(1,Math.ceil(v.stock/2));this.refresh();this.drawArmory();this.say(v.name+' hakkı yenilendi.');
+   },v.color,key);
+  });
+  STRUCTURES.forEach((v,i)=>{
+   const x=710+(i%2)*260,y=485+Math.floor(i/2)*76,ok=this.level>=v.unlock,n=this.structureStock[v.id]??0;
+   const detail=ok?(n?'Hak: '+n+'  •  '+v.cost+' akçe':'HAK BİTTİ  •  '+v.cost*2+' akçe ile yenile'):'KİLİTLİ  •  BÖLÜM '+v.unlock;
+   card(x,y,245,65,v.name,detail,!ok,()=>{
+    if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}
+    if(n){this.build(v.id);return;}
+    const fee=v.cost*2;if(this.gold<fee){this.say(fee+' akçe gerekli.');return;}
+    this.gold-=fee;this.structureStock[v.id]=Math.max(1,Math.ceil(v.stock/2));this.refresh();this.drawArmory();this.say(v.name+' hakkı yenilendi.');
+   },0xb18b59,v.id);
+  });
+  root.add(this.add.text(50,632,'Kartı seçerek asker yetiştir veya yapı kur. Haklar tükenirse akçe ile yenilenir.',{fontSize:'12px',color:'#e8ddc7'}));
  }
  makeBuilding(type,x){
   const c=this.add.container(x,FLOOR-3).setDepth(9),g=this.add.graphics();
