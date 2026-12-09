@@ -258,9 +258,16 @@ class AkıncıScene extends Phaser.Scene{
    const foot=this.add.text(80,84,subline,{fontSize:'9px',fontStyle:'bold',color:locked?'#918d83':'#c7ad7d'}).setOrigin(0,0);
    const hit=this.add.rectangle(w/2,54,w,108,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>{if(!this.armoryDragMoved)fn();});
    box.add([g,emblem,titleText,detailText,foot,hit]);strip.add(box);
+   if(selected==='units'&&TYPES[kind]){
+    emblem.setAlpha(0);
+    const portrait=this.soldier(0,kind,false,1,2);
+    portrait.setPosition(x+39,viewport.y+56).setScale(.48).setDepth(140);
+    portrait.meta.walk.forEach(t=>t.stop());this.tweens.killTweensOf(portrait.meta.body);
+    root.add(portrait);
+   }
   };
   if(selected==='units'){
-   Object.entries(TYPES).forEach(([key,v],i)=>{
+   Object.entries(TYPES).sort(([ka],[kb])=>Number(!!this.unlockedUnits[kb])-Number(!!this.unlockedUnits[ka])).forEach(([key,v],i)=>{
     const ok=!!this.unlockedUnits[key],n=this.reserves[key]??0,unlimited=key==='sword';
     const detail=unlimited?'Sınırsız asker • Akçe ile yetiştir':(ok?(n?'Kalan yerleştirme hakkı: '+n:'Hakkın yok • Paket aç'):'Paketlerden elde edilir');
     const foot=unlimited?'İŞE AL  •  '+v.cost+' AKÇE':(ok?(n?'YERLEŞTİR  •  ÜCRETSİZ':'PAKET AÇ'):'PAKETTEN ÇIKAR');
@@ -424,10 +431,32 @@ class AkıncıScene extends Phaser.Scene{
    }else{
     art.lineStyle(5,0xb9c1bf).lineBetween(12,-54,28,-83);art.lineStyle(2,0xf1dfad).lineBetween(28,-83,31,-90);art.lineStyle(4,0x65442e).lineBetween(8,-49,17,-41);
    }
+   // Unit-specific silhouettes and equipment make each troop readable at a glance.
+   if(type==='janissary'){
+    art.fillStyle(0xe7dfc8).fillRoundedRect(-8,-101,16,25,7);art.fillStyle(0xb94435).fillEllipse(0,-101,18,7);art.fillStyle(0xd6bd7d).fillRect(-2,-111,4,10);
+   }else if(type==='azap'){
+    art.fillStyle(0x9c4438).fillRoundedRect(-23,-57,12,25,4);art.lineStyle(2,0xd6b878).strokeCircle(-17,-45,5);art.fillStyle(0x7f3930).fillRoundedRect(-9,-60,18,31,4);
+   }else if(type==='deliler'){
+    art.fillStyle(0x4a3528).fillTriangle(-11,-78,-18,-100,-3,-88);art.fillStyle(0x4a3528).fillTriangle(11,-78,18,-100,3,-88);art.fillStyle(0x9a7650).fillEllipse(0,-82,30,9);art.fillStyle(0x7b5639).fillRoundedRect(-17,-56,34,30,5);
+   }else if(type==='musellem'){
+    art.fillStyle(0x315f43).fillRoundedRect(-10,-98,20,16,5);art.fillStyle(0xc4a66c).fillRect(-12,-84,24,3);art.lineStyle(3,0x765333).lineBetween(18,-55,23,-108);
+   }else if(type==='bostanci'){
+    art.fillStyle(0x254b39).fillRoundedRect(-13,-83,26,8,4);art.fillStyle(0xd1b77a).fillRect(-2,-85,4,15);art.fillStyle(0x355c45).fillTriangle(-13,-57,0,-67,13,-57);
+   }else if(type==='sekban'){
+    art.fillStyle(0x3d5274).fillRoundedRect(-15,-57,30,34,5);art.fillStyle(0xb5a06c).fillRoundedRect(-10,-84,20,7,3);art.lineStyle(3,0x60452e).lineBetween(19,-53,27,-100);
+   }else if(type==='serdengeci'){
+    art.fillStyle(0x292d31).fillRoundedRect(-13,-83,26,13,5);art.fillStyle(0x4d5050).fillTriangle(-13,-79,0,-99,13,-79);art.lineStyle(4,0xb9c1bf).lineBetween(-17,-50,-29,-77);art.lineStyle(4,0xb9c1bf).lineBetween(17,-50,29,-77);
+   }else if(type==='akinji'){
+    art.fillStyle(0x8d6a3f).fillEllipse(0,-82,25,9);art.fillStyle(0x9a4939).fillTriangle(-2,-84,2,-110,8,-84);art.lineStyle(3,0x765333).lineBetween(18,-53,28,-111);
+   }else if(type==='topcu'){
+    art.fillStyle(0x625b4e).fillRoundedRect(-12,-84,24,11,4);art.fillStyle(0xc5a86f).fillRect(-3,-87,6,15);art.fillStyle(0x75654f).fillRoundedRect(-18,-28,36,6,3);
+   }else if(type==='humbaraci'){
+    art.fillStyle(0x8c5c3f).fillCircle(18,-48,8);art.lineStyle(2,0xe1c27d).lineBetween(18,-56,22,-65);art.fillStyle(0x5b4736).fillRoundedRect(-15,-57,30,34,5);
+   }
    body.add(art);
   }
   c.add([shadow,body]);c.setSize(type==='horse'?70:42,100);
-  const scale=enemy?1+(this.level-1)*.035:1,ageHpBonus=enemy?0:(this.age===2?10:this.age>=3?25:0),ageDamageBonus=enemy?0:(this.age===2?3:this.age>=3?7:0);c.meta={type,enemy,dir,lane,laneY:LANES[lane],hp:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),max:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),damage:Math.round((s.damage+ageDamageBonus+this.weaponLevel*4)*scale),speed:s.speed*(enemy?1+(this.level-1)*.012:1),range:s.range,cool:Phaser.Math.FloatBetween(.1,.8),body,legs,dead:false};
+  const scale=enemy?1+(this.level-1)*.035:1,ageHpBonus=enemy?0:(this.age===2?10:this.age>=3?25:0),ageDamageBonus=enemy?0:(this.age===2?3:this.age>=3?7:0);c.meta={type,enemy,dir,lane,laneY:LANES[lane],hp:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),max:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),damage:Math.round((s.damage+ageDamageBonus+this.weaponLevel*4)*scale),speed:s.speed*(enemy?1+(this.level-1)*.012:1),range:s.range,cool:Phaser.Math.FloatBetween(.1,.8),specialCooldown:Phaser.Math.FloatBetween(1,3),body,legs,dead:false};
   this.tweens.add({targets:body,y:-1,duration:620,ease:'Sine.easeInOut',yoyo:true,repeat:-1});
   c.meta.walk=legs.map((leg,i)=>this.tweens.add({targets:leg,angle:i%2?24:-24,duration:190,ease:'Sine.easeInOut',yoyo:true,repeat:-1,paused:true}));
   return c;
@@ -502,11 +531,43 @@ class AkıncıScene extends Phaser.Scene{
  }
  strike(attacker,target,m){
   const x1=attacker.x+m.dir*16,y1=FLOOR-64,x2=target.x,y2=FLOOR-58;
-  if(m.range>80){const arrow=this.add.rectangle(x1,y1,18,3,0xe5d4a5).setRotation(Phaser.Math.Angle.Between(x1,y1,x2,y2)).setDepth(50);this.tweens.add({targets:arrow,x:x2,y:y2,duration:240,onComplete:()=>{arrow.destroy();this.damage(target,m.damage);this.impact(x2,y2);}});}
-  else{const slash=this.add.arc((x1+x2)/2,y1,23,200,335,false,0xffd17b,.85).setStrokeStyle(4,0xf3d18a).setDepth(52);this.tweens.add({targets:slash,alpha:0,scale:1.5,duration:190,onComplete:()=>slash.destroy()});this.damage(target,m.damage*(m.type==='horse'?1.25:1)*(attacker.meta.enemy?1:(this.chargeTime>0?1.65:1)));this.impact(x2,y2);}
+  const bonus=attacker.meta.enemy?1:(this.chargeTime>0?1.65:1);
+  const slash=(color=0xffd17b,size=23)=>{const fx=this.add.arc((x1+x2)/2,y1,size,195,340,false,color,.9).setStrokeStyle(4,color).setDepth(52);this.tweens.add({targets:fx,alpha:0,scale:1.65,duration:220,onComplete:()=>fx.destroy()});};
+  const hit=(amount)=>{this.damage(target,amount*bonus);this.impact(x2,y2);};
+  if(m.range>80){
+   const projectile=this.add.rectangle(x1,y1,m.type==='topcu'?24:18,m.type==='topcu'?7:3,m.type==='humbaraci'?0xd78a4d:0xe5d4a5).setRotation(Phaser.Math.Angle.Between(x1,y1,x2,y2)).setDepth(50);
+   this.tweens.add({targets:projectile,x:x2,y:y2,duration:m.type==='topcu'?330:240,onComplete:()=>{
+    projectile.destroy();
+    if(m.type==='topcu'||m.type==='humbaraci'){
+     const radius=m.type==='topcu'?105:78,targets=(attacker.meta.enemy?this.friends:this.enemies).filter(u=>u.active&&!u.meta.dead&&Phaser.Math.Distance.Between(u.x,u.y,target.y)<=radius);
+     const blast=this.add.circle(x2,y2,12,m.type==='topcu'?0xe3bd78:0xd78a4d,.6).setDepth(58);this.tweens.add({targets:blast,scale:5,alpha:0,duration:330,onComplete:()=>blast.destroy()});
+     targets.forEach((u,i)=>this.damage(u,m.damage*(i===0?1:.58)));this.impact(x2,y2);
+    }else hit(m.damage);
+   }});
+   return;
+  }
+  if(m.type==='horse'){
+   slash(0xe5bd72,34);hit(m.damage*1.55);target.x=Phaser.Math.Clamp(target.x+m.dir*18,180,1080);
+  }else if(m.type==='janissary'){
+   slash(0xe8d7a5,30);hit(m.damage*1.5);
+  }else if(m.type==='serdengeci'){
+   slash(0xc6d2d4,27);hit(m.damage*.72);this.time.delayedCall(110,()=>{if(target.active&&!target.meta.dead){slash(0xc6d2d4,22);this.damage(target,m.damage*.72*bonus);}});
+  }else if(m.type==='akinji'){
+   const oldX=attacker.x;attacker.x=Phaser.Math.Clamp(attacker.x+m.dir*22,180,1080);slash(0xe3bb76,29);hit(m.damage*1.38);attacker.x=oldX;
+  }else if(m.type==='deliler'){
+   slash(0xd69b66,32);hit(m.damage*(m.hp<m.max*.5?1.8:1.25));
+  }else if(m.type==='azap'){
+   slash(0xd78d70,24);hit(m.damage*1.15);
+  }else if(m.type==='bostanci'){
+   slash(0x9fc18b,27);hit(m.damage*1.28);
+  }else if(m.type==='musellem'){
+   slash(0x9bc18b,25);hit(m.damage*1.2);
+  }else{
+   slash();hit(m.damage);
+  }
  }
  damage(target,n){
-  if(!target.active||target.meta.dead)return;const m=target.meta;if(!m.enemy&&this.guardTime>0)n*=.42;m.hp-=n;if(m.hp<=0){m.dead=true;this.kills++;this.tweens.killTweensOf(m.body);m.walk.forEach(t=>t.stop());this.tweens.add({targets:target,alpha:0,angle:m.dir*80,y:target.y+8,duration:330,onComplete:()=>target.destroy()});if(m.enemy){const coins=Phaser.Math.Between(9,17);this.gold+=coins;this.lootText(target.x,target.y,'+'+coins+' AKÇE',0xf3d18a);if(Math.random()<.14){this.gems+=1;this.lootText(target.x+20,target.y-24,'+1 ZÜMRÜT',0x8de4bc);this.gemBurst(target.x,target.y-38);this.saveMeta();}this.refresh();}}
+  if(!target.active||target.meta.dead)return;const m=target.meta;if(m.type==='azap')n*=.72;if(m.type==='bostanci'&&m.hp<m.max*.35)n*=.82;if(!m.enemy&&this.guardTime>0)n*=.42;m.hp-=n;if(m.hp<=0){m.dead=true;this.kills++;this.tweens.killTweensOf(m.body);m.walk.forEach(t=>t.stop());this.tweens.add({targets:target,alpha:0,angle:m.dir*80,y:target.y+8,duration:330,onComplete:()=>target.destroy()});if(m.enemy){const coins=Phaser.Math.Between(9,17);this.gold+=coins;this.lootText(target.x,target.y,'+'+coins+' AKÇE',0xf3d18a);if(Math.random()<.14){this.gems+=1;this.lootText(target.x+20,target.y-24,'+1 ZÜMRÜT',0x8de4bc);this.gemBurst(target.x,target.y-38);this.saveMeta();}this.refresh();}}
  }
  impact(x,y){const fx=this.add.circle(x,y,5,0xffd27c,.9).setDepth(60);this.tweens.add({targets:fx,scale:2.5,alpha:0,duration:240,onComplete:()=>fx.destroy()});}
  activateCharge(){if(this.ended||this.paused)return;if(this.chargeCooldown>0){this.say('Hücum emri için '+Math.ceil(this.chargeCooldown)+' saniye bekle.');return;}this.chargeTime=6;this.chargeCooldown=24;this.say('HÜCUM! Akıncılar ileri!');}
@@ -522,7 +583,7 @@ class AkıncıScene extends Phaser.Scene{
  gemBurst(x,y){const ring=this.add.circle(x,y,8,0x62e5b2,.18).setStrokeStyle(3,0x9bffd5,.95).setDepth(170);const star=this.add.star(x,y,6,4,13,0x8dffd0).setDepth(171);this.tweens.add({targets:[ring,star],scale:3.1,alpha:0,angle:90,duration:650,ease:'Cubic.easeOut',onComplete:()=>{ring.destroy();star.destroy();}});for(let i=0;i<9;i++){const p=this.add.circle(x,y,3,0x9bffd0).setDepth(172),a=i*Math.PI*2/9;this.tweens.add({targets:p,x:x+Math.cos(a)*Phaser.Math.Between(24,48),y:y+Math.sin(a)*Phaser.Math.Between(24,48),alpha:0,scale:.2,duration:520,onComplete:()=>p.destroy()});}}
  saveMeta(){try{localStorage.setItem('akinci-birligi-meta-v1',JSON.stringify({gems:this.gems,reserves:this.reserves,unlockedUnits:this.unlockedUnits}));}catch(e){}}
  loadMeta(){try{const d=JSON.parse(localStorage.getItem('akinci-birligi-meta-v1')||'null');if(d){this.gems=Math.max(0,d.gems??50);this.reserves={...this.reserves,...(d.reserves||{})};this.unlockedUnits={sword:true,...(d.unlockedUnits||{})};}else this.saveMeta();}catch(e){this.gems=50;this.unlockedUnits={sword:true};}}
- openPack(pack){if(this.ended||this.paused)return;if(this.gems<pack.cost){this.say('Bu paket için '+pack.cost+' zümrüt gerekli. Düşmanlardan zümrüt bulabilirsin.');return;}this.gems-=pack.cost;this.refresh();this.saveMeta();this.packOpening=true;const layer=this.packLayer=this.add.container(0,0).setDepth(600),shade=this.add.rectangle(0,0,W,H,0x07100f,.88).setOrigin(0).setInteractive(),panel=this.add.graphics();panel.fillStyle(0x172b28,.99).fillRoundedRect(390,145,500,430,22);panel.lineStyle(3,0xb8a06b,1).strokeRoundedRect(390,145,500,430,22);layer.add([shade,panel]);const title=this.add.text(640,190,pack.name,{fontFamily:'Georgia',fontSize:'28px',fontStyle:'bold',color:'#f6dfae'}).setOrigin(.5);const card=this.add.container(640,360),cardBg=this.add.graphics();cardBg.fillGradientStyle(0x376b59,0x244d43,0x172b29,0x172b29,1).fillRoundedRect(-112,-132,224,264,18);cardBg.lineStyle(3,0xe1c17d,1).strokeRoundedRect(-112,-132,224,264,18);cardBg.fillStyle(0xe2c27e,.16).fillCircle(0,-35,76);const seal=this.add.star(0,-35,8,18,48,0xe0c17a).setAlpha(.75);const label=this.add.text(640,493,'PAKET AÇILIYOR',{fontSize:'16px',fontStyle:'bold',color:'#f8e6bd'}).setOrigin(.5);card.add([cardBg,seal]);layer.add([title,card,label]);this.tweens.add({targets:card,scaleX:.08,scaleY:1.05,duration:360,yoyo:true,repeat:1,ease:'Sine.easeInOut',onComplete:()=>{const weights=pack.weights,total=Object.values(weights).reduce((a,b)=>a+b,0);let roll=Math.random()*total,rarity='common';for(const [r,w] of Object.entries(weights)){roll-=w;if(roll<=0){rarity=r;break;}}const candidates=PACK_POOL.filter(v=>v.rarity===rarity);const chosen=Phaser.Utils.Array.GetRandom(candidates.length?candidates:PACK_POOL.filter(v=>v.rarity==='common'));const spec=TYPES[chosen.type],preview=this.soldier(640,chosen.type,false,1,2);preview.setPosition(640,365).setScale(1.18).setDepth(620);this.packPreview=preview;this.unlockedUnits[chosen.type]=true;this.reserves[chosen.type]=(this.reserves[chosen.type]||0)+1;this.saveMeta();card.removeAll(true);const colors={common:0xb5b6ae,rare:0x66b7e6,epic:0xb98af0,legendary:0xf0c75d},names={common:'YAYGIN',rare:'NADİR',epic:'DESTANSI',legendary:'EFSANEVİ'},c=this.add.graphics();c.fillGradientStyle(colors[rarity],0x253b36,0x172b29,0x172b29,1).fillRoundedRect(-112,-132,224,264,18);c.lineStyle(4,colors[rarity],1).strokeRoundedRect(-112,-132,224,264,18);const crest=this.add.star(0,-48,8,19,52,colors[rarity]).setAlpha(.92);const rarityText=this.add.text(0,-105,names[rarity],{fontSize:'16px',fontStyle:'bold',color:'#fff2d1'}).setOrigin(.5);const unitText=this.add.text(0,34,spec.name,{fontFamily:'Georgia',fontSize:'22px',fontStyle:'bold',color:'#fff0d5',align:'center',wordWrap:{width:190}}).setOrigin(.5);const sub=this.add.text(0,83,'+1 YERLEŞTİRME HAKKI',{fontSize:'12px',fontStyle:'bold',color:'#bcebd3'}).setOrigin(.5);card.add([c,crest,rarityText,unitText,sub]);this.tweens.add({targets:[crest,card],scale:1.12,duration:360,yoyo:true,ease:'Back.easeOut'});for(let i=0;i<22;i++){const p=this.add.circle(640,360,Phaser.Math.Between(2,5),colors[rarity]).setDepth(620);this.tweens.add({targets:p,x:640+Phaser.Math.Between(-210,210),y:360+Phaser.Math.Between(-170,170),alpha:0,scale:.2,duration:850,onComplete:()=>p.destroy()});}label.setText('ASKER KOLEKSİYONA EKLENDİ');const close=this.add.text(640,540,'DEVAM ET',{fontSize:'17px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#8c4939',padding:{x:28,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{layer.destroy(true);if(this.packPreview){this.packPreview.meta.walk.forEach(t=>t.stop());this.tweens.killTweensOf(this.packPreview.meta.body);this.packPreview.destroy();this.packPreview=null;}this.packLayer=null;this.packOpening=false;if(this.armoryOpen)this.drawArmory();});layer.add(close);}});}
+ openPack(pack){if(this.ended||(this.paused&&!this.menuLayer))return;if(this.gems<pack.cost){this.say('Bu paket için '+pack.cost+' zümrüt gerekli. Düşmanlardan zümrüt bulabilirsin.');return;}this.gems-=pack.cost;this.refresh();this.saveMeta();this.packOpening=true;const layer=this.packLayer=this.add.container(0,0).setDepth(600),shade=this.add.rectangle(0,0,W,H,0x07100f,.88).setOrigin(0).setInteractive(),panel=this.add.graphics();panel.fillStyle(0x172b28,.99).fillRoundedRect(390,145,500,430,22);panel.lineStyle(3,0xb8a06b,1).strokeRoundedRect(390,145,500,430,22);layer.add([shade,panel]);const title=this.add.text(640,190,pack.name,{fontFamily:'Georgia',fontSize:'28px',fontStyle:'bold',color:'#f6dfae'}).setOrigin(.5);const card=this.add.container(640,360),cardBg=this.add.graphics();cardBg.fillGradientStyle(0x376b59,0x244d43,0x172b29,0x172b29,1).fillRoundedRect(-112,-132,224,264,18);cardBg.lineStyle(3,0xe1c17d,1).strokeRoundedRect(-112,-132,224,264,18);cardBg.fillStyle(0xe2c27e,.16).fillCircle(0,-35,76);const seal=this.add.star(0,-35,8,18,48,0xe0c17a).setAlpha(.75);const label=this.add.text(640,493,'PAKET AÇILIYOR',{fontSize:'16px',fontStyle:'bold',color:'#f8e6bd'}).setOrigin(.5);card.add([cardBg,seal]);layer.add([title,card,label]);this.tweens.add({targets:card,scaleX:.08,scaleY:1.05,duration:360,yoyo:true,repeat:1,ease:'Sine.easeInOut',onComplete:()=>{const weights=pack.weights,total=Object.values(weights).reduce((a,b)=>a+b,0);let roll=Math.random()*total,rarity='common';for(const [r,w] of Object.entries(weights)){roll-=w;if(roll<=0){rarity=r;break;}}const candidates=PACK_POOL.filter(v=>v.rarity===rarity);const chosen=Phaser.Utils.Array.GetRandom(candidates.length?candidates:PACK_POOL.filter(v=>v.rarity==='common'));const spec=TYPES[chosen.type],preview=this.soldier(640,chosen.type,false,1,2);preview.setPosition(640,365).setScale(1.18).setDepth(620);this.packPreview=preview;this.unlockedUnits[chosen.type]=true;this.reserves[chosen.type]=(this.reserves[chosen.type]||0)+1;this.saveMeta();card.removeAll(true);const colors={common:0xb5b6ae,rare:0x66b7e6,epic:0xb98af0,legendary:0xf0c75d},names={common:'YAYGIN',rare:'NADİR',epic:'DESTANSI',legendary:'EFSANEVİ'},c=this.add.graphics();c.fillGradientStyle(colors[rarity],0x253b36,0x172b29,0x172b29,1).fillRoundedRect(-112,-132,224,264,18);c.lineStyle(4,colors[rarity],1).strokeRoundedRect(-112,-132,224,264,18);const crest=this.add.star(0,-48,8,19,52,colors[rarity]).setAlpha(.92);const rarityText=this.add.text(0,-105,names[rarity],{fontSize:'16px',fontStyle:'bold',color:'#fff2d1'}).setOrigin(.5);const unitText=this.add.text(0,34,spec.name,{fontFamily:'Georgia',fontSize:'22px',fontStyle:'bold',color:'#fff0d5',align:'center',wordWrap:{width:190}}).setOrigin(.5);const sub=this.add.text(0,83,'+1 YERLEŞTİRME HAKKI',{fontSize:'12px',fontStyle:'bold',color:'#bcebd3'}).setOrigin(.5);card.add([c,crest,rarityText,unitText,sub]);this.tweens.add({targets:[crest,card],scale:1.12,duration:360,yoyo:true,ease:'Back.easeOut'});for(let i=0;i<22;i++){const p=this.add.circle(640,360,Phaser.Math.Between(2,5),colors[rarity]).setDepth(620);this.tweens.add({targets:p,x:640+Phaser.Math.Between(-210,210),y:360+Phaser.Math.Between(-170,170),alpha:0,scale:.2,duration:850,onComplete:()=>p.destroy()});}label.setText('ASKER KOLEKSİYONA EKLENDİ');const close=this.add.text(640,540,'DEVAM ET',{fontSize:'17px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#8c4939',padding:{x:28,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{layer.destroy(true);if(this.packPreview){this.packPreview.meta.walk.forEach(t=>t.stop());this.tweens.killTweensOf(this.packPreview.meta.body);this.packPreview.destroy();this.packPreview=null;}this.packLayer=null;this.packOpening=false;if(this.armoryOpen)this.drawArmory();if(this.menuPackLayer)this.showMenuPacks();});layer.add(close);}});}
  say(msg){this.toast.setText(msg).setAlpha(1).setScale(1);this.tweens.killTweensOf(this.toast);this.tweens.add({targets:this.toast,alpha:0,delay:2100,duration:450});}
  pause(){
   if(this.ended)return;
@@ -542,11 +603,34 @@ class AkıncıScene extends Phaser.Scene{
   g.fillStyle(0x18252a).fillRect(735,360,480,160);for(const x of [755,900,1060,1180]){g.fillStyle(0x172329).fillRect(x,300,30,220);g.fillStyle(0x354144).fillTriangle(x-12,300,x+15,250,x+42,300);g.fillStyle(0x9e4939).fillTriangle(x+15,263,x+15,286,x+44,274);}g.fillStyle(0x182329).fillEllipse(965,355,150,92);g.fillStyle(0x354247).fillEllipse(965,340,132,80);g.fillStyle(0x121d20).fillRect(0,535,W,185);g.fillGradientStyle(0x29352f,0x29352f,0x111a1d,0x111a1d,1).fillRect(0,550,W,170);g.fillStyle(0x080e13,.52).fillRect(0,0,640,H);g.fillStyle(0x9d493b,.95).fillRect(78,86,5,100);g.fillStyle(0xc6a66e,.95).fillRect(90,86,1,100);root.add(g);
   const add=o=>{root.add(o);return o;};add(this.add.text(118,88,'OSMANLI SERHADDİNDE',{fontSize:'13px',fontStyle:'bold',color:'#c7a879',letterSpacing:4}).setOrigin(0));add(this.add.text(112,135,'AKINCI',{fontFamily:'Georgia',fontSize:'78px',fontStyle:'bold',color:'#f3dfb8',stroke:'#1a1b1a',strokeThickness:5}).setOrigin(0));add(this.add.text(118,215,'BİRLİĞİ',{fontFamily:'Georgia',fontSize:'48px',fontStyle:'bold',color:'#d7b47b',stroke:'#1a1b1a',strokeThickness:4}).setOrigin(0));g.lineStyle(2,0xb18a54,.9).lineBetween(120,282,480,282);add(this.add.text(120,306,'SINIRLARDA BİR DESTAN YAZ.',{fontSize:'15px',fontStyle:'bold',color:'#e8d7b8',letterSpacing:1.5}).setOrigin(0));add(this.add.text(120,338,'Ordunu kur. Kaleni koru. Yeni topraklar fethet.',{fontSize:'14px',color:'#c8c0b0'}).setOrigin(0));
   const makeItem=(y,label,sub,fn,primary=false)=>{const c=this.add.container(760,y),bg=this.add.graphics();bg.fillStyle(primary?0x914337:0x172329,.97).fillRoundedRect(0,0,430,78,11);bg.lineStyle(1.5,primary?0xe0bd83:0x8e795a,.9).strokeRoundedRect(0,0,430,78,11);bg.fillStyle(primary?0xe0bd83:0x9b493b,1).fillRoundedRect(0,0,6,78,3);const title=this.add.text(24,15,label,{fontSize:'19px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(0),detail=this.add.text(24,45,sub,{fontSize:'13px',color:'#d2c5af',wordWrap:{width:380}}).setOrigin(0),hit=this.add.rectangle(215,39,430,78,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);c.add([bg,title,detail,hit]);root.add(c);};
-  makeItem(300,this.level>1?'SEFERE DEVAM ET':'YENİ SEFERE BAŞLA','Bölüm '+this.level+' • Savaşa baştan hazırlan',()=>this.startCurrentLevel(),true);
-  makeItem(405,'SEFER REHBERİ','Birlikler, yapılar ve savaş düzeni',()=>showPanel('SEFER REHBERİ',['Ocaktan asker ve yapı seçebilirsin.','Yeni birlikler ilerleyen bölümlerde açılır.','Bölüm yeniden başladığında o bölüme ait haklar yenilenir.']));
-  makeItem(510,'KUMANDA','Klavye ve dokunmatik kontroller',()=>showPanel('KUMANDA',['Q: Hücum emri.   E: Siper emri.','R: Silah geliştir.   T: Zırh geliştir.','Boşluk: Seferi duraklat.','Ekrandaki oyun içi düğmeleri kullan.']));
-  add(this.add.text(120,684,'AKINCI OCAĞI  /  SERHAT SEFERİ  •  SÜRÜM 4.0',{fontSize:'11px',fontStyle:'bold',color:'#bca477',letterSpacing:2}).setOrigin(0,1));add(this.add.text(1190,684,'BÖLÜM '+this.level+'  •  '+LEVELS[Math.min(this.level-1,LEVELS.length-1)].name,{fontSize:'11px',color:'#d1c2a5'}).setOrigin(1,1));
+  makeItem(278,this.level>1?'SEFERE DEVAM ET':'YENİ SEFERE BAŞLA','Bölüm '+this.level+' • Savaşa baştan hazırlan',()=>this.startCurrentLevel(),true);
+  makeItem(370,'SEFER REHBERİ','Birlikler, yapılar ve savaş düzeni',()=>showPanel('SEFER REHBERİ',['Ocaktan asker ve yapı seçebilirsin.','Yeni birlikler ilerleyen bölümlerde açılır.','Bölüm yeniden başladığında o bölüme ait haklar yenilenir.']));
+  makeItem(462,'KUMANDA','Klavye ve dokunmatik kontroller',()=>showPanel('KUMANDA',['Q: Hücum emri.   E: Siper emri.','R: Silah geliştir.   T: Zırh geliştir.','Boşluk: Seferi duraklat.','Ekrandaki oyun içi düğmeleri kullan.']));
+  makeItem(554,'PAKETLER','Akıncı, Serhat ve Sultan paketleri • Zümrüt ile aç',()=>this.showMenuPacks());
+  add(this.add.text(120,684,'AKINCI OCAĞI  /  SERHAT SEFERİ  •  SÜRÜM 4.1',{fontSize:'11px',fontStyle:'bold',color:'#bca477',letterSpacing:2}).setOrigin(0,1));add(this.add.text(1190,684,'BÖLÜM '+this.level+'  •  '+LEVELS[Math.min(this.level-1,LEVELS.length-1)].name,{fontSize:'11px',color:'#d1c2a5'}).setOrigin(1,1));
   const showPanel=(heading,lines)=>{this.infoLayer?.destroy(true);const panel=this.infoLayer=this.add.container(0,0).setDepth(520),shade=this.add.rectangle(0,0,W,H,0x080d12,.86).setOrigin(0).setInteractive(),box=this.add.graphics();box.fillStyle(0x172329,.99).fillRoundedRect(300,180,680,380,14);box.fillStyle(0x9b4938,1).fillRect(300,180,6,380);box.lineStyle(1,0xc7a56e,.9).strokeRoundedRect(300,180,680,380,14);panel.add([shade,box,this.add.text(350,214,heading,{fontFamily:'Georgia',fontSize:'27px',fontStyle:'bold',color:'#f0d8a9'})]);lines.forEach((line,i)=>panel.add(this.add.text(350,278+i*48,line,{fontSize:'17px',color:'#e5dfd1',wordWrap:{width:580}})));const back=this.add.text(640,510,'GERİ DÖN',{fontSize:'15px',fontStyle:'bold',color:'#f3dfb8',backgroundColor:'#874337',padding:{x:25,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{panel.destroy(true);this.infoLayer=null;});panel.add(back);};
+ }
+ showMenuPacks(){
+  this.menuPackLayer?.destroy(true);
+  const root=this.menuPackLayer=this.add.container(0,0).setDepth(560);
+  const shade=this.add.rectangle(0,0,W,H,0x080f12,.94).setOrigin(0).setInteractive();
+  const panel=this.add.graphics();panel.fillStyle(0x172a28,.99).fillRoundedRect(210,115,860,500,18);panel.lineStyle(3,0xc6a66e,.95).strokeRoundedRect(210,115,860,500,18);
+  root.add([shade,panel]);
+  root.add(this.add.text(640,153,'AKINCI OCAĞI • PAKETLER',{fontFamily:'Georgia',fontSize:'30px',fontStyle:'bold',color:'#f3dfb8'}).setOrigin(.5));
+  root.add(this.add.text(640,194,'Mevcut zümrüt: '+this.gems,{fontSize:'16px',fontStyle:'bold',color:'#9de1bd'}).setOrigin(.5));
+  PACKS.forEach((p,i)=>{
+   const x=260+i*270,box=this.add.container(x,245),g=this.add.graphics();
+   g.fillStyle(0x263b35,1).fillRoundedRect(0,0,240,205,12);g.lineStyle(2,0xb99758,.9).strokeRoundedRect(0,0,240,205,12);
+   g.fillStyle([0x65917a,0x547f9e,0x94714c][i],.35).fillCircle(120,63,42);
+   g.lineStyle(3,0xe3c47f,.9).strokeCircle(120,63,30);g.lineBetween(120,35,120,91);g.lineBetween(92,63,148,63);
+   const chances=Object.entries(p.weights).filter(([,w])=>w>0).map(([k,w])=>({common:'Yaygın',rare:'Nadir',epic:'Destansı',legendary:'Efsanevi'}[k]+' %'+w).join('  •  ');
+   const name=this.add.text(120,111,p.name,{fontSize:'17px',fontStyle:'bold',color:'#fff0d5',align:'center',wordWrap:{width:215}}).setOrigin(.5);
+   const detail=this.add.text(120,139,chances,{fontSize:'10px',color:'#d8c9a9',align:'center',wordWrap:{width:215}}).setOrigin(.5);
+   const button=this.add.text(120,181,'AÇ  •  '+p.cost+' ZÜMRÜT',{fontSize:'13px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#8d4436',padding:{x:13,y:9}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>this.openPack(p));
+   box.add([g,name,detail,button]);root.add(box);
+  });
+  const back=this.add.text(640,555,'ANA MENÜYE DÖN',{fontSize:'15px',fontStyle:'bold',color:'#f3dfb8',backgroundColor:'#34443c',padding:{x:22,y:11}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{root.destroy(true);this.menuPackLayer=null;});
+  root.add(back);
  }
  closeMainMenu(){this.menuLayer?.destroy(true);this.menuLayer=null;this.paused=false;this.say('Sefer başladı. Ordunu hazırla!');}
  startCurrentLevel(){const level=this.level;try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
