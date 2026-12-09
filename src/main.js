@@ -697,7 +697,7 @@ class AkıncıScene extends Phaser.Scene{
   const seal=this.add.star(0,-35,8,18,48,0xe0c17a).setAlpha(.75),label=this.add.text(640,493,'PAKET AÇILIYOR',{fontSize:'16px',fontStyle:'bold',color:'#f8e6bd'}).setOrigin(.5);
   card.add([cardBg,seal]);layer.add([title,card,label]);
   this.tweens.add({targets:card,scaleX:.08,scaleY:1.05,duration:360,yoyo:true,repeat:1,ease:'Sine.easeInOut',onComplete:()=>{
-   const quantity=pack.quantity||10,results=[],rarityRank={common:0,rare:1,epic:2,legendary:3};
+   const quantity=pack.quantity||10,rarityRank={common:0,rare:1,epic:2,legendary:3};
    const weights=pack.weights,total=Object.values(weights).reduce((a,b)=>a+b,0);let roll=Math.random()*total,rarity='common';
    for(const [r,w] of Object.entries(weights)){roll-=w;if(roll<=0){rarity=r;break;}}
    const candidates=PACK_POOL.filter(v=>v.rarity===rarity),chosen=Phaser.Utils.Array.GetRandom(candidates.length?candidates:PACK_POOL.filter(v=>v.rarity==='common'));
