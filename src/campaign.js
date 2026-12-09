@@ -2,18 +2,18 @@ import Phaser from 'phaser';
 
 const W=1280,H=720,SAVE='akinci-grand-campaign-v2';
 const REGIONS=[
- {id:0,n:'SÖĞÜT',x:390,y:365,owner:'player',army:420,terrain:'ova',income:24,food:18,desc:'Beyliğin merkezi. İlk otağımız ve başlangıç yurdumuz.'},
- {id:1,n:'BİLECİK',x:520,y:275,owner:'player',army:180,terrain:'orman',income:18,food:14,desc:'Sarp tepeler ve ormanlarla çevrili mühim bir hisar.'},
- {id:2,n:'BURSA',x:660,y:190,owner:'rival',army:260,terrain:'şehir',income:34,food:20,desc:'Zengin pazarları ve kuvvetli surlarıyla mühim bir şehir.'},
- {id:3,n:'İZNİK',x:720,y:315,owner:'rival',army:170,terrain:'göl',income:22,food:16,desc:'Göl kıyısındaki stratejik şehir.'},
- {id:4,n:'KÜTAHYA',x:625,y:465,owner:'rival',army:190,terrain:'ova',income:20,food:22,desc:'İç bölgelere açılan verimli bir geçit.'},
- {id:5,n:'ESKİŞEHİR',x:800,y:435,owner:'rival',army:150,terrain:'ova',income:17,food:18,desc:'Anadolu yollarının kesiştiği bölge.'},
- {id:6,n:'KONYA',x:940,y:545,owner:'rival',army:300,terrain:'bozkır',income:30,food:25,desc:'Geniş bozkırları ve kuvvetli garnizonu ile büyük merkez.'},
- {id:7,n:'ANKARA',x:1000,y:360,owner:'rival',army:210,terrain:'tepe',income:23,food:17,desc:'İç Anadolu yollarını tutan müstahkem şehir.'},
- {id:8,n:'İZMİR',x:430,y:555,owner:'neutral',army:110,terrain:'liman',income:28,food:14,desc:'Ege ticaretine açılan liman şehri.'},
- {id:9,n:'BALIKESİR',x:500,y:145,owner:'neutral',army:100,terrain:'orman',income:16,food:16,desc:'Kuzey yollarını gözetleyen küçük sancak.'},
- {id:10,n:'AFYON',x:790,y:585,owner:'neutral',army:95,terrain:'tepe',income:15,food:17,desc:'Dağ geçitlerinin kilidini tutan bölge.'},
- {id:11,n:'KASTAMONU',x:1110,y:190,owner:'neutral',army:130,terrain:'orman',income:19,food:16,desc:'Kuzeydeki ormanlık hudut bölgesi.'}
+ {id:0,n:'SÖĞÜT',x:380,y:390,owner:'player',army:420,terrain:'ova',income:24,food:18,desc:'Beyliğin merkezi. İlk otağımız ve başlangıç yurdumuz.'},
+ {id:1,n:'BİLECİK',x:490,y:300,owner:'player',army:180,terrain:'orman',income:18,food:14,desc:'Sarp tepeler ve ormanlarla çevrili mühim bir hisar.'},
+ {id:2,n:'BURSA',x:650,y:220,owner:'rival',army:260,terrain:'şehir',income:34,food:20,desc:'Zengin pazarları ve kuvvetli surlarıyla mühim bir şehir.'},
+ {id:3,n:'İZNİK',x:760,y:310,owner:'rival',army:170,terrain:'göl',income:22,food:16,desc:'Göl kıyısındaki stratejik şehir.'},
+ {id:4,n:'KÜTAHYA',x:610,y:455,owner:'rival',army:190,terrain:'ova',income:20,food:22,desc:'İç bölgelere açılan verimli bir geçit.'},
+ {id:5,n:'ESKİŞEHİR',x:790,y:445,owner:'rival',army:150,terrain:'ova',income:17,food:18,desc:'Anadolu yollarının kesiştiği bölge.'},
+ {id:6,n:'KONYA',x:885,y:530,owner:'rival',army:300,terrain:'bozkır',income:30,food:25,desc:'Geniş bozkırları ve kuvvetli garnizonu ile büyük merkez.'},
+ {id:7,n:'ANKARA',x:900,y:365,owner:'rival',army:210,terrain:'tepe',income:23,food:17,desc:'İç Anadolu yollarını tutan müstahkem şehir.'},
+ {id:8,n:'İZMİR',x:350,y:535,owner:'neutral',army:110,terrain:'liman',income:28,food:14,desc:'Ege ticaretine açılan liman şehri.'},
+ {id:9,n:'BALIKESİR',x:460,y:190,owner:'neutral',army:100,terrain:'orman',income:16,food:16,desc:'Kuzey yollarını gözetleyen küçük sancak.'},
+ {id:10,n:'AFYON',x:750,y:555,owner:'neutral',army:95,terrain:'tepe',income:15,food:17,desc:'Dağ geçitlerinin kilidini tutan bölge.'},
+ {id:11,n:'KASTAMONU',x:925,y:205,owner:'neutral',army:130,terrain:'orman',income:19,food:16,desc:'Kuzeydeki ormanlık hudut bölgesi.'}
 ];
 const LINKS=[[0,1],[1,2],[1,3],[0,4],[4,5],[5,7],[7,6],[4,6],[0,8],[8,9],[9,2],[2,3],[3,5],[5,10],[10,6],[7,11],[11,3]];
 const FACTION={player:{name:'AKINCI BEYLİĞİ',color:0x9d493b},rival:{name:'KARASI VE GERMİYAN',color:0x657b8b},neutral:{name:'BAĞIMSIZ SANCAK',color:0x8b8062}};
@@ -73,25 +73,31 @@ export class CampaignScene extends Phaser.Scene{
  }
  drawMap(){
   const g=this.add.graphics();
-  g.fillStyle(0x526b55,.45).fillEllipse(735,380,690,480);
-  g.fillStyle(0x71805b,.22).fillEllipse(720,390,590,400);
-  // stylised Anatolian landmass
-  g.fillStyle(0x9a8a65,.25).fillPoints([new Phaser.Geom.Point(320,220),new Phaser.Geom.Point(400,145),new Phaser.Geom.Point(565,120),new Phaser.Geom.Point(710,145),new Phaser.Geom.Point(835,120),new Phaser.Geom.Point(1020,145),new Phaser.Geom.Point(1170,225),new Phaser.Geom.Point(1150,390),new Phaser.Geom.Point(1060,535),new Phaser.Geom.Point(880,620),new Phaser.Geom.Point(690,600),new Phaser.Geom.Point(510,590),new Phaser.Geom.Point(360,500),new Phaser.Geom.Point(300,365)],true);
-  g.lineStyle(2,0xd3bd8d,.25).strokePoints([new Phaser.Geom.Point(320,220),new Phaser.Geom.Point(400,145),new Phaser.Geom.Point(565,120),new Phaser.Geom.Point(710,145),new Phaser.Geom.Point(835,120),new Phaser.Geom.Point(1020,145),new Phaser.Geom.Point(1170,225),new Phaser.Geom.Point(1150,390),new Phaser.Geom.Point(1060,535),new Phaser.Geom.Point(880,620),new Phaser.Geom.Point(690,600),new Phaser.Geom.Point(510,590),new Phaser.Geom.Point(360,500),new Phaser.Geom.Point(300,365)],true);
-  // mountain folds and roads
-  for(const [x,y] of [[430,245],[575,355],[865,250],[925,475],[665,525],[1080,290]]){g.lineStyle(2,0xe0d2a7,.14).lineBetween(x-40,y+14,x,y-18);g.lineBetween(x,y-18,x+42,y+10);}
-  LINKS.forEach(([a,b])=>{const A=REGIONS[a],B=REGIONS[b];g.lineStyle(4,0x241f19,.65).lineBetween(A.x,A.y,B.x,B.y);g.lineStyle(1,0xd5bd8b,.65).lineBetween(A.x,A.y,B.x,B.y);});
+  g.fillStyle(0x17251f,.98).fillRoundedRect(286,112,708,510,12);
+  g.lineStyle(2,0xb59662,.8).strokeRoundedRect(286,112,708,510,12);
+  g.fillStyle(0x687b59,.26).fillRoundedRect(300,160,680,445,8);
+  const land=[new Phaser.Geom.Point(325,270),new Phaser.Geom.Point(390,205),new Phaser.Geom.Point(520,170),new Phaser.Geom.Point(660,180),new Phaser.Geom.Point(790,160),new Phaser.Geom.Point(930,215),new Phaser.Geom.Point(970,300),new Phaser.Geom.Point(950,430),new Phaser.Geom.Point(865,565),new Phaser.Geom.Point(700,590),new Phaser.Geom.Point(535,565),new Phaser.Geom.Point(390,500),new Phaser.Geom.Point(315,390)];
+  g.fillStyle(0x9a936d,.22).fillPoints(land,true);
+  g.lineStyle(2,0xd4c49a,.28).strokePoints(land,true);
+  LINKS.forEach(([a,b])=>{
+   const A=REGIONS[a],B=REGIONS[b];
+   g.lineStyle(7,0x17221b,.85).lineBetween(A.x,A.y,B.x,B.y);
+   g.lineStyle(2,0xd5c18f,.85).lineBetween(A.x,A.y,B.x,B.y);
+  });
   this.regionNodes=[];
   REGIONS.forEach(r=>{
-   const col=FACTION[r.owner].color,outer=this.add.circle(r.x,r.y,27,0x10191c,.9).setStrokeStyle(3,0xc6a66f,.9);
-   const inner=this.add.circle(r.x,r.y,20,col,1).setStrokeStyle(2,0x191c1b,1);
-   const crown=this.add.text(r.x,r.y-1,r.owner==='player'?'✦':r.owner==='rival'?'◆':'○',{fontSize:'17px',fontStyle:'bold',color:'#fff0ce'}).setOrigin(.5);
-   const label=this.add.text(r.x,r.y+34,r.n,{fontSize:'14px',fontStyle:'bold',color:'#fff4d9',stroke:'#101a15',strokeThickness:5}).setOrigin(.5);
-   const hit=this.add.circle(r.x,r.y,31,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>this.selectRegion(r.id));
-   this.regionNodes.push({r,outer,inner,crown,label,hit});
+   const col=FACTION[r.owner].color;
+   const halo=this.add.circle(r.x,r.y,25,0xf2d49a,.08);
+   const outer=this.add.circle(r.x,r.y,20,0x10191c,.98).setStrokeStyle(3,0xd7bd86,1);
+   const inner=this.add.circle(r.x,r.y,14,col,1).setStrokeStyle(1,0x111915,1);
+   const symbol=r.owner==='player'?'●':r.owner==='rival'?'◆':'○';
+   const crown=this.add.text(r.x,r.y,symbol,{fontSize:'14px',fontStyle:'bold',color:'#fff5dc'}).setOrigin(.5);
+   const label=this.add.text(r.x,r.y+27,r.n,{fontSize:'13px',fontStyle:'bold',color:'#fff4d9',backgroundColor:'#17231e',padding:{left:5,right:5,top:3,bottom:3},stroke:'#101a15',strokeThickness:2}).setOrigin(.5,0);
+   const hit=this.add.circle(r.x,r.y,27,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>this.selectRegion(r.id));
+   this.regionNodes.push({r,halo,outer,inner,crown,label,hit});
   });
-  this.mapTitle=this.add.text(640,135,'BATI ANADOLU SEFER HARİTASI',{fontSize:'17px',fontStyle:'bold',letterSpacing:2,color:'#fff0c8',stroke:'#142019',strokeThickness:3}).setOrigin(.5);
-  this.add.text(640,650,'✦ AKINCI TOPRAKLARI     ◆ RAKİP BEYLİKLER     ○ BAĞIMSIZ SANCAKLAR',{fontSize:'14px',fontStyle:'bold',color:'#fff0c8',stroke:'#142019',strokeThickness:3}).setOrigin(.5);
+  this.mapTitle=this.add.text(640,130,'BATI ANADOLU  •  SEFER HARİTASI',{fontSize:'16px',fontStyle:'bold',letterSpacing:2,color:'#fff0c8'}).setOrigin(.5);
+  this.add.text(640,600,'BÖLGEYE DOKUN: SAHİBİNİ, ORDUSUNU VE SEFER İMKÂNINI GÖR',{fontSize:'12px',fontStyle:'bold',color:'#e8d9b9'}).setOrigin(.5);
  }
  drawSidebar(){
   this.buttons=[];
@@ -121,7 +127,14 @@ export class CampaignScene extends Phaser.Scene{
   this.regionStats.setText('Sahip: '+FACTION[r.owner].name+'\nOrdu: '+r.army+'\nHisar seviyesi: '+(r.fort||0)+'\nGelir: '+r.income+' akçe');
   const owned=r.owner==='player',near=REGIONS.some(x=>x.owner==='player'&&this.adjacent(x.id,r.id));
   this.actionHint.setText(owned?'Bu sancak senin idaren altında. Burada asker yetiştirip hisar kurabilirsin.':near?'Komşu sancak. Fetih için asker gönder.':'Henüz sefer menzilinin dışında. Önce komşu bölgeleri ele geçir.');
-  this.regionNodes?.forEach(({r:n,inner})=>inner.setFillStyle(FACTION[n.owner].color,1));
+  this.regionNodes?.forEach(({r:n,inner,outer,halo,label})=>{
+   inner.setFillStyle(FACTION[n.owner].color,1);
+   const isSelected=n.id===this.selected;
+   const canReach=n.owner!=='player'&&REGIONS.some(p=>p.owner==='player'&&this.adjacent(p.id,n.id));
+   outer.setStrokeStyle(isSelected?5:canReach?4:2,isSelected?0xffdc91:canReach?0x9bd18b:0xc6a66f,1);
+   halo.setFillStyle(isSelected?0xffd77d:canReach?0x8fcf8b:0xf2d49a,isSelected ? .24 : canReach ? .14 : .04);
+   label.setColor(isSelected?'#ffe19a':'#fff4d9');
+  });
  }
  recruit(type){
   const r=this.selectedRegion(),u=UNITS[type];if(r.owner!=='player'){this.notify('Asker yalnızca kendi sancağında yazılır.');return;}
@@ -183,8 +196,7 @@ export class CampaignScene extends Phaser.Scene{
  notify(msg){this.notice=msg;this.refresh();}
  checkVictory(){if(REGIONS.every(r=>r.owner==='player')){this.notice='ANADOLU BİRLİĞİ KURULDU! Büyük fetih tamamlandı.';this.gold+=1000;this.refresh();this.saveGame();}}
  drawFooter(){
-  this.makeButton(640,590,235,48,'SEFER BAŞLAT  ⚔',()=>this.onAttack(),true);
-  this.makeButton(1120,345,175,42,'EĞİTİM MUHAREBESİ',()=>this.scene.start('battle',{menu:false,fresh:true}));
-  this.add.text(640,690,'SPACE: TURU TAMAMLA     •     SEFER BAŞLAT: SEÇİLİ DÜŞMAN SANCAĞINA HÜCUM',{fontSize:'13px',fontStyle:'bold',color:'#f0dfbc'}).setOrigin(.5);
+  this.makeButton(1120,640,175,46,'SEFER BAŞLAT  ⚔',()=>this.onAttack(),true);
+  this.add.text(640,690,'TURU TAMAMLA: GELİR VE ERZAK TOPLA     •     SEFER: SEÇİLİ KOMŞU BÖLGEYE HÜCUM',{fontSize:'12px',fontStyle:'bold',color:'#f0dfbc'}).setOrigin(.5);
  }
 }
