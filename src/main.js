@@ -61,7 +61,7 @@ class AkıncıScene extends Phaser.Scene{
  init(data){this.startFresh=!!data?.fresh;this.pendingLevel=data?.level??1;this.campaignData=data?.carry??null;this.campaignContext=data?.campaign??null;this.showMenu=data?.menu!==false;}
  resetState(){
   this.level=this.pendingLevel||1;this.gold=420+Math.max(0,this.level-1)*22;this.gems=Math.max(0,this.gems??65);this.food=160;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;
-  this.friends=[];this.enemies=[];this.buildings=[];this.elapsed=0;this.enemyClock=0;this.nextRecruitAt=0;this.paused=false;this.ended=false;
+  this.friends=[];this.enemies=[];this.buildings=[];this.friendSpawnIndex=0;this.enemySpawnIndex=0;this.elapsed=0;this.enemyClock=0;this.nextRecruitAt=0;this.paused=false;this.ended=false;
   this.weaponLevel=0;this.armorLevel=0;this.unlockedUnits={sword:true};this.reserves={};this.structureStock={};this.armoryOpen=false;this.chargeTime=0;this.chargeCooldown=0;this.guardTime=0;this.guardCooldown=0;this.enemySiegeClock=0;
   Object.assign(this.reserves,Object.fromEntries(Object.keys(TYPES).map(k=>[k,k==='sword'?999999:0])));Object.assign(this.structureStock,Object.fromEntries(STRUCTURES.map(v=>[v.id,v.stock])));
  }
@@ -105,6 +105,7 @@ class AkıncıScene extends Phaser.Scene{
   // Foreground terrain with soft layered bands.
   g.fillGradientStyle(map.ground,map.ground,0x343e32,0x343e32,1).fillRect(0,FLOOR,W,H-FLOOR);
   g.fillStyle(map.path,.9).fillEllipse(640,FLOOR+35,1110,120);g.fillStyle(map.detail,.24).fillEllipse(640,FLOOR+27,880,68);
+  for(const lane of LANES){g.lineStyle(1,0xe5d3a4,.10).lineBetween(190,FLOOR-8+lane,1030,FLOOR-8+lane);g.fillStyle(0xe5d3a4,.13).fillCircle(190,FLOOR-8+lane,2);g.fillCircle(1030,FLOOR-8+lane,2);}
   g.fillStyle(0x1d2a23,.16).fillRect(0,FLOOR+2,W,7);
   for(let i=0;i<280;i++){const x=Phaser.Math.Between(0,W),y=Phaser.Math.Between(FLOOR+7,H-5),h=Phaser.Math.Between(4,11);g.lineStyle(1,i%4?0x405b3a:map.detail,Phaser.Math.FloatBetween(.28,.65)).lineBetween(x,y,x+Phaser.Math.Between(-4,4),y-h);}
   for(let i=0;i<55;i++){const x=Phaser.Math.Between(0,W),y=Phaser.Math.Between(FLOOR+12,H-12);g.fillStyle(i%2?0x3d4937:0xb0a071,.28).fillEllipse(x,y,Phaser.Math.Between(3,8),2);}
@@ -167,7 +168,7 @@ class AkıncıScene extends Phaser.Scene{
   for(let i=0;i<9;i++){g.fillStyle(i%2?light:wall).fillRect(-20+i*25,-202,15,13);}
   g.fillStyle(0x41382f).fillRect(75,-391,4,84);g.fillStyle(enemy?0xb34b3e:0x2f6e91).fillTriangle(79,-389,79,-350,137,-370);
   g.fillStyle(0xe0c27e,.9).fillCircle(78,-394,4);
-  c.add(g);c.setScale((enemy?1+(this.level-1)*.012:1)*1.52,enemy?1+(this.level-1)*.012:1);c.add(this.add.text(85,-412,enemy?'DÜŞMAN KALESİ':'AKINCI KALESİ',{fontSize:'15px',fontStyle:'bold',color:'#fff0cf',stroke:'#29231d',strokeThickness:5}).setOrigin(.5));
+  c.add(g);c.setScale((enemy?1+(this.level-1)*.012:1)*1.18,enemy?1+(this.level-1)*.012:1);c.add(this.add.text(85,-412,enemy?'DÜŞMAN KALESİ':'AKINCI KALESİ',{fontSize:'15px',fontStyle:'bold',color:'#fff0cf',stroke:'#29231d',strokeThickness:5}).setOrigin(.5));
   const bar=this.add.graphics();this.paintBar(bar,1,enemy);c.add(bar);if(enemy)this.enemyBar=bar;else this.playerBar=bar;return c;
  }
 
@@ -384,7 +385,7 @@ class AkıncıScene extends Phaser.Scene{
   if(!enemy&&type==='sword'&&this.gold<spec.cost){this.say('Yaya yetiştirmek için '+spec.cost+' akçe gerekli.');return;}
   if(team.length>=(enemy?MAX_ENEMIES:MAX_FRIENDS)){if(!enemy)this.say('Birlik safları dolu. Önce mevcut askerlerin ilerlesin.');return;}
   if(!enemy){if(type!=='sword'&&!this.unlockedUnits[type]){this.say(spec.name+' henüz koleksiyonunda yok. Paketlerden çıkar.');return;}if(type!=='sword'&&(this.reserves[type]??0)<=0){this.say(spec.name+' yerleştirme hakkı bitti. Yeniden paket açmalısın.');return;}if(type==='sword'){this.gold-=spec.cost;}else{this.reserves[type]--;this.saveMeta();}this.nextRecruitAt=this.elapsed+0.25;this.refresh();if(this.armoryOpen)this.drawArmory();}
-  const lane=team.length%LANES.length,rank=Math.floor(team.length/LANES.length);
+  const lane=enemy?(this.enemySpawnIndex++%LANES.length):(this.friendSpawnIndex++%LANES.length),rank=Math.floor((enemy?this.enemySpawnIndex:this.friendSpawnIndex)/LANES.length);
   const spawn=enemy?1015+rank*46:205-rank*46;
   const u=this.soldier(spawn,type,enemy,enemy?-1:1,lane);team.push(u);
  }
@@ -587,18 +588,20 @@ class AkıncıScene extends Phaser.Scene{
   for(const u of side){
    if(!u.active||u.meta.dead)continue;
    const m=u.meta,base=friendly?1000:420;
-   // Her asker, ilerlediği yöndeki en yakın düşman birliğinin hattına geçer.
+   // Her birlik kendi tayin edilen hattını korur; yalnızca hedef seçerken yakın hatları da gözetir.
    const ahead=opponents.filter(v=>v.active&&!v.meta.dead&&(v.x-u.x)*m.dir>=-8);
-   const target=ahead.sort((a,b)=>(Math.abs(a.x-u.x)+Math.abs(a.meta.lane-m.lane)*95)-(Math.abs(b.x-u.x)+Math.abs(b.meta.lane-m.lane)*95))[0];
-   if(target&&m.lane!==target.meta.lane){
-    m.lane=target.meta.lane;m.laneY=LANES[m.lane];
-   }
+   const target=ahead.sort((a,b)=>{
+    const lanePenalty=165;
+    const aScore=Math.abs(a.x-u.x)+Math.abs(a.meta.lane-m.lane)*lanePenalty;
+    const bScore=Math.abs(b.x-u.x)+Math.abs(b.meta.lane-m.lane)*lanePenalty;
+    return aScore-bScore;
+   })[0];
    const laneY=FLOOR-8+m.laneY;
    u.y=Phaser.Math.Linear(u.y,laneY,Math.min(1,dt*11));
    u.setDepth(30+m.lane*.15);
    const dist=target?Math.abs(target.x-u.x):Math.abs(base-u.x);
    m.cool=Math.max(0,m.cool-dt);
-   if(target&&dist<=m.range+Math.abs(target.meta.lane-m.lane)*16){
+   if(target&&dist<=m.range+Math.abs(target.meta.lane-m.lane)*22){
     const sameLaneFront=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<54&&((v.x-u.x)*m.dir)>0);
     m.walk.forEach(t=>t.pause());
     if((!sameLaneFront||m.range>80)&&m.cool<=0){m.cool=TYPES[m.type].rate;this.strike(u,target,m);}
