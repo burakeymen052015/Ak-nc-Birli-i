@@ -199,9 +199,9 @@ class AkıncıScene extends Phaser.Scene{
  }
  controls(){
   this.armoryToggle=this.add.container(640,710).setDepth(145);
-  const bg=this.add.graphics();bg.fillStyle(0x8d4436,.98).fillRoundedRect(-150,-24,300,42,8);bg.lineStyle(2,0xe1bd80).strokeRoundedRect(-150,-24,300,42,8);
-  const label=this.add.text(0,-3,'OCAK DAİMA AÇIK',{fontSize:'18px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5);
-  const hit=this.add.rectangle(0,0,300,30,0xffffff,0).setInteractive({useHandCursor:true});
+  const bg=this.add.graphics();bg.fillStyle(0x8d4436,.98).fillRoundedRect(-150,-14,300,28,7);bg.lineStyle(2,0xe1bd80).strokeRoundedRect(-150,-14,300,28,7);
+  const label=this.add.text(0,0,'OCAK DAİMA AÇIK',{fontSize:'14px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5);
+  const hit=this.add.rectangle(0,0,300,28,0xffffff,0).setInteractive({useHandCursor:true});
   this.armoryToggle.add([bg,label,hit]);this.armoryToggleLabel=label;
   this.add.text(1236,24,'Ⅱ',{fontSize:'26px',fontStyle:'bold',color:'#f6e4bd',backgroundColor:'#202b31',padding:{x:11,y:4}}).setOrigin(1,0).setDepth(140).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.pause());
  }
