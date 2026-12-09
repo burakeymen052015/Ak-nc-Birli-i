@@ -586,7 +586,7 @@ class AkıncıScene extends Phaser.Scene{
  fight(side,opponents,friendly,dt){
   for(const u of side){
    if(!u.active||u.meta.dead)continue;
-   const m=u.meta,base=friendly?1000:310;
+   const m=u.meta,base=friendly?1000:420;
    // Her asker, ilerlediği yöndeki en yakın düşman birliğinin hattına geçer.
    const ahead=opponents.filter(v=>v.active&&!v.meta.dead&&(v.x-u.x)*m.dir>=-8);
    const target=ahead.sort((a,b)=>(Math.abs(a.x-u.x)+Math.abs(a.meta.lane-m.lane)*95)-(Math.abs(b.x-u.x)+Math.abs(b.meta.lane-m.lane)*95))[0];
