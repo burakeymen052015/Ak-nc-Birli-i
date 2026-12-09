@@ -30,27 +30,48 @@ fs.writeFileSync(manifestPath, manifest);
 
 write('res/values/strings.xml', '<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">Akıncı Birliği</string><string name="title_activity_main">Akıncı Birliği</string></resources>\n');
 
-const foreground = '<?xml version="1.0" encoding="utf-8"?>\n' +
+const foreground = '<?xml version="1.0" encoding="utf-8"?>\\n' +
 '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">' +
-'<path android:fillColor="#D8B56A" android:pathData="M54,13 A41,41 0,1 0,95 54 A41,41 0,1 0,54 13 M54,20 A34,34 0,1 1,54 88 A34,34 0,1 1,54 20"/>' +
-'<path android:fillColor="#142B24" android:pathData="M64,25 A30,30 0,1 0,64 83 A24,24 0,1 1,64 25"/>' +
-'<path android:fillColor="#F5DFA7" android:pathData="M78,28 L81,37 L90,37 L83,43 L86,52 L78,46 L70,52 L73,43 L66,37 L75,37 Z"/>' +
-'<path android:fillColor="#B94736" android:pathData="M22,66 L86,66 L80,79 L28,79 Z"/>' +
-'<path android:fillColor="#F5DFA7" android:pathData="M29,69 L79,69 L76,74 L32,74 Z"/>' +
-'<path android:fillColor="#D8B56A" android:pathData="M19,84 L89,84 L84,91 L24,91 Z"/></vector>';
+'<path android:fillColor="#14251F" android:pathData="M0,0h108v108h-108z"/>' +
+'<path android:fillColor="#CBA565" android:pathData="M54,7 A47,47 0,1 0,54 101 A47,47 0,1 0,54 7 M54,14 A40,40 0,1 1,54 94 A40,40 0,1 1,54 14"/>' +
+'<path android:fillColor="#243A30" android:pathData="M54,18 A36,36 0,1 0,54 90 A36,36 0,1 0,54 18"/>' +
+// The icon depicts the same mounted cavalry unit drawn in the game: horse, tack, rider and curved sabre.
+'<path android:fillColor="#3A271D" android:pathData="M16,66 L19,56 L29,50 L40,49 L51,53 L59,50 L64,42 L72,39 L80,43 L84,50 L81,56 L74,58 L70,68 L67,82 L62,82 L62,68 L55,66 L51,82 L46,82 L45,65 L34,65 L30,82 L25,82 L25,63 L19,70 Z"/>' +
+'<path android:fillColor="#8A6039" android:pathData="M19,59 L27,52 L41,51 L53,55 L60,51 L66,44 L73,42 L80,46 L82,52 L77,56 L70,56 L66,66 L61,65 L56,61 L45,62 L38,60 L31,64 L23,66 Z"/>' +
+'<path android:fillColor="#C08A4E" android:pathData="M28,54 L41,53 L52,57 L60,54 L64,59 L56,64 L43,63 L33,61 Z"/>' +
+'<path android:fillColor="#5B3825" android:pathData="M63,48 L67,37 L73,31 L80,34 L84,41 L81,48 L75,52 L68,54 Z"/>' +
+'<path android:fillColor="#8A6039" android:pathData="M70,36 L75,28 L82,31 L86,38 L83,44 L76,45 Z"/>' +
+'<path android:fillColor="#241A15" android:pathData="M73,28 L75,21 L80,29 L83,22 L85,33 L81,36 Z"/>' +
+'<path android:fillColor="#D8B36F" android:pathData="M78,38 L84,39 L82,42 L77,42 Z"/>' +
+'<path android:fillColor="#5A3826" android:pathData="M21,54 L13,47 L16,43 L25,49 L33,48 L36,53 L28,59 Z"/>' +
+'<path android:fillColor="#B84737" android:pathData="M37,44 L43,32 L53,29 L64,34 L69,45 L64,56 L54,58 L44,54 Z"/>' +
+'<path android:fillColor="#D9B36D" android:pathData="M39,43 L66,43 L64,48 L40,48 Z"/>' +
+'<path android:fillColor="#263A31" android:pathData="M43,30 L45,22 L57,20 L66,26 L65,34 L54,37 L45,35 Z"/>' +
+'<path android:fillColor="#CBA565" android:pathData="M42,29 L55,17 L68,28 L64,31 L55,25 L47,33 Z"/>' +
+'<path android:fillColor="#E6C987" android:pathData="M66,37 L77,19 L80,21 L71,43 Z"/>' +
+'<path android:fillColor="#E6C987" android:pathData="M76,20 L82,15 L80,24 Z"/>' +
+'<path android:fillColor="#CBA565" android:pathData="M47,57 L52,57 L57,73 L52,76 L47,63 Z"/>' +
+'<path android:fillColor="#CBA565" android:pathData="M36,59 L41,59 L37,78 L32,78 Z"/>' +
+'<path android:fillColor="#CBA565" android:pathData="M62,61 L67,61 L64,79 L59,79 Z"/>' +
+'<path android:fillColor="#CBA565" android:pathData="M23,62 L28,61 L26,79 L21,79 Z"/>' +
+'<path android:fillColor="#D9B36D" android:pathData="M13,86 L95,86 L91,92 L17,92 Z"/>' +
+'</vector>';
 write('res/drawable/ic_launcher_foreground.xml', foreground);
 
-const legacy = '<?xml version="1.0" encoding="utf-8"?>\n' +
+const legacy = '<?xml version="1.0" encoding="utf-8"?>\\n' +
 '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">' +
-'<path android:fillColor="#142B24" android:pathData="M0,0h108v108h-108z"/>' +
-'<path android:fillColor="#D8B56A" android:pathData="M54,10 A44,44 0,1 0,98 54 A44,44 0,1 0,54 10 M54,18 A36,36 0,1 1,54 90 A36,36 0,1 1,54 18"/>' +
-'<path android:fillColor="#142B24" android:pathData="M64,22 A32,32 0,1 0,64 86 A25,25 0,1 1,64 22"/>' +
-'<path android:fillColor="#F5DFA7" android:pathData="M80,23 L83,33 L94,33 L85,40 L88,51 L80,44 L71,51 L75,40 L66,33 L77,33 Z"/>' +
-'<path android:fillColor="#B94736" android:pathData="M17,66 L91,66 L84,81 L24,81 Z"/>' +
-'<path android:fillColor="#F5DFA7" android:pathData="M27,70 L82,70 L78,76 L30,76 Z"/></vector>';
+'<path android:fillColor="#14251F" android:pathData="M0,0h108v108h-108z"/>' +
+'<path android:fillColor="#CBA565" android:pathData="M54,7 A47,47 0,1 0,54 101 A47,47 0,1 0,54 7 M54,14 A40,40 0,1 1,54 94 A40,40 0,1 1,54 14"/>' +
+'<path android:fillColor="#8A6039" android:pathData="M16,66 L19,56 L29,50 L40,49 L51,53 L59,50 L64,42 L72,39 L80,43 L84,50 L81,56 L74,58 L70,68 L67,82 L62,82 L62,68 L55,66 L51,82 L46,82 L45,65 L34,65 L30,82 L25,82 L25,63 L19,70 Z"/>' +
+'<path android:fillColor="#B84737" android:pathData="M37,44 L43,32 L53,29 L64,34 L69,45 L64,56 L54,58 L44,54 Z"/>' +
+'<path android:fillColor="#263A31" android:pathData="M43,30 L45,22 L57,20 L66,26 L65,34 L54,37 L45,35 Z"/>' +
+'<path android:fillColor="#CBA565" android:pathData="M42,29 L55,17 L68,28 L64,31 L55,25 L47,33 Z"/>' +
+'<path android:fillColor="#E6C987" android:pathData="M66,37 L77,19 L80,21 L71,43 Z"/>' +
+'<path android:fillColor="#D9B36D" android:pathData="M13,86 L95,86 L91,92 L17,92 Z"/>' +
+'</vector>';
 write('res/drawable/ic_launcher_legacy.xml', legacy);
 write('res/mipmap-anydpi/ic_launcher.xml', legacy);
-write('res/mipmap-anydpi-v26/ic_launcher.xml', '<?xml version="1.0" encoding="utf-8"?>\n' +
+write('res/mipmap-anydpi-v26/ic_launcher.xml', '<?xml version="1.0" encoding="utf-8"?>\\n' +
 '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">' +
 '<background android:drawable="@color/ic_launcher_background"/>' +
 '<foreground android:drawable="@drawable/ic_launcher_foreground"/>' +
