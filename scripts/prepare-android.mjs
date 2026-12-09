@@ -30,7 +30,7 @@ fs.writeFileSync(manifestPath, manifest);
 
 write('res/values/strings.xml', '<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">Akıncı Birliği</string><string name="title_activity_main">Akıncı Birliği</string></resources>\n');
 
-const foreground = '<?xml version="1.0" encoding="utf-8"?>\\n' +
+const foreground = '<?xml version="1.0" encoding="utf-8"?>\n' +
 '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">' +
 '<path android:fillColor="#14251F" android:pathData="M0,0h108v108h-108z"/>' +
 '<path android:fillColor="#CBA565" android:pathData="M54,7 A47,47 0,1 0,54 101 A47,47 0,1 0,54 7 M54,14 A40,40 0,1 1,54 94 A40,40 0,1 1,54 14"/>' +
@@ -58,7 +58,7 @@ const foreground = '<?xml version="1.0" encoding="utf-8"?>\\n' +
 '</vector>';
 write('res/drawable/ic_launcher_foreground.xml', foreground);
 
-const legacy = '<?xml version="1.0" encoding="utf-8"?>\\n' +
+const legacy = '<?xml version="1.0" encoding="utf-8"?>\n' +
 '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">' +
 '<path android:fillColor="#14251F" android:pathData="M0,0h108v108h-108z"/>' +
 '<path android:fillColor="#CBA565" android:pathData="M54,7 A47,47 0,1 0,54 101 A47,47 0,1 0,54 7 M54,14 A40,40 0,1 1,54 94 A40,40 0,1 1,54 14"/>' +
@@ -71,7 +71,7 @@ const legacy = '<?xml version="1.0" encoding="utf-8"?>\\n' +
 '</vector>';
 write('res/drawable/ic_launcher_legacy.xml', legacy);
 write('res/mipmap-anydpi/ic_launcher.xml', legacy);
-write('res/mipmap-anydpi-v26/ic_launcher.xml', '<?xml version="1.0" encoding="utf-8"?>\\n' +
+write('res/mipmap-anydpi-v26/ic_launcher.xml', '<?xml version="1.0" encoding="utf-8"?>\n' +
 '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">' +
 '<background android:drawable="@color/ic_launcher_background"/>' +
 '<foreground android:drawable="@drawable/ic_launcher_foreground"/>' +
