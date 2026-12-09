@@ -623,7 +623,7 @@ class AkıncıScene extends Phaser.Scene{
    g.fillStyle(0x263b35,1).fillRoundedRect(0,0,240,205,12);g.lineStyle(2,0xb99758,.9).strokeRoundedRect(0,0,240,205,12);
    g.fillStyle([0x65917a,0x547f9e,0x94714c][i],.35).fillCircle(120,63,42);
    g.lineStyle(3,0xe3c47f,.9).strokeCircle(120,63,30);g.lineBetween(120,35,120,91);g.lineBetween(92,63,148,63);
-   const chances=Object.entries(p.weights).filter(([,w])=>w>0).map(([k,w])=>({common:'Yaygın',rare:'Nadir',epic:'Destansı',legendary:'Efsanevi'}[k]+' %'+w).join('  •  ');
+   const chances=Object.entries(p.weights).filter(([,w])=>w>0).map(([k,w])=>({common:'Yaygın',rare:'Nadir',epic:'Destansı',legendary:'Efsanevi'}[k]+' %'+w)).join('  •  ');
    const name=this.add.text(120,111,p.name,{fontSize:'17px',fontStyle:'bold',color:'#fff0d5',align:'center',wordWrap:{width:215}}).setOrigin(.5);
    const detail=this.add.text(120,139,chances,{fontSize:'10px',color:'#d8c9a9',align:'center',wordWrap:{width:215}}).setOrigin(.5);
    const button=this.add.text(120,181,'AÇ  •  '+p.cost+' ZÜMRÜT',{fontSize:'13px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#8d4436',padding:{x:13,y:9}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>this.openPack(p));
