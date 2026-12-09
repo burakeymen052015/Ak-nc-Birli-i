@@ -53,7 +53,7 @@ const PACK_POOL=[
  {type:'serdengeci',rarity:'epic'},{type:'topcu',rarity:'epic'},{type:'humbaraci',rarity:'epic'},{type:'deliler',rarity:'epic'},
  {type:'kapikulu',rarity:'legendary'}
 ];
-const SPECIALS={sword:'DÜZENLİ VURUŞ',bow:'UZAKTAN ATIŞ',horse:'SÜVARİ HÜCUMU',levent:'DENİZCİ KESİŞİ',janissary:'AĞIR YENİÇERİ DARbesi',serdengeci:'ÇİFT KILIÇ',akinji:'AKINCI SIÇRAYIŞI',topcu:'ALAN TOP ATIŞI',humbaraci:'PATLAYICI ALAN ATIŞI',azap:'KALKANLI VURUŞ',deliler:'COŞKUN HÜCUM',musellem:'MIZRAK VURUŞU',bostanci:'SERT BALTA VURUŞU',sekban:'KESKİN ATIŞ',kapikulu:'AĞIR MUHAFIZ VURUŞU'};
+const SPECIALS={sword:'DÜZENLİ VURUŞ',bow:'UZAKTAN ATIŞ',horse:'SÜVARİ HÜCUMU',levent:'DENİZCİ KESİŞİ',janissary:'AĞIR YENİÇERİ DARBESİ',serdengeci:'ÇİFT KILIÇ',akinji:'AKINCI SIÇRAYIŞI',topcu:'ALAN TOP ATIŞI',humbaraci:'PATLAYICI ALAN ATIŞI',azap:'KALKANLI VURUŞ',deliler:'COŞKUN HÜCUM',musellem:'MIZRAK VURUŞU',bostanci:'SERT BALTA VURUŞU',sekban:'KESKİN ATIŞ',kapikulu:'AĞIR MUHAFIZ VURUŞU'};
 const STRUCTURES=[{id:'barracks',name:'KIŞLA',cost:125,unlock:1,stock:2},{id:'tower',name:'OKÇU KULESİ',cost:110,unlock:2,stock:2},{id:'farm',name:'ÇİFTLİK',cost:100,unlock:3,stock:2},{id:'stable',name:'AHIR',cost:150,unlock:5,stock:1}];
 class AkıncıScene extends Phaser.Scene{
  constructor(){super('battle');this.resetState();}
@@ -561,6 +561,12 @@ class AkıncıScene extends Phaser.Scene{
    slash(0xd78d70,24);hit(m.damage*1.15);
   }else if(m.type==='bostanci'){
    slash(0x9fc18b,27);hit(m.damage*1.28);
+  }else if(m.type==='levent'){
+   slash(0x7fc5d0,34);hit(m.damage*1.32);
+  }else if(m.type==='sekban'){
+   slash(0xa9c9ed,21);hit(m.damage*1.18);
+  }else if(m.type==='kapikulu'){
+   slash(0xe2c27e,38);hit(m.damage*1.7);
   }else if(m.type==='musellem'){
    slash(0x9bc18b,25);hit(m.damage*1.2);
   }else{
