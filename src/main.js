@@ -33,7 +33,8 @@ class AkıncıScene extends Phaser.Scene{
  }
  create(){
   this.resetState();
-  if(this.campaignData){this.gold=this.campaignData.gold??210;this.food=this.campaignData.food??110;this.age=this.campaignData.age??1;this.kills=this.campaignData.kills??0;this.weaponLevel=this.campaignData.weaponLevel??0;this.armorLevel=this.campaignData.armorLevel??0;const hpBonus=this.age===2?10:this.age>=3?25:0,damageBonus=this.age===2?3:this.age>=3?7:0;Object.values(TYPES).forEach(t=>{t.hp+=hpBonus;t.damage+=damageBonus;});}
+  if(!this.startFresh&&!this.campaignData){try{const saved=JSON.parse(localStorage.getItem('akinci-birligi-save-v1')||'null');if(saved?.level)this.level=saved.level;}catch(e){}}
+  if(this.campaignData){this.gold=this.campaignData.gold??210;this.food=this.campaignData.food??110;this.reserves={...this.reserves,...(this.campaignData.reserves||{})};this.structureStock={...this.structureStock,...(this.campaignData.structureStock||{})};this.age=this.campaignData.age??1;this.kills=this.campaignData.kills??0;this.weaponLevel=this.campaignData.weaponLevel??0;this.armorLevel=this.campaignData.armorLevel??0;const hpBonus=this.age===2?10:this.age>=3?25:0,damageBonus=this.age===2?3:this.age>=3?7:0;Object.values(TYPES).forEach(t=>{t.hp+=hpBonus;t.damage+=damageBonus;});}
   this.unlockedUnits={sword:true,...(this.campaignData?.unlockedUnits||{})};for(const [k,v] of Object.entries(TYPES))if(this.level>=v.unlock)this.unlockedUnits[k]=true;
   this.enemyCastleMax=Math.round(1500*(1+(this.level-1)*.075));this.enemyHp=this.enemyCastleMax;
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
@@ -346,7 +347,7 @@ class AkıncıScene extends Phaser.Scene{
   try{
    const raw=localStorage.getItem('akinci-birligi-save-v1');if(!raw)return;
    const d=JSON.parse(raw);if(!d||typeof d.gold!=='number')return;
-   this.level=d.level??1;this.gold=d.gold;this.food=d.food??110;this.wave=d.wave??1;this.age=d.age??1;this.kills=d.kills??0;this.weaponLevel=d.weaponLevel??0;this.armorLevel=d.armorLevel??0;this.playerHp=d.playerHp??1500;this.enemyHp=d.enemyHp??1500;this.enemyClock=d.enemyClock??0;
+   this.level=d.level??1;this.enemyCastleMax=Math.round(1500*(1+(this.level-1)*.075));this.gold=d.gold;this.food=d.food??110;this.wave=d.wave??1;this.age=d.age??1;this.kills=d.kills??0;this.weaponLevel=d.weaponLevel??0;this.armorLevel=d.armorLevel??0;this.playerHp=d.playerHp??1500;this.enemyHp=d.enemyHp??1500;this.enemyClock=d.enemyClock??0;
    this.unlockedUnits={sword:true,...(d.unlockedUnits||{})};Object.entries(TYPES).forEach(([k,v])=>{if(this.level>=v.unlock)this.unlockedUnits[k]=true;});
    this.reserves={...this.reserves,...(d.reserves||{})};this.structureStock={...this.structureStock,...(d.structureStock||{})};
    this.buildings.forEach(b=>b.c.destroy());this.buildings=[];
@@ -533,7 +534,7 @@ class AkıncıScene extends Phaser.Scene{
   this.scene.restart({fresh:true,level:this.level+1,carry,menu:false});
  }
  retryLevel(){
-  this.scene.restart({fresh:true,level:this.level,carry:{gold:Math.max(120,Math.floor(this.gold*.7)),food:Math.max(70,Math.floor(this.food*.7)),age:this.age,kills:this.kills,weaponLevel:this.weaponLevel,armorLevel:this.armorLevel},menu:false});
+  this.scene.restart({fresh:true,level:this.level,carry:{gold:Math.max(120,Math.floor(this.gold*.7)),food:Math.max(70,Math.floor(this.food*.7)),age:this.age,kills:this.kills,weaponLevel:this.weaponLevel,armorLevel:this.armorLevel,unlockedUnits:this.unlockedUnits,reserves:this.reserves,structureStock:this.structureStock},menu:false});
  }
  finish(win){
   if(this.ended)return;this.ended=true;
