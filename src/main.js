@@ -140,7 +140,7 @@ class AkıncıScene extends Phaser.Scene{
  hud(){
   const panel=(x,y,w,h)=>{const p=this.add.graphics().setDepth(110);p.fillStyle(0x172027,.94).fillRoundedRect(x,y,w,h,12);p.lineStyle(2,0xb99758,.9).strokeRoundedRect(x,y,w,h,12);};
   panel(18,82,278,82);panel(984,82,278,82);
-  this.goldText=this.add.text(36,95,'✦ 210 ALTIN',{fontSize:`${TYPE_SCALE.section}px`,fontStyle:'bold',color:'#f8d98f'}).setDepth(112);
+  this.goldText=this.add.text(36,95,'✦ 210 AKÇE',{fontSize:`${TYPE_SCALE.section}px`,fontStyle:'bold',color:'#f8d98f'}).setDepth(112);
   this.foodText=this.add.text(37,126,'ERZAK 110',{fontSize:'17px',color:'#e0e8d4'}).setDepth(112);
   this.waveText=this.add.text(1130,98,'SEFER 1',{fontSize:'21px',fontStyle:'bold',color:'#f5dda0'}).setOrigin(.5).setDepth(112);
   this.enemyHint=this.add.text(1130,128,'Düşman keşifte',{fontSize:'15px',color:'#f0d2c5'}).setOrigin(.5).setDepth(112);
