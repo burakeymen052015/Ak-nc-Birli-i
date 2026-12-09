@@ -60,7 +60,7 @@ class AkıncıScene extends Phaser.Scene{
  constructor(){super('battle');this.resetState();}
  init(data){this.startFresh=!!data?.fresh;this.pendingLevel=data?.level??1;this.campaignData=data?.carry??null;this.campaignContext=data?.campaign??null;this.showMenu=data?.menu!==false;}
  resetState(){
-  this.level=this.pendingLevel||1;this.gold=420+Math.max(0,this.level-1)*22;this.gems=65;this.food=160;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;
+  this.level=this.pendingLevel||1;this.gold=420+Math.max(0,this.level-1)*22;this.gems=Math.max(0,this.gems??65);this.food=160;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;
   this.friends=[];this.enemies=[];this.buildings=[];this.elapsed=0;this.enemyClock=0;this.nextRecruitAt=0;this.paused=false;this.ended=false;
   this.weaponLevel=0;this.armorLevel=0;this.unlockedUnits={sword:true};this.reserves={};this.structureStock={};this.armoryOpen=false;this.chargeTime=0;this.chargeCooldown=0;this.guardTime=0;this.guardCooldown=0;this.enemySiegeClock=0;
   Object.assign(this.reserves,Object.fromEntries(Object.keys(TYPES).map(k=>[k,k==='sword'?999999:0])));Object.assign(this.structureStock,Object.fromEntries(STRUCTURES.map(v=>[v.id,v.stock])));
@@ -167,7 +167,7 @@ class AkıncıScene extends Phaser.Scene{
   for(let i=0;i<9;i++){g.fillStyle(i%2?light:wall).fillRect(-20+i*25,-202,15,13);}
   g.fillStyle(0x41382f).fillRect(75,-391,4,84);g.fillStyle(enemy?0xb34b3e:0x2f6e91).fillTriangle(79,-389,79,-350,137,-370);
   g.fillStyle(0xe0c27e,.9).fillCircle(78,-394,4);
-  c.add(g);if(enemy)c.setScale(1+(this.level-1)*.012);c.add(this.add.text(85,-412,enemy?'DÜŞMAN KALESİ':'AKINCI KALESİ',{fontSize:'15px',fontStyle:'bold',color:'#fff0cf',stroke:'#29231d',strokeThickness:5}).setOrigin(.5));
+  c.add(g);c.setScale((enemy?1+(this.level-1)*.012:1)*1.22,enemy?1+(this.level-1)*.012:1);c.add(this.add.text(85,-412,enemy?'DÜŞMAN KALESİ':'AKINCI KALESİ',{fontSize:'15px',fontStyle:'bold',color:'#fff0cf',stroke:'#29231d',strokeThickness:5}).setOrigin(.5));
   const bar=this.add.graphics();this.paintBar(bar,1,enemy);c.add(bar);if(enemy)this.enemyBar=bar;else this.playerBar=bar;return c;
  }
 
@@ -383,7 +383,7 @@ class AkıncıScene extends Phaser.Scene{
   if(!enemy&&this.elapsed<this.nextRecruitAt){this.say('Yeni asker yetiştirmek için '+(this.nextRecruitAt-this.elapsed).toFixed(1)+' saniye bekle.');return;}
   if(!enemy&&type==='sword'&&this.gold<spec.cost){this.say('Yaya yetiştirmek için '+spec.cost+' akçe gerekli.');return;}
   if(team.length>=(enemy?MAX_ENEMIES:MAX_FRIENDS)){if(!enemy)this.say('Birlik safları dolu. Önce mevcut askerlerin ilerlesin.');return;}
-  if(!enemy){if(type!=='sword'&&!this.unlockedUnits[type]){this.say(spec.name+' henüz koleksiyonunda yok. Paketlerden çıkar.');return;}if(type!=='sword'&&(this.reserves[type]??0)<=0){this.say(spec.name+' yerleştirme hakkı bitti. Yeniden paket açmalısın.');return;}if(type==='sword'){this.gold-=spec.cost;}else{this.reserves[type]--;this.saveMeta();}this.nextRecruitAt=this.elapsed+1.5;this.refresh();if(this.armoryOpen)this.drawArmory();}
+  if(!enemy){if(type!=='sword'&&!this.unlockedUnits[type]){this.say(spec.name+' henüz koleksiyonunda yok. Paketlerden çıkar.');return;}if(type!=='sword'&&(this.reserves[type]??0)<=0){this.say(spec.name+' yerleştirme hakkı bitti. Yeniden paket açmalısın.');return;}if(type==='sword'){this.gold-=spec.cost;}else{this.reserves[type]--;this.saveMeta();}this.nextRecruitAt=this.elapsed+1.0;this.refresh();if(this.armoryOpen)this.drawArmory();}
   const lane=team.length%LANES.length,rank=Math.floor(team.length/LANES.length);
   const spawn=enemy?1015+rank*46:205-rank*46;
   const u=this.soldier(spawn,type,enemy,enemy?-1:1,lane);team.push(u);
@@ -584,11 +584,40 @@ class AkıncıScene extends Phaser.Scene{
   if(this.enemyHp<=0)this.finish(true);else if(this.playerHp<=0)this.finish(false);
  }
  fight(side,opponents,friendly,dt){
-  for(const u of side){if(!u.active||u.meta.dead)continue;const m=u.meta,base=friendly?1080:180,ahead=opponents.filter(v=>v.active&&!v.meta.dead&&(v.x-u.x)*m.dir>=-8),target=ahead.sort((a,b)=>(Math.abs(a.x-u.x)+Math.abs(a.meta.lane-m.lane)*95)-(Math.abs(b.x-u.x)+Math.abs(b.meta.lane-m.lane)*95))[0],dist=target?Math.abs(target.x-u.x):Math.abs(base-u.x);
+  for(const u of side){
+   if(!u.active||u.meta.dead)continue;
+   const m=u.meta,base=friendly?1000:310;
+   // Her asker, ilerlediği yöndeki en yakın düşman birliğinin hattına geçer.
+   const ahead=opponents.filter(v=>v.active&&!v.meta.dead&&(v.x-u.x)*m.dir>=-8);
+   const target=ahead.sort((a,b)=>(Math.abs(a.x-u.x)+Math.abs(a.meta.lane-m.lane)*95)-(Math.abs(b.x-u.x)+Math.abs(b.meta.lane-m.lane)*95))[0];
+   if(target&&m.lane!==target.meta.lane){
+    m.lane=target.meta.lane;m.laneY=LANES[m.lane];
+   }
+   const laneY=FLOOR-8+m.laneY;
+   u.y=Phaser.Math.Linear(u.y,laneY,Math.min(1,dt*11));
+   u.setDepth(30+m.lane*.15);
+   const dist=target?Math.abs(target.x-u.x):Math.abs(base-u.x);
    m.cool=Math.max(0,m.cool-dt);
-   if(target&&dist<=m.range+Math.abs(target.meta.lane-m.lane)*16){const sameLaneFront=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<54&&((v.x-u.x)*m.dir)>0);m.walk.forEach(t=>t.pause());if((!sameLaneFront||m.range>80)&&m.cool<=0){m.cool=TYPES[m.type].rate;this.strike(u,target,m);}}
-   else if(!target&&dist<30){m.walk.forEach(t=>t.pause());u.x=base;if(m.cool<=0){m.cool=1.1;if(friendly){this.enemyHp-=m.damage*2.1;this.paintBar(this.enemyBar,this.enemyHp/(this.enemyCastleMax||1500),true);}else{this.playerHp-=m.damage*2.1;this.paintBar(this.playerBar,this.playerHp/(this.playerCastleMax||1500),false);}}}
-   else{const blocker=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<(m.type==='horse'?58:42)&&((v.x-u.x)*m.dir)>0);if(blocker){m.walk.forEach(t=>t.pause());}else{m.walk.forEach(t=>t.resume());u.x=Phaser.Math.Clamp(u.x+m.dir*m.speed*dt*(friendly&&this.chargeTime>0?1.55:1),180,1080);}u.y=FLOOR-8+m.laneY+Math.sin(this.elapsed*8+u.x*.04)*1.2;}
+   if(target&&dist<=m.range+Math.abs(target.meta.lane-m.lane)*16){
+    const sameLaneFront=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<54&&((v.x-u.x)*m.dir)>0);
+    m.walk.forEach(t=>t.pause());
+    if((!sameLaneFront||m.range>80)&&m.cool<=0){m.cool=TYPES[m.type].rate;this.strike(u,target,m);}
+   }else if(!target&&dist<42){
+    // Kale önünde durur; arkasına geçmez ve düzenli biçimde kuşatma hasarı verir.
+    m.walk.forEach(t=>t.pause());
+    u.x=base;
+    if(m.cool<=0){
+     m.cool=Math.max(.55,TYPES[m.type].rate);
+     const damage=m.damage*(m.range>80?1.35:2.35);
+     if(friendly){this.enemyHp=Math.max(0,this.enemyHp-damage);this.paintBar(this.enemyBar,this.enemyHp/(this.enemyCastleMax||1500),true);}
+     else{this.playerHp=Math.max(0,this.playerHp-damage);this.paintBar(this.playerBar,this.playerHp/(this.playerCastleMax||1500),false);}
+     this.impact(u.x+(friendly?16:-16),u.y-55);
+    }
+   }else{
+    const blocker=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<(m.type==='horse'?58:42)&&((v.x-u.x)*m.dir)>0);
+    if(blocker){m.walk.forEach(t=>t.pause());}
+    else{m.walk.forEach(t=>t.resume());u.x=Phaser.Math.Clamp(u.x+m.dir*m.speed*dt*(friendly&&this.chargeTime>0?1.55:1),friendly?205:310,friendly?base:1015);}
+   }
   }
  }
  strike(attacker,target,m){
@@ -704,8 +733,8 @@ class AkıncıScene extends Phaser.Scene{
  startCurrentLevel(){const level=this.level;try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
  returnToMainMenu(){const level=this.level;try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));localStorage.removeItem('akinci-birligi-save-v1');}catch(e){}this.scene.restart({fresh:true,level,menu:true});}
  startNewCampaign(){try{localStorage.removeItem('akinci-birligi-save-v1');localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level:1}));}catch(e){}this.scene.restart({fresh:true,level:1,menu:false});}
- nextLevel(){const level=Math.min(LEVELS.length,this.level+1);try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
- retryLevel(){this.scene.restart({fresh:true,level:this.level,menu:false});}
+ nextLevel(){const level=Math.min(LEVELS.length,this.level+1);this.saveMeta();try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
+ retryLevel(){this.saveMeta();this.scene.restart({fresh:true,level:this.level,menu:false});}
  finish(win){
   if(this.ended)return;this.ended=true;
   
