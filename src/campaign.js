@@ -97,6 +97,7 @@ export class CampaignScene extends Phaser.Scene{
    this.regionNodes.push({r,halo,outer,inner,crown,label,hit});
   });
   this.mapTitle=this.add.text(640,130,'BATI ANADOLU  •  SEFER HARİTASI',{fontSize:'16px',fontStyle:'bold',letterSpacing:2,color:'#fff0c8'}).setOrigin(.5);
+  this.add.text(640,153,'● SENİN TOPRAĞIN     ◆ RAKİP BEYLİK     ○ BAĞIMSIZ SANCAK',{fontSize:'11px',fontStyle:'bold',color:'#f0e2c4'}).setOrigin(.5);
   this.add.text(640,600,'BÖLGEYE DOKUN: SAHİBİNİ, ORDUSUNU VE SEFER İMKÂNINI GÖR',{fontSize:'12px',fontStyle:'bold',color:'#e8d9b9'}).setOrigin(.5);
  }
  drawSidebar(){
