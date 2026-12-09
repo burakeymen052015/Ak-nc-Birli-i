@@ -1,45 +1,53 @@
 import Phaser from 'phaser';
 import './style.css';
-import { CampaignScene } from './campaign.js';
 
 const W=1280,H=720,FLOOR=555,LANES=[0,0,0,0,0],MAX_FRIENDS=18,MAX_ENEMIES=16;
 const PHI=1.618,TYPE_SCALE={body:14,section:Math.round(14*PHI),display:Math.round(14*PHI*PHI)};
-const LEVELS=[
+const BASE_LEVELS=[
  {name:'SINIR OVASI',sky:0x637f92,horizon:0xd0b98e,mountain:0x687d79,far:0x526b61,ground:0x6e8051,path:0x8b7956,detail:0xa49a60},
  {name:'ÇAMLI GEÇİT',sky:0x667b8b,horizon:0xb7c7ce,mountain:0x596d75,far:0x40565d,ground:0x64775a,path:0x827c68,detail:0xd7e0df},
  {name:'KIZIL KANYON',sky:0x9b7664,horizon:0xd9ad82,mountain:0x875a48,far:0x684638,ground:0x8a7049,path:0xa17b50,detail:0xd6a06c},
  {name:'KIYI HİSARI',sky:0x4f8297,horizon:0xb5c9bf,mountain:0x66847b,far:0x416d70,ground:0x718052,path:0x9b916b,detail:0xd6c99b},
  {name:'BAŞKENT SURLARI',sky:0x4d5666,horizon:0x887d76,mountain:0x53515a,far:0x393d48,ground:0x5d624e,path:0x766b58,detail:0xb99a70}
 ];
+const STAGE_NAMES=["SINIR OVASI","ÇAMLI GEÇİT","KIZIL KANYON","KIYI HİSARI","BAŞKENT SURLARI","KARLI UÇLAR","BATI LİMANI","KARA ORMAN","KIZIL BOZKIR","DAĞ KALESİ","AKARSU GEÇİDİ","YIKIK KALE","GECE MUHASARASI","SİS VADİSİ","TAŞLIK YAYLA","KUŞATMA OVASI","GÜNEY LİMANI","KARANLIK GEÇİT","SON HİSAR","PAYİTAHT KAPISI"];
+const LEVELS=Array.from({length:20},(_,i)=>({...BASE_LEVELS[i%BASE_LEVELS.length],name:STAGE_NAMES[i],stage:i+1,enemyScale:1+i*.1,castleScale:1+i*.07}));
 const TYPES={
-  sword:{name:'KILIÇLI',cost:42,food:7,hp:120,damage:19,speed:43,range:38,rate:.82},
-  bow:{name:'OKÇU',cost:58,food:9,hp:78,damage:15,speed:32,range:190,rate:1.4},
-  horse:{name:'SÜVARİ',cost:92,food:15,hp:175,damage:29,speed:68,range:45,rate:.92}
+sword:{name:'YAYA',cost:38,food:6,hp:120,damage:19,speed:43,range:38,rate:.82,unlock:1,stock:12,color:0x3f6b50},
+bow:{name:'OKÇU',cost:58,food:8,hp:82,damage:16,speed:34,range:190,rate:1.4,unlock:3,stock:7,color:0x426d85},
+horse:{name:'SİPAHİ',cost:95,food:13,hp:180,damage:30,speed:68,range:45,rate:.92,unlock:5,stock:5,color:0x8a663d},
+levent:{name:'LEVENT',cost:78,food:10,hp:135,damage:24,speed:48,range:44,rate:.9,unlock:7,stock:6,color:0x3e7180},
+janissary:{name:'YENİÇERİ',cost:125,food:12,hp:175,damage:34,speed:42,range:42,rate:.78,unlock:9,stock:5,color:0x8d4939},
+serdengeci:{name:'SERDENGEÇTİ',cost:145,food:14,hp:155,damage:43,speed:55,range:43,rate:.72,unlock:11,stock:4,color:0x6b4c83},
+akinji:{name:'AKINCI',cost:112,food:12,hp:140,damage:28,speed:78,range:42,rate:.82,unlock:13,stock:5,color:0x9b7040}
 };
+const STRUCTURES=[{id:'barracks',name:'KIŞLA',cost:125,unlock:1,stock:2},{id:'tower',name:'OKÇU KULESİ',cost:110,unlock:2,stock:2},{id:'farm',name:'ÇİFTLİK',cost:100,unlock:3,stock:2},{id:'stable',name:'AHIR',cost:150,unlock:5,stock:1}];
 class AkıncıScene extends Phaser.Scene{
  constructor(){super('battle');this.resetState();}
  init(data){this.startFresh=!!data?.fresh;this.pendingLevel=data?.level??1;this.campaignData=data?.carry??null;this.campaignContext=data?.campaign??null;this.showMenu=data?.menu!==false;}
  resetState(){
   this.level=this.pendingLevel||1;this.gold=210;this.food=110;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;
   this.friends=[];this.enemies=[];this.buildings=[];this.elapsed=0;this.enemyClock=0;this.paused=false;this.ended=false;
-  this.weaponLevel=0;this.armorLevel=0;this.chargeTime=0;this.chargeCooldown=0;this.guardTime=0;this.guardCooldown=0;this.enemySiegeClock=0;
-  TYPES.sword.hp=120;TYPES.sword.damage=19;TYPES.bow.hp=78;TYPES.bow.damage=15;TYPES.horse.hp=175;TYPES.horse.damage=29;
+  this.weaponLevel=0;this.armorLevel=0;this.unlockedUnits={sword:true};this.reserves={};this.structureStock={};this.armoryOpen=false;this.chargeTime=0;this.chargeCooldown=0;this.guardTime=0;this.guardCooldown=0;this.enemySiegeClock=0;
+  Object.assign(this.reserves,Object.fromEntries(Object.entries(TYPES).map(([k,v])=>[k,v.stock])));Object.assign(this.structureStock,Object.fromEntries(STRUCTURES.map(v=>[v.id,v.stock])));
  }
  create(){
   this.resetState();
   if(this.campaignData){this.gold=this.campaignData.gold??210;this.food=this.campaignData.food??110;this.age=this.campaignData.age??1;this.kills=this.campaignData.kills??0;this.weaponLevel=this.campaignData.weaponLevel??0;this.armorLevel=this.campaignData.armorLevel??0;const hpBonus=this.age===2?10:this.age>=3?25:0,damageBonus=this.age===2?3:this.age>=3?7:0;Object.values(TYPES).forEach(t=>{t.hp+=hpBonus;t.damage+=damageBonus;});}
+  this.unlockedUnits={sword:true,...(this.campaignData?.unlockedUnits||{})};for(const [k,v] of Object.entries(TYPES))if(this.level>=v.unlock)this.unlockedUnits[k]=true;
+  this.enemyCastleMax=Math.round(1500*(1+(this.level-1)*.075));this.enemyHp=this.enemyCastleMax;
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
-  this.hud();this.controls();this.makeBuilding('barracks',258);if(this.campaignContext)this.prepareCampaignBattle();else if(!this.startFresh&&!this.campaignData)this.restoreProgress();this.startFresh=false;this.campaignData=null;
+  this.hud();this.controls();this.makeBuilding('barracks',258);if(!this.startFresh&&!this.campaignData)this.restoreProgress();this.startFresh=false;this.campaignData=null;
   if(this.showMenu)this.showMainMenu();
   this.time.addEvent({delay:1000,loop:true,callback:()=>this.economy()});
-  if(!this.campaignContext)this.time.addEvent({delay:2000,loop:true,callback:()=>this.saveProgress()});
+  this.time.addEvent({delay:2000,loop:true,callback:()=>this.saveProgress()});
 
   this.input.keyboard.on('keydown-ONE',()=>this.recruit('sword'));this.input.keyboard.on('keydown-TWO',()=>this.recruit('bow'));this.input.keyboard.on('keydown-THREE',()=>this.recruit('horse'));this.input.keyboard.on('keydown-SPACE',()=>this.pause());
   this.input.keyboard.on('keydown-Q',()=>this.activateCharge());this.input.keyboard.on('keydown-E',()=>this.activateGuard());this.input.keyboard.on('keydown-R',()=>this.upgradeWeapons());this.input.keyboard.on('keydown-T',()=>this.upgradeArmor());
   this.say('Sınır karakolu hazır. İlk birliğini yetiştir!');
  }
  paintLand(){
-  const map=LEVELS[Math.min(this.level-1,LEVELS.length-1)],g=this.add.graphics();
+  const map=LEVELS[(this.level-1)%LEVELS.length],g=this.add.graphics();
   // Layered painterly sky with distant atmospheric silhouettes.
   g.fillGradientStyle(map.sky,map.sky,map.horizon,map.horizon,1).fillRect(0,0,W,FLOOR);
   const sunX=this.level===5?1030:930,sunY=this.level===5?145:132;
@@ -62,7 +70,7 @@ class AkıncıScene extends Phaser.Scene{
   // Distant standards and atmospheric birds.
   for(const x of [315,965]){g.lineStyle(2,0x40382d,.6).lineBetween(x,300,x,370);g.fillStyle(0xa94c3d,.75).fillTriangle(x,302,x,329,x+26,315);}
   this.add.text(640,22,'AKINCI BİRLİĞİ',{fontFamily:'Georgia',fontSize:`${TYPE_SCALE.display}px`,fontStyle:'bold',color:'#f8e4b2',stroke:'#241d17',strokeThickness:7,shadow:{offsetX:0,offsetY:3,color:'#000000',blur:8,fill:true}}).setOrigin(.5).setDepth(100);
-  this.add.text(640,55,`${map.name}  •  BÖLÜM ${this.level}/${LEVELS.length}`,{fontSize:'14px',fontStyle:'bold',color:'#fff3d9',letterSpacing:3,stroke:'#273029',strokeThickness:3}).setOrigin(.5).setDepth(100);
+  this.add.text(640,55,`${map.name}  •  BÖLÜM ${this.level}/20`,{fontSize:'14px',fontStyle:'bold',color:'#fff3d9',letterSpacing:3,stroke:'#273029',strokeThickness:3}).setOrigin(.5).setDepth(100);
  }
 
  decor(){
@@ -130,7 +138,7 @@ class AkıncıScene extends Phaser.Scene{
   this.waveText=this.add.text(1130,98,'SEFER 1',{fontSize:'21px',fontStyle:'bold',color:'#f5dda0'}).setOrigin(.5).setDepth(112);
   this.enemyHint=this.add.text(1130,128,'Düşman keşifte',{fontSize:'15px',color:'#f0d2c5'}).setOrigin(.5).setDepth(112);
   this.ageText=this.add.text(640,88,'ÇAĞ I • SINIR BEYLİĞİ',{fontSize:'16px',fontStyle:'bold',color:'#fff0ce'}).setOrigin(.5).setDepth(112);
-  this.actionButton(350,'HÜCUM','Q',()=>this.activateCharge());this.actionButton(480,'SİPER','E',()=>this.activateGuard());this.actionButton(610,'SİLAH USTASI','R',()=>this.upgradeWeapons());this.actionButton(740,'ZIRH USTASI','T',()=>this.upgradeArmor());this.actionButton(870,'ÇAĞ ATLA','',()=>this.advanceAge());
+  this.actionButton(350,'HÜCUM','Q',()=>this.activateCharge());this.actionButton(480,'SİPER','E',()=>this.activateGuard());this.actionButton(610,'SİLAH USTASI','R',()=>this.upgradeWeapons());this.actionButton(740,'ZIRH USTASI','T',()=>this.upgradeArmor());
   this.toast=this.add.text(640,585,'',{fontSize:'19px',fontStyle:'bold',color:'#fff4d8',stroke:'#30271e',strokeThickness:5}).setOrigin(.5).setDepth(130);
  }
  actionButton(x,label,key,fn){
@@ -143,16 +151,22 @@ class AkıncıScene extends Phaser.Scene{
   const hit=this.add.rectangle(w/2,31,w,62,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerdown',fn);c.add([g,t,s,hit]);
  }
  controls(){
-  this.button(18,142,'KILIÇLI','42 altın',()=>this.recruit('sword'));
-  this.button(170,142,'OKÇU','58 altın',()=>this.recruit('bow'));
-  this.button(322,142,'SÜVARİ','92 altın',()=>this.recruit('horse'));
-  this.button(790,100,'KIŞLA','125 altın',()=>this.build('barracks'));
-  this.button(896,100,'KULE','110 altın',()=>this.build('tower'));
-  this.button(1002,100,'AHIR','150 altın',()=>this.build('stable'));
-  this.button(1108,154,'ÇİFTLİK','100 altın',()=>this.build('farm'));
-  this.add.text(402,611,'BİRLİK YETİŞTİR',{fontSize:'12px',fontStyle:'bold',color:'#f5dfb0',letterSpacing:2}).setOrigin(.5).setDepth(120);
-  this.add.text(1038,611,'İNŞAAT & GELİŞİM',{fontSize:'12px',fontStyle:'bold',color:'#f5dfb0',letterSpacing:2}).setOrigin(.5).setDepth(120);
+  this.armoryToggle=this.add.container(640,678).setDepth(145);
+  const bg=this.add.graphics();bg.fillStyle(0x8d4436,.98).fillRoundedRect(-150,-24,300,42,8);bg.lineStyle(2,0xe1bd80).strokeRoundedRect(-150,-24,300,42,8);
+  const label=this.add.text(0,-3,'ASKER & YAPI OCAĞI  ▲',{fontSize:'18px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5);
+  const hit=this.add.rectangle(0,0,300,46,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>this.toggleArmory());
+  this.armoryToggle.add([bg,label,hit]);this.armoryToggleLabel=label;
   this.add.text(1236,24,'Ⅱ',{fontSize:'26px',fontStyle:'bold',color:'#f6e4bd',backgroundColor:'#202b31',padding:{x:11,y:4}}).setOrigin(1,0).setDepth(140).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.pause());
+ }
+ toggleArmory(){this.armoryOpen=!this.armoryOpen;if(this.armoryOpen)this.drawArmory();else{this.armoryLayer?.destroy(true);this.armoryLayer=null;}this.armoryToggleLabel?.setText(this.armoryOpen?'OCAĞI KAPAT  ▼':'ASKER & YAPI OCAĞI  ▲');}
+ drawArmory(){
+  this.armoryLayer?.destroy(true);const root=this.armoryLayer=this.add.container(0,0).setDepth(135);
+  const panel=this.add.graphics();panel.fillStyle(0x101a20,.98).fillRoundedRect(28,385,1224,275,14);panel.lineStyle(2,0xb99758).strokeRoundedRect(28,385,1224,275,14);root.add(panel);
+  root.add(this.add.text(55,400,'ASKER OCAĞI',{fontSize:'21px',fontStyle:'bold',color:'#f5dcae'}));root.add(this.add.text(690,400,'YAPI OCAĞI',{fontSize:'21px',fontStyle:'bold',color:'#f5dcae'}));
+  const card=(x,y,w,h,title,detail,locked,fn)=>{const box=this.add.container(x,y),g=this.add.graphics();g.fillStyle(locked?0x252b2e:0x2b4036,.99).fillRoundedRect(0,0,w,h,8);g.lineStyle(2,locked?0x66635c:0xb18c52,.95).strokeRoundedRect(0,0,w,h,8);if(locked)g.fillStyle(0x090d10,.48).fillRoundedRect(0,0,w,h,8);const t=this.add.text(w/2,10,title,{fontSize:'16px',fontStyle:'bold',color:locked?'#b6b2a8':'#fff0cf',align:'center',wordWrap:{width:w-12}}).setOrigin(.5,0);const dt=this.add.text(w/2,42,detail,{fontSize:'13px',fontStyle:'bold',color:locked?'#c2bcb0':'#e4d8c0',align:'center',wordWrap:{width:w-12}}).setOrigin(.5,0);const hit=this.add.rectangle(w/2,h/2,w,h,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);box.add([g,t,dt,hit]);root.add(box);};
+  Object.entries(TYPES).forEach(([key,v],i)=>{const x=50+(i%7)*164,y=438+Math.floor(i/7)*94,ok=!!this.unlockedUnits[key]&&this.level>=v.unlock,n=this.reserves[key]??0,detail=ok?(n?'Hak: '+n+' • '+v.cost+' akçe':'HAK BİTTİ • '+v.cost*2+' akçe ile yenile'):'KİLİTLİ • BÖLÜM '+v.unlock;card(x,y,150,82,v.name,detail,!ok,()=>{if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}if(n){this.recruit(key);return;}const fee=v.cost*2;if(this.gold<fee){this.say(fee+' akçe gerekli.');return;}this.gold-=fee;this.reserves[key]=Math.max(1,Math.ceil(v.stock/2));this.refresh();this.drawArmory();this.say(v.name+' hakkı yenilendi.');});});
+  STRUCTURES.forEach((v,i)=>{const x=700+(i%3)*174,y=438+Math.floor(i/3)*94,ok=this.level>=v.unlock,n=this.structureStock[v.id]??0,detail=ok?(n?'Hak: '+n+' • '+v.cost+' akçe':'HAK BİTTİ • '+v.cost*2+' akçe ile yenile'):'KİLİTLİ • BÖLÜM '+v.unlock;card(x,y,158,82,v.name,detail,!ok,()=>{if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}if(n){this.build(v.id);return;}const fee=v.cost*2;if(this.gold<fee){this.say(fee+' akçe gerekli.');return;}this.gold-=fee;this.structureStock[v.id]=Math.max(1,Math.ceil(v.stock/2));this.refresh();this.drawArmory();this.say(v.name+' hakkı yenilendi.');});});
+  root.add(this.add.text(55,630,'Haklar her yeni bölümde yenilenir. Tükenirse akçe harcayarak tekrar alabilirsin.',{fontSize:'14px',color:'#e8ddc7'}));
  }
  makeBuilding(type,x){
   const c=this.add.container(x,FLOOR-3).setDepth(9),g=this.add.graphics();
@@ -174,13 +188,13 @@ class AkıncıScene extends Phaser.Scene{
   if(!enemy&&this.food<spec.food){this.say('Erzak kifayet etmiyor.');return;}
   const team=enemy?this.enemies:this.friends;
   if(team.length>=(enemy?MAX_ENEMIES:MAX_FRIENDS)){if(!enemy)this.say('Birlik safları dolu. Önce mevcut askerlerin ilerlesin.');return;}
-  if(!enemy){const stable=this.buildings.filter(b=>b.type==='stable').length,actualCost=type==='horse'?Math.max(45,spec.cost-stable*12):spec.cost;if(this.gold<actualCost){this.say('Ahır indirimiyle dahi altın kifayet etmiyor.');return;}this.gold-=actualCost;this.food-=spec.food;this.refresh();}
+  if(!enemy){if(!this.unlockedUnits[type]||this.level<spec.unlock){this.say(spec.name+' henüz açılmadı.');return;}if((this.reserves[type]??0)<=0){this.say(spec.name+' kullanım hakkı bitti. Ocağı açıp yenile.');return;}const stable=this.buildings.filter(b=>b.type==='stable').length,actualCost=type==='horse'?Math.max(45,spec.cost-stable*12):spec.cost;if(this.gold<actualCost){this.say('Bu birlik için '+actualCost+' akçe gerekli.');return;}this.gold-=actualCost;this.food-=spec.food;this.reserves[type]--;this.refresh();if(this.armoryOpen)this.drawArmory();}
   const lane=team.length%LANES.length,rank=Math.floor(team.length/LANES.length);
   const spawn=enemy?1035+lane*15+rank*46:185-lane*15-rank*46;
   const u=this.soldier(spawn,type,enemy,enemy?-1:1,lane);team.push(u);
  }
  soldier(x,type,enemy,dir,lane=2){
-  const s=TYPES[type],c=this.add.container(x,FLOOR-8+LANES[lane]).setDepth(30+Math.random()*2),cloth=enemy?0x8f4038:(type==='bow'?0x426d85:type==='horse'?0x7b663c:0x3f6b50),skin=0xd9ae86,legs=[];
+  const s=TYPES[type],c=this.add.container(x,FLOOR-8+LANES[lane]).setDepth(30+Math.random()*2),cloth=enemy?0x8f4038:(s.color??0x3f6b50),skin=0xd9ae86,legs=[];
   const shadow=this.add.ellipse(0,3,type==='horse'?60:34,10,0x172019,.38),body=this.add.container(0,0);
   if(type==='horse'){
    // A complete mounted cavalry silhouette: neck, chest, hindquarters, joints,
@@ -282,15 +296,15 @@ class AkıncıScene extends Phaser.Scene{
    body.add(art);
   }
   c.add([shadow,body]);c.setSize(type==='horse'?70:42,100);
-  c.meta={type,enemy,dir,lane,laneY:LANES[lane],hp:s.hp+this.armorLevel*12,max:s.hp+this.armorLevel*12,damage:s.damage+this.weaponLevel*4,speed:s.speed,range:s.range,cool:Phaser.Math.FloatBetween(.1,.8),body,legs,dead:false};
+  const scale=enemy?1+(this.level-1)*.085:1;c.meta={type,enemy,dir,lane,laneY:LANES[lane],hp:Math.round((s.hp+this.armorLevel*12)*scale),max:Math.round((s.hp+this.armorLevel*12)*scale),damage:Math.round((s.damage+this.weaponLevel*4)*scale),speed:s.speed*(enemy?1+(this.level-1)*.012:1),range:s.range,cool:Phaser.Math.FloatBetween(.1,.8),body,legs,dead:false};
   this.tweens.add({targets:body,y:-1,duration:620,ease:'Sine.easeInOut',yoyo:true,repeat:-1});
   c.meta.walk=legs.map((leg,i)=>this.tweens.add({targets:leg,angle:i%2?24:-24,duration:190,ease:'Sine.easeInOut',yoyo:true,repeat:-1,paused:true}));
   return c;
  }
  build(type){
   const costs={tower:110,barracks:125,stable:150,farm:100},cost=costs[type]??125;if(this.gold<cost){this.say('İnşaat için altın yetersiz.');return;}
-  if(this.buildings.filter(b=>b.type===type).length>=3){this.say('Bu yapıdan üç adet kurabilirsin.');return;}
-  this.gold-=cost;const offsets={tower:365,barracks:330,stable:440,farm:515},x=offsets[type]+this.buildings.filter(b=>b.type===type).length*72;this.makeBuilding(type,x);this.refresh();this.say('Yeni yapı tamamlandı.');
+  if(this.level<(STRUCTURES.find(v=>v.id===type)?.unlock??1)){this.say('Bu yapı henüz açılmadı.');return;}if((this.structureStock[type]??0)<=0){this.say('Bu yapının kullanım hakkı bitti. Ocağı açıp yenile.');return;}if(this.buildings.filter(b=>b.type===type).length>=3){this.say('Bu yapıdan üç adet kurabilirsin.');return;}
+  this.gold-=cost;this.structureStock[type]--;const offsets={tower:365,barracks:330,stable:440,farm:515},x=offsets[type]+this.buildings.filter(b=>b.type===type).length*72;this.makeBuilding(type,x);this.refresh();if(this.armoryOpen)this.drawArmory();this.say('Yeni yapı tamamlandı.');
  }
  advanceAge(){
   if(this.age>=3){this.say('Üçüncü çağın ötesine geçilemez.');return;}if(this.gold<280){this.say('Çağ atlamak için 280 altın gerekli.');return;}
@@ -341,13 +355,13 @@ class AkıncıScene extends Phaser.Scene{
  economy(){if(this.ended||this.paused)return;const farms=this.buildings.filter(b=>b.type==='farm').length,barracks=this.buildings.filter(b=>b.type==='barracks').length;this.gold=Math.min(999,this.gold+12+barracks*3+farms*2);this.food=Math.min(350,this.food+4+barracks+farms*5);this.refresh();}
  enemyAI(){
   if(this.ended||this.paused||this.enemies.length>=MAX_ENEMIES-2)return;
-  const kinds=this.wave<2?['sword']:this.wave<4?['sword','bow']:['sword','bow','horse'],count=this.wave<4?1:this.wave<8?2:3;
+  const kinds=this.level<3?['sword']:this.level<6?['sword','bow']:this.level<9?['sword','bow','horse']:['sword','bow','horse','janissary','levent','serdengeci'],count=Math.min(4,1+Math.floor(this.wave/3)+Math.floor((this.level-1)/6));
   for(let i=0;i<count;i++)this.recruit(Phaser.Utils.Array.GetRandom(kinds),true);
-  this.wave++;this.waveText.setText('SEFER '+this.wave);this.enemyHint.setText('Düşman hücum ediyor');this.time.delayedCall(2400,()=>this.enemyHint?.setText('Yeni dalga hazırlanıyor'));
+  this.wave++;this.waveText.setText('DALGA '+this.wave);this.enemyHint.setText('Düşman hücum ediyor');this.time.delayedCall(2400,()=>this.enemyHint?.setText('Yeni dalga hazırlanıyor'));
  }
  update(time,delta){
   if(this.paused||this.ended)return;const dt=Math.min(delta/1000,.04);this.elapsed+=dt;this.chargeTime=Math.max(0,this.chargeTime-dt);this.chargeCooldown=Math.max(0,this.chargeCooldown-dt);this.guardTime=Math.max(0,this.guardTime-dt);this.guardCooldown=Math.max(0,this.guardCooldown-dt);
-  this.enemyClock+=dt;if(this.enemyClock>=7&&this.enemies.length<MAX_ENEMIES-2){this.enemyClock=0;this.enemyAI();}
+  this.enemyClock+=dt;if(this.enemyClock>=Math.max(3.2,7-(this.level-1)*.13)&&this.enemies.length<MAX_ENEMIES-2){this.enemyClock=0;this.enemyAI();}
   this.fight(this.friends,this.enemies,true,dt);this.fight(this.enemies,this.friends,false,dt);this.towerFire(dt);this.enemyCastleFire(dt);
   this.friends=this.friends.filter(u=>u.active);this.enemies=this.enemies.filter(u=>u.active);
   if(this.enemyHp<=0)this.finish(true);else if(this.playerHp<=0)this.finish(false);
@@ -472,17 +486,16 @@ class AkıncıScene extends Phaser.Scene{
    c.add([bg,title,detail,hit]);root.add(c);
    hit.on('pointerover',()=>{bg.setAlpha(1);c.setX(112);}).on('pointerout',()=>{bg.setAlpha(.94);c.setX(106);});
   };
-  makeItem(menuY,hasSave?'BÜYÜK SEFERE DEVAM ET':'BÜYÜK SEFERE BAŞLA','Anadolu haritasında beyliğini büyüt ve fetihlere çık',()=>this.scene.start('campaign'),true);
-  makeItem(menuY+72,'SINIR MUHAREBESİ','Mevcut kale-kale savaş kipine gir',()=>this.closeMainMenu());
+  makeItem(menuY,hasSave?'SEFERE DEVAM ET':'YENİ SEFERE BAŞLA','Birliğini kur, kaleni savun ve yirmi muhasarayı tamamla',()=>this.closeMainMenu(),true);
   makeItem(menuY+144,'SEFER REHBERİ','Birlikler, emirler ve savaş düzeni',()=>showPanel('SEFER REHBERİ',[
-   '1 / 2 / 3   Kılıçlı, okçu ve süvari yetiştir.',
-   'Q   Hücum emri       E   Siper emri',
-   'R   Silahları geliştir       T   Zırhları geliştir',
-   'Altın ve erzak zamanla yenilenir; yapılar gelirini artırır.',
-   'Düşman kalesini yık, kendi kaleni muhafaza et.'
+   'Alttaki ASKER & YAPI OCAĞI düğmesini aç.',
+   'Başlangıçta yalnız Yaya birliği açıktır.',
+   'Bölüm ilerledikçe Okçu, Sipahi, Levent ve Yeniçeri açılır.',
+   'Her askerin ve yapının sınırlı kullanım hakkı vardır.',
+   'Haklar yeni bölümde yenilenir; biterse akçe ile tekrar al.'
   ]));
   makeItem(menuY+216,'KUMANDA','Klavye ve dokunmatik kontroller',()=>showPanel('KUMANDA',[
-   '1 / 2 / 3: Birlik yetiştir.',
+   'ASKER & YAPI OCAĞI: Birlik ve yapı seçimi.',
    'Q: Hücum emri.   E: Siper emri.',
    'R: Silah geliştir.   T: Zırh geliştir.',
    'Boşluk: Seferi duraklat.',
@@ -518,9 +531,9 @@ class AkıncıScene extends Phaser.Scene{
  }
  finish(win){
   if(this.ended)return;this.ended=true;
-  if(this.campaignContext){const result={won:!!win,fromId:this.campaignContext.fromId,targetId:this.campaignContext.targetId,survivors:this.friends.filter(u=>u.active&&!u.meta.dead).length,kills:this.kills};this.scene.start('campaign',{battleResult:result});return;}
+  
   this.add.rectangle(640,360,W,H,0x0d1419,.88).setDepth(300);
-  const finalWin=win&&this.level>=LEVELS.length;
+  const finalWin=win&&this.level>=20;
   const heading=win?(finalWin?'SEFER TAMAMLANDI':'BÖLÜM TAMAMLANDI'):'KALE DÜŞTÜ';
   const sub=win?(finalWin?'Bütün fetih bölümleri tamamlandı.':'Yeni bir harita ve daha çetin bir düşman seni bekliyor.'):'Birliğini yeniden düzenle ve bu bölümü tekrar dene.';
   this.add.text(640,275,heading,{fontSize:'43px',fontStyle:'bold',color:win?'#f1d17f':'#e28c7d',stroke:'#241c17',strokeThickness:7}).setOrigin(.5).setDepth(301);
@@ -535,4 +548,4 @@ class AkıncıScene extends Phaser.Scene{
   button.add([bg,text,hit]);
  }
 }
-new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#28333a',scene:[AkıncıScene,CampaignScene],scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},resolution:Math.min(window.devicePixelRatio||1,2.5),render:{antialias:true,pixelArt:false,roundPixels:false},input:{activePointers:3}});
+new Phaser.Game({type:Phaser.AUTO,parent:'game',width:W,height:H,backgroundColor:'#28333a',scene:[AkıncıScene],scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},resolution:Math.min(window.devicePixelRatio||1,2.5),render:{antialias:true,pixelArt:false,roundPixels:false},input:{activePointers:3}});
