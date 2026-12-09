@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import './style.css';
 
-const W=1280,H=720,FLOOR=480,LANES=[0,0,0,0,0],MAX_FRIENDS=18,MAX_ENEMIES=16;
+const W=1280,H=720,FLOOR=480,LANES=[-52,-26,0,26,52],MAX_FRIENDS=18,MAX_ENEMIES=20;
 const PHI=1.618,TYPE_SCALE={body:14,section:Math.round(14*PHI),display:Math.round(14*PHI*PHI)};
 const BASE_LEVELS=[
  {name:'SINIR OVASI',sky:0x637f92,horizon:0xd0b98e,mountain:0x687d79,far:0x526b61,ground:0x6e8051,path:0x8b7956,detail:0xa49a60},
@@ -43,9 +43,10 @@ akinji:{name:'AKINCI',cost:112,food:12,hp:140,damage:28,speed:78,range:42,rate:.
  kapikulu:{name:'KAPIKULU AĞASI',cost:280,food:18,hp:270,damage:58,speed:52,range:48,rate:.68,unlock:1,stock:1,color:0x9a7845}
 };
 const PACKS=[
- {id:'basic',name:'AKINCI PAKETİ',cost:25,detail:'Yaygın ve nadir birlikler',weights:{common:70,rare:25,epic:5,legendary:0}},
- {id:'elite',name:'SERHAT PAKETİ',cost:65,detail:'Nadir ve seçkin birlik şansı',weights:{common:35,rare:42,epic:20,legendary:3}},
- {id:'royal',name:'SULTAN PAKETİ',cost:150,detail:'Destansı ve efsanevi birlik şansı',weights:{common:10,rare:35,epic:40,legendary:15}}
+ {id:'nefer',name:'NEFER PAKETİ',cost:8,detail:'Uygun fiyatlı temel birlik paketi',weights:{common:82,rare:16,epic:2,legendary:0}},
+ {id:'basic',name:'AKINCI PAKETİ',cost:18,detail:'Yaygın ve nadir birlikler',weights:{common:70,rare:25,epic:5,legendary:0}},
+ {id:'elite',name:'SERHAT PAKETİ',cost:45,detail:'Nadir ve seçkin birlik şansı',weights:{common:35,rare:42,epic:20,legendary:3}},
+ {id:'royal',name:'SULTAN PAKETİ',cost:95,detail:'Destansı ve efsanevi birlik şansı',weights:{common:10,rare:35,epic:40,legendary:15}}
 ];
 const PACK_POOL=[
  {type:'azap',rarity:'common'},{type:'bow',rarity:'common'},{type:'levent',rarity:'common'},{type:'musellem',rarity:'common'},{type:'sekban',rarity:'common'},
@@ -59,8 +60,8 @@ class AkıncıScene extends Phaser.Scene{
  constructor(){super('battle');this.resetState();}
  init(data){this.startFresh=!!data?.fresh;this.pendingLevel=data?.level??1;this.campaignData=data?.carry??null;this.campaignContext=data?.campaign??null;this.showMenu=data?.menu!==false;}
  resetState(){
-  this.level=this.pendingLevel||1;this.gold=420+Math.max(0,this.level-1)*22;this.gems=50;this.food=160;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;
-  this.friends=[];this.enemies=[];this.buildings=[];this.elapsed=0;this.enemyClock=0;this.paused=false;this.ended=false;
+  this.level=this.pendingLevel||1;this.gold=420+Math.max(0,this.level-1)*22;this.gems=65;this.food=160;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;
+  this.friends=[];this.enemies=[];this.buildings=[];this.elapsed=0;this.enemyClock=0;this.nextRecruitAt=0;this.paused=false;this.ended=false;
   this.weaponLevel=0;this.armorLevel=0;this.unlockedUnits={sword:true};this.reserves={};this.structureStock={};this.armoryOpen=false;this.chargeTime=0;this.chargeCooldown=0;this.guardTime=0;this.guardCooldown=0;this.enemySiegeClock=0;
   Object.assign(this.reserves,Object.fromEntries(Object.keys(TYPES).map(k=>[k,k==='sword'?999999:0])));Object.assign(this.structureStock,Object.fromEntries(STRUCTURES.map(v=>[v.id,v.stock])));
  }
@@ -69,7 +70,7 @@ class AkıncıScene extends Phaser.Scene{
   if(!this.startFresh&&!this.campaignData){try{const saved=JSON.parse(localStorage.getItem('akinci-birligi-campaign-v1')||'null');if(saved?.level)this.level=Math.max(1,Math.min(LEVELS.length,saved.level));}catch(e){}}
   if(this.campaignData){this.gold=this.campaignData.gold??210;this.food=this.campaignData.food??110;this.reserves={...this.reserves,...(this.campaignData.reserves||{})};this.structureStock={...this.structureStock,...(this.campaignData.structureStock||{})};this.age=this.campaignData.age??1;this.kills=this.campaignData.kills??0;this.weaponLevel=this.campaignData.weaponLevel??0;this.armorLevel=this.campaignData.armorLevel??0;}
   this.loadMeta();this.unlockedUnits={sword:true,...(this.unlockedUnits||{}),...(this.campaignData?.unlockedUnits||{})};
-  this.enemyCastleMax=Math.round(1500*(1+(this.level-1)*.035));this.enemyHp=this.enemyCastleMax;
+  this.enemyCastleMax=Math.round(1500*(1+(this.level-1)*.055));this.playerCastleMax=1500;this.enemyHp=this.enemyCastleMax;
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
   this.hud();this.controls();this.makeBuilding('barracks',258);this.startFresh=false;this.campaignData=null;
   if(this.showMenu)this.showMainMenu();
@@ -268,11 +269,11 @@ class AkıncıScene extends Phaser.Scene{
    }
   };
   if(selected==='units'){
-   Object.entries(TYPES).sort(([ka],[kb])=>Number(!!this.unlockedUnits[kb])-Number(!!this.unlockedUnits[ka])).forEach(([key,v],i)=>{
+   Object.entries(TYPES).sort(([ka],[kb])=>{const rank=k=>k==='sword'?3:(this.unlockedUnits[k]&&(this.reserves[k]??0)>0?2:(this.unlockedUnits[k]?1:0));return rank(kb)-rank(ka);}).forEach(([key,v],i)=>{
     const ok=!!this.unlockedUnits[key],n=this.reserves[key]??0,unlimited=key==='sword';
-    const detail=(unlimited?'Sınırsız asker • Akçe ile yetiştir':(ok?(n?'Kalan yerleştirme hakkı: '+n:'Hakkın yok • Paket aç'):'Paketlerden elde edilir'))+'\n'+(SPECIALS[key]||'ÖZEL SALDIRI');
-    const foot=unlimited?'İŞE AL  •  '+v.cost+' AKÇE':(ok?(n?'YERLEŞTİR  •  ÜCRETSİZ':'PAKET AÇ'):'PAKETTEN ÇIKAR');
-    card(i*238,226,v.name,detail,!ok,()=>{
+    const available=unlimited||(ok&&n>0),detail=(unlimited?'Sınırsız asker • Akçe ile yetiştir':(available?'Yerleştirme hakkı: '+n:(ok?'Hak tükendi • Yeniden paket aç':'Paketlerden elde edilir')))+'\n'+(SPECIALS[key]||'ÖZEL SALDIRI');
+    const foot=unlimited?'İŞE AL  •  '+v.cost+' AKÇE':(available?'YERLEŞTİR  •  ÜCRETSİZ':(ok?'HAK TÜKENDİ':'PAKETTEN ÇIKAR'));
+    card(i*238,226,v.name,detail,!available,()=>{
      if(unlimited){this.recruit(key);return;}if(ok&&n){this.recruit(key);return;}this.armoryTab='packs';this.armoryScroll=0;this.drawArmory();this.say('Bu askeri elde etmek için bir paket aç.');
     },v.color,key,foot);
    });
@@ -323,13 +324,14 @@ class AkıncıScene extends Phaser.Scene{
   this.buildings.push({type,x,cool:0});
  }
  recruit(type,enemy=false){
-  if(this.ended)return;const spec=TYPES[type];
-  if(!enemy&&type==='sword'&&this.gold<spec.cost){this.say('Yaya yetiştirmek için '+spec.cost+' akçe gerekli.');return;}
+  if(this.ended)return;const spec=TYPES[type];if(!spec)return;
   const team=enemy?this.enemies:this.friends;
+  if(!enemy&&this.elapsed<this.nextRecruitAt){this.say('Yeni asker yetiştirmek için '+(this.nextRecruitAt-this.elapsed).toFixed(1)+' saniye bekle.');return;}
+  if(!enemy&&type==='sword'&&this.gold<spec.cost){this.say('Yaya yetiştirmek için '+spec.cost+' akçe gerekli.');return;}
   if(team.length>=(enemy?MAX_ENEMIES:MAX_FRIENDS)){if(!enemy)this.say('Birlik safları dolu. Önce mevcut askerlerin ilerlesin.');return;}
-  if(!enemy){if(type!=='sword'&&!this.unlockedUnits[type]){this.say(spec.name+' henüz koleksiyonunda yok. Paketlerden çıkar.');return;}if(type!=='sword'&&(this.reserves[type]??0)<=0){this.say(spec.name+' yerleştirme hakkı bitti. Yeniden paket açmalısın.');return;}if(type==='sword'){this.gold-=spec.cost;}else{this.reserves[type]--;this.saveMeta();}this.refresh();if(this.armoryOpen)this.drawArmory();}
+  if(!enemy){if(type!=='sword'&&!this.unlockedUnits[type]){this.say(spec.name+' henüz koleksiyonunda yok. Paketlerden çıkar.');return;}if(type!=='sword'&&(this.reserves[type]??0)<=0){this.say(spec.name+' yerleştirme hakkı bitti. Yeniden paket açmalısın.');return;}if(type==='sword'){this.gold-=spec.cost;}else{this.reserves[type]--;this.saveMeta();}this.nextRecruitAt=this.elapsed+1.5;this.refresh();if(this.armoryOpen)this.drawArmory();}
   const lane=team.length%LANES.length,rank=Math.floor(team.length/LANES.length);
-  const spawn=enemy?1035+lane*15+rank*46:185-lane*15-rank*46;
+  const spawn=enemy?1015+rank*46:205-rank*46;
   const u=this.soldier(spawn,type,enemy,enemy?-1:1,lane);team.push(u);
  }
  soldier(x,type,enemy,dir,lane=2){
@@ -457,7 +459,7 @@ class AkıncıScene extends Phaser.Scene{
    body.add(art);
   }
   c.add([shadow,body]);c.setSize(type==='horse'?70:42,100);
-  const scale=enemy?1+(this.level-1)*.035:1,ageHpBonus=enemy?0:(this.age===2?10:this.age>=3?25:0),ageDamageBonus=enemy?0:(this.age===2?3:this.age>=3?7:0);c.meta={type,enemy,dir,lane,laneY:LANES[lane],hp:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),max:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),damage:Math.round((s.damage+ageDamageBonus+this.weaponLevel*4)*scale),speed:s.speed*(enemy?1+(this.level-1)*.012:1),range:s.range,cool:Phaser.Math.FloatBetween(.1,.8),specialCooldown:Phaser.Math.FloatBetween(1,3),body,legs,dead:false};
+  const eliteEnemy=enemy&&['janissary','serdengeci','deliler','topcu','humbaraci','kapikulu','bostanci'].includes(type),scale=enemy?(1+(this.level-1)*.065)*(eliteEnemy?1.18:1):1,ageHpBonus=enemy?0:(this.age===2?10:this.age>=3?25:0),ageDamageBonus=enemy?0:(this.age===2?3:this.age>=3?7:0);c.meta={type,enemy,dir,lane,laneY:LANES[lane],hp:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),max:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),damage:Math.round((s.damage+ageDamageBonus+this.weaponLevel*4)*scale),speed:s.speed*(enemy?1+(this.level-1)*.018:1),range:s.range,cool:Phaser.Math.FloatBetween(.1,.8),specialCooldown:Phaser.Math.FloatBetween(1,3),body,legs,dead:false};
   this.tweens.add({targets:body,y:-1,duration:620,ease:'Sine.easeInOut',yoyo:true,repeat:-1});
   c.meta.walk=legs.map((leg,i)=>this.tweens.add({targets:leg,angle:i%2?24:-24,duration:190,ease:'Sine.easeInOut',yoyo:true,repeat:-1,paused:true}));
   return c;
@@ -509,15 +511,20 @@ class AkıncıScene extends Phaser.Scene{
  }
  economy(){if(this.ended||this.paused)return;const farms=this.buildings.filter(b=>b.type==='farm').length,barracks=this.buildings.filter(b=>b.type==='barracks').length;this.gold=Math.min(999,this.gold+12+barracks*3+farms*2);this.food=Math.min(350,this.food+4+barracks+farms*5);this.refresh();}
  enemyAI(){
-  if(this.ended||this.paused||this.enemies.length>=MAX_ENEMIES-2)return;
-  const pool=['sword','bow','azap','levent','musellem','sekban'];if(this.level>=3)pool.push('horse','akinji');if(this.level>=5)pool.push('janissary','bostanci');if(this.level>=8)pool.push('serdengeci','deliler');if(this.level>=11)pool.push('topcu','humbaraci');if(this.level>=14)pool.push('kapikulu');
-  const kinds=pool,count=Math.min(3,1+Math.floor(this.wave/4)+Math.floor((this.level-1)/10));
-  for(let i=0;i<count;i++)this.recruit(Phaser.Utils.Array.GetRandom(kinds),true);
+  if(this.ended||this.paused||this.enemies.length>=MAX_ENEMIES-1)return;
+  const pool=['sword','bow','azap','azap','levent','musellem','sekban'];
+  if(this.level>=2)pool.push('horse','akinji','horse');
+  if(this.level>=4)pool.push('janissary','bostanci','janissary');
+  if(this.level>=6)pool.push('serdengeci','deliler','deliler');
+  if(this.level>=9)pool.push('topcu','humbaraci','topcu');
+  if(this.level>=12)pool.push('kapikulu','kapikulu');
+  const count=Math.min(4,2+Math.floor(this.wave/5)+Math.floor((this.level-1)/8));
+  for(let i=0;i<count&&this.enemies.length<MAX_ENEMIES;i++)this.recruit(Phaser.Utils.Array.GetRandom(pool),true);
   this.wave++;this.waveText.setText('DALGA '+this.wave);this.enemyHint.setText('Düşman hücum ediyor');this.time.delayedCall(2400,()=>this.enemyHint?.setText('Yeni dalga hazırlanıyor'));
  }
  update(time,delta){
   if(this.paused||this.ended||this.packOpening)return;const dt=Math.min(delta/1000,.04);this.elapsed+=dt;this.chargeTime=Math.max(0,this.chargeTime-dt);this.chargeCooldown=Math.max(0,this.chargeCooldown-dt);this.guardTime=Math.max(0,this.guardTime-dt);this.guardCooldown=Math.max(0,this.guardCooldown-dt);
-  this.enemyClock+=dt;if(this.enemyClock>=Math.max(5.2,9-(this.level-1)*.08)&&this.enemies.length<MAX_ENEMIES-2){this.enemyClock=0;this.enemyAI();}
+  this.enemyClock+=dt;if(this.enemyClock>=Math.max(5.8,8.2-(this.level-1)*.06)&&this.enemies.length<MAX_ENEMIES-2){this.enemyClock=0;this.enemyAI();}
   this.fight(this.friends,this.enemies,true,dt);this.fight(this.enemies,this.friends,false,dt);this.towerFire(dt);this.enemyCastleFire(dt);
   this.friends=this.friends.filter(u=>u.active);this.enemies=this.enemies.filter(u=>u.active);
   if(this.enemyHp<=0)this.finish(true);else if(this.playerHp<=0)this.finish(false);
@@ -525,7 +532,7 @@ class AkıncıScene extends Phaser.Scene{
  fight(side,opponents,friendly,dt){
   for(const u of side){if(!u.active||u.meta.dead)continue;const m=u.meta,base=friendly?1080:180,ahead=opponents.filter(v=>v.active&&!v.meta.dead&&(v.x-u.x)*m.dir>=-8),target=ahead.sort((a,b)=>(Math.abs(a.x-u.x)+Math.abs(a.meta.lane-m.lane)*95)-(Math.abs(b.x-u.x)+Math.abs(b.meta.lane-m.lane)*95))[0],dist=target?Math.abs(target.x-u.x):Math.abs(base-u.x);
    m.cool=Math.max(0,m.cool-dt);
-   if(target&&dist<=m.range+Math.abs(target.meta.lane-m.lane)*16){m.walk.forEach(t=>t.pause());if(m.cool<=0){m.cool=TYPES[m.type].rate;this.strike(u,target,m);}}
+   if(target&&dist<=m.range+Math.abs(target.meta.lane-m.lane)*16){const sameLaneFront=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<54&&((v.x-u.x)*m.dir)>0);m.walk.forEach(t=>t.pause());if((!sameLaneFront||m.range>80)&&m.cool<=0){m.cool=TYPES[m.type].rate;this.strike(u,target,m);}}
    else if(!target&&dist<30){m.walk.forEach(t=>t.pause());u.x=base;if(m.cool<=0){m.cool=1.1;if(friendly){this.enemyHp-=m.damage*2.1;this.paintBar(this.enemyBar,this.enemyHp/(this.enemyCastleMax||1500),true);}else{this.playerHp-=m.damage*2.1;this.paintBar(this.playerBar,this.playerHp/(this.playerCastleMax||1500),false);}}}
    else{const blocker=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<(m.type==='horse'?58:42)&&((v.x-u.x)*m.dir)>0);if(blocker){m.walk.forEach(t=>t.pause());}else{m.walk.forEach(t=>t.resume());u.x=Phaser.Math.Clamp(u.x+m.dir*m.speed*dt*(friendly&&this.chargeTime>0?1.55:1),180,1080);}u.y=FLOOR-8+m.laneY+Math.sin(this.elapsed*8+u.x*.04)*1.2;}
   }
@@ -574,7 +581,7 @@ class AkıncıScene extends Phaser.Scene{
   }
  }
  damage(target,n){
-  if(!target.active||target.meta.dead)return;const m=target.meta;if(m.type==='azap')n*=.72;if(m.type==='bostanci'&&m.hp<m.max*.35)n*=.82;if(!m.enemy&&this.guardTime>0)n*=.42;m.hp-=n;if(m.hp<=0){m.dead=true;this.kills++;this.tweens.killTweensOf(m.body);m.walk.forEach(t=>t.stop());this.tweens.add({targets:target,alpha:0,angle:m.dir*80,y:target.y+8,duration:330,onComplete:()=>target.destroy()});if(m.enemy){const coins=Phaser.Math.Between(9,17);this.gold+=coins;this.lootText(target.x,target.y,'+'+coins+' AKÇE',0xf3d18a);if(Math.random()<.14){this.gems+=1;this.lootText(target.x+20,target.y-24,'+1 ZÜMRÜT',0x8de4bc);this.gemBurst(target.x,target.y-38);this.saveMeta();}this.refresh();}}
+  if(!target.active||target.meta.dead)return;const m=target.meta;if(m.type==='azap')n*=.72;if(m.type==='bostanci'&&m.hp<m.max*.35)n*=.82;if(!m.enemy&&this.guardTime>0)n*=.42;m.hp-=n;if(m.hp<=0){m.dead=true;this.kills++;this.tweens.killTweensOf(m.body);m.walk.forEach(t=>t.stop());this.tweens.add({targets:target,alpha:0,angle:m.dir*80,y:target.y+8,duration:330,onComplete:()=>target.destroy()});if(m.enemy){const coins=Phaser.Math.Between(9,17);this.gold+=coins;this.lootText(target.x,target.y,'+'+coins+' AKÇE',0xf3d18a);if(Math.random()<.28){const gem=Phaser.Math.Between(1,2);this.gems+=gem;this.lootText(target.x+20,target.y-24,'+'+gem+' ZÜMRÜT',0x8de4bc);this.gemBurst(target.x,target.y-38);this.saveMeta();}else if(this.kills%5===0){this.gems+=1;this.lootText(target.x+20,target.y-24,'+1 ZÜMRÜT • GANİMET',0x8de4bc);this.gemBurst(target.x,target.y-38);this.saveMeta();}this.refresh();}}
  }
  impact(x,y){const fx=this.add.circle(x,y,5,0xffd27c,.9).setDepth(60);this.tweens.add({targets:fx,scale:2.5,alpha:0,duration:240,onComplete:()=>fx.destroy()});}
  activateCharge(){if(this.ended||this.paused)return;if(this.chargeCooldown>0){this.say('Hücum emri için '+Math.ceil(this.chargeCooldown)+' saniye bekle.');return;}this.chargeTime=6;this.chargeCooldown=24;this.say('HÜCUM! Akıncılar ileri!');}
@@ -589,7 +596,7 @@ class AkıncıScene extends Phaser.Scene{
  lootText(x,y,label,color){const t=this.add.text(x,y-35,label,{fontSize:'15px',fontStyle:'bold',color:'#'+color.toString(16).padStart(6,'0'),stroke:'#17211d',strokeThickness:4}).setOrigin(.5).setDepth(160);this.tweens.add({targets:t,y:y-78,alpha:0,duration:1050,onComplete:()=>t.destroy()});}
  gemBurst(x,y){const ring=this.add.circle(x,y,8,0x62e5b2,.18).setStrokeStyle(3,0x9bffd5,.95).setDepth(170);const star=this.add.star(x,y,6,4,13,0x8dffd0).setDepth(171);this.tweens.add({targets:[ring,star],scale:3.1,alpha:0,angle:90,duration:650,ease:'Cubic.easeOut',onComplete:()=>{ring.destroy();star.destroy();}});for(let i=0;i<9;i++){const p=this.add.circle(x,y,3,0x9bffd0).setDepth(172),a=i*Math.PI*2/9;this.tweens.add({targets:p,x:x+Math.cos(a)*Phaser.Math.Between(24,48),y:y+Math.sin(a)*Phaser.Math.Between(24,48),alpha:0,scale:.2,duration:520,onComplete:()=>p.destroy()});}}
  saveMeta(){try{localStorage.setItem('akinci-birligi-meta-v1',JSON.stringify({gems:this.gems,reserves:this.reserves,unlockedUnits:this.unlockedUnits}));}catch(e){}}
- loadMeta(){try{const d=JSON.parse(localStorage.getItem('akinci-birligi-meta-v1')||'null');if(d){this.gems=Math.max(0,d.gems??50);this.reserves={...this.reserves,...(d.reserves||{})};this.unlockedUnits={sword:true,...(d.unlockedUnits||{})};}else this.saveMeta();}catch(e){this.gems=50;this.unlockedUnits={sword:true};}}
+ loadMeta(){try{const d=JSON.parse(localStorage.getItem('akinci-birligi-meta-v1')||'null');if(d){this.gems=Math.max(0,d.gems??65);this.reserves={...this.reserves,...(d.reserves||{})};this.unlockedUnits={sword:true,...(d.unlockedUnits||{})};}else this.saveMeta();}catch(e){this.gems=50;this.unlockedUnits={sword:true};}}
  openPack(pack){if(this.ended||(this.paused&&!this.menuLayer))return;if(this.gems<pack.cost){this.say('Bu paket için '+pack.cost+' zümrüt gerekli. Düşmanlardan zümrüt bulabilirsin.');return;}this.gems-=pack.cost;this.refresh();this.saveMeta();this.packOpening=true;const layer=this.packLayer=this.add.container(0,0).setDepth(600),shade=this.add.rectangle(0,0,W,H,0x07100f,.88).setOrigin(0).setInteractive(),panel=this.add.graphics();panel.fillStyle(0x172b28,.99).fillRoundedRect(390,145,500,430,22);panel.lineStyle(3,0xb8a06b,1).strokeRoundedRect(390,145,500,430,22);layer.add([shade,panel]);const title=this.add.text(640,190,pack.name,{fontFamily:'Georgia',fontSize:'28px',fontStyle:'bold',color:'#f6dfae'}).setOrigin(.5);const card=this.add.container(640,360),cardBg=this.add.graphics();cardBg.fillGradientStyle(0x376b59,0x244d43,0x172b29,0x172b29,1).fillRoundedRect(-112,-132,224,264,18);cardBg.lineStyle(3,0xe1c17d,1).strokeRoundedRect(-112,-132,224,264,18);cardBg.fillStyle(0xe2c27e,.16).fillCircle(0,-35,76);const seal=this.add.star(0,-35,8,18,48,0xe0c17a).setAlpha(.75);const label=this.add.text(640,493,'PAKET AÇILIYOR',{fontSize:'16px',fontStyle:'bold',color:'#f8e6bd'}).setOrigin(.5);card.add([cardBg,seal]);layer.add([title,card,label]);this.tweens.add({targets:card,scaleX:.08,scaleY:1.05,duration:360,yoyo:true,repeat:1,ease:'Sine.easeInOut',onComplete:()=>{const weights=pack.weights,total=Object.values(weights).reduce((a,b)=>a+b,0);let roll=Math.random()*total,rarity='common';for(const [r,w] of Object.entries(weights)){roll-=w;if(roll<=0){rarity=r;break;}}const candidates=PACK_POOL.filter(v=>v.rarity===rarity);const chosen=Phaser.Utils.Array.GetRandom(candidates.length?candidates:PACK_POOL.filter(v=>v.rarity==='common'));const spec=TYPES[chosen.type],preview=this.soldier(640,chosen.type,false,1,2);preview.setPosition(640,365).setScale(1.18).setDepth(620);this.packPreview=preview;this.unlockedUnits[chosen.type]=true;this.reserves[chosen.type]=(this.reserves[chosen.type]||0)+1;this.saveMeta();card.removeAll(true);const colors={common:0xb5b6ae,rare:0x66b7e6,epic:0xb98af0,legendary:0xf0c75d},names={common:'YAYGIN',rare:'NADİR',epic:'DESTANSI',legendary:'EFSANEVİ'},c=this.add.graphics();c.fillGradientStyle(colors[rarity],0x253b36,0x172b29,0x172b29,1).fillRoundedRect(-112,-132,224,264,18);c.lineStyle(4,colors[rarity],1).strokeRoundedRect(-112,-132,224,264,18);const crest=this.add.star(0,-48,8,19,52,colors[rarity]).setAlpha(.92);const rarityText=this.add.text(0,-105,names[rarity],{fontSize:'16px',fontStyle:'bold',color:'#fff2d1'}).setOrigin(.5);const unitText=this.add.text(0,34,spec.name,{fontFamily:'Georgia',fontSize:'22px',fontStyle:'bold',color:'#fff0d5',align:'center',wordWrap:{width:190}}).setOrigin(.5);const sub=this.add.text(0,83,'+1 YERLEŞTİRME HAKKI',{fontSize:'12px',fontStyle:'bold',color:'#bcebd3'}).setOrigin(.5);card.add([c,crest,rarityText,unitText,sub]);this.tweens.add({targets:[crest,card],scale:1.12,duration:360,yoyo:true,ease:'Back.easeOut'});for(let i=0;i<22;i++){const p=this.add.circle(640,360,Phaser.Math.Between(2,5),colors[rarity]).setDepth(620);this.tweens.add({targets:p,x:640+Phaser.Math.Between(-210,210),y:360+Phaser.Math.Between(-170,170),alpha:0,scale:.2,duration:850,onComplete:()=>p.destroy()});}label.setText('ASKER KOLEKSİYONA EKLENDİ');const close=this.add.text(640,540,'DEVAM ET',{fontSize:'17px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#8c4939',padding:{x:28,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{layer.destroy(true);if(this.packPreview){this.packPreview.meta.walk.forEach(t=>t.stop());this.tweens.killTweensOf(this.packPreview.meta.body);this.packPreview.destroy();this.packPreview=null;}this.packLayer=null;this.packOpening=false;if(this.armoryOpen)this.drawArmory();if(this.menuPackLayer)this.showMenuPacks();});layer.add(close);}});}
  say(msg){this.toast.setText(msg).setAlpha(1).setScale(1);this.tweens.killTweensOf(this.toast);this.tweens.add({targets:this.toast,alpha:0,delay:2100,duration:450});}
  pause(){
@@ -621,12 +628,12 @@ class AkıncıScene extends Phaser.Scene{
   this.menuPackLayer?.destroy(true);
   const root=this.menuPackLayer=this.add.container(0,0).setDepth(560);
   const shade=this.add.rectangle(0,0,W,H,0x080f12,.94).setOrigin(0).setInteractive();
-  const panel=this.add.graphics();panel.fillStyle(0x172a28,.99).fillRoundedRect(210,115,860,500,18);panel.lineStyle(3,0xc6a66e,.95).strokeRoundedRect(210,115,860,500,18);
+  const panel=this.add.graphics();panel.fillStyle(0x172a28,.99).fillRoundedRect(65,115,1150,500,18);panel.lineStyle(3,0xc6a66e,.95).strokeRoundedRect(65,115,1150,500,18);
   root.add([shade,panel]);
   root.add(this.add.text(640,153,'AKINCI OCAĞI • PAKETLER',{fontFamily:'Georgia',fontSize:'30px',fontStyle:'bold',color:'#f3dfb8'}).setOrigin(.5));
   root.add(this.add.text(640,194,'Mevcut zümrüt: '+this.gems,{fontSize:'16px',fontStyle:'bold',color:'#9de1bd'}).setOrigin(.5));
   PACKS.forEach((p,i)=>{
-   const x=260+i*270,box=this.add.container(x,245),g=this.add.graphics();
+   const x=95+i*275,box=this.add.container(x,245),g=this.add.graphics();
    g.fillStyle(0x263b35,1).fillRoundedRect(0,0,240,205,12);g.lineStyle(2,0xb99758,.9).strokeRoundedRect(0,0,240,205,12);
    g.fillStyle([0x65917a,0x547f9e,0x94714c][i],.35).fillCircle(120,63,42);
    g.lineStyle(3,0xe3c47f,.9).strokeCircle(120,63,30);g.lineBetween(120,35,120,91);g.lineBetween(92,63,148,63);
