@@ -70,6 +70,10 @@ const legacy = '<?xml version="1.0" encoding="utf-8"?>\n' +
 '<path android:fillColor="#D9B36D" android:pathData="M13,86 L95,86 L91,92 L17,92 Z"/>' +
 '</vector>';
 write('res/drawable/ic_launcher_legacy.xml', legacy);
+// Capacitor also creates a higher-priority foreground drawable; replace it too.
+write('res/drawable-anydpi-v24/ic_launcher_foreground.xml', foreground);
+// Use the custom vector for pre-Android-8 launchers as well.
+write('res/mipmap-anydpi-v21/ic_launcher.xml', legacy);
 write('res/mipmap-anydpi/ic_launcher.xml', legacy);
 write('res/mipmap-anydpi-v26/ic_launcher.xml', '<?xml version="1.0" encoding="utf-8"?>\n' +
 '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">' +
