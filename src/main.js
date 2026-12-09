@@ -362,7 +362,7 @@ class AkıncıScene extends Phaser.Scene{
  economy(){if(this.ended||this.paused)return;const farms=this.buildings.filter(b=>b.type==='farm').length,barracks=this.buildings.filter(b=>b.type==='barracks').length;this.gold=Math.min(999,this.gold+12+barracks*3+farms*2);this.food=Math.min(350,this.food+4+barracks+farms*5);this.refresh();}
  enemyAI(){
   if(this.ended||this.paused||this.enemies.length>=MAX_ENEMIES-2)return;
-  const kinds=this.level<3?['sword']:this.level<6?['sword','bow']:this.level<9?['sword','bow','horse']:this.level<13?['sword','bow','horse','janissary','levent']:['sword','bow','horse','janissary','levent','serdengeci','akinji','topcu','humbaraci'],count=Math.min(4,1+Math.floor(this.wave/3)+Math.floor((this.level-1)/6));
+  const kinds=this.level<3?['sword']:this.level<6?['sword','bow']:this.level<9?['sword','bow','horse']:this.level<11?['sword','bow','horse','janissary','levent']:this.level<15?['sword','bow','horse','janissary','levent','serdengeci','akinji']:this.level<17?['sword','bow','horse','janissary','levent','serdengeci','akinji','topcu']:['sword','bow','horse','janissary','levent','serdengeci','akinji','topcu','humbaraci'],count=Math.min(4,1+Math.floor(this.wave/3)+Math.floor((this.level-1)/6));
   for(let i=0;i<count;i++)this.recruit(Phaser.Utils.Array.GetRandom(kinds),true);
   this.wave++;this.waveText.setText('DALGA '+this.wave);this.enemyHint.setText('Düşman hücum ediyor');this.time.delayedCall(2400,()=>this.enemyHint?.setText('Yeni dalga hazırlanıyor'));
  }
