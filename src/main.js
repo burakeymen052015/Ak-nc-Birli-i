@@ -33,12 +33,12 @@ class AkıncıScene extends Phaser.Scene{
  }
  create(){
   this.resetState();
-  if(!this.startFresh&&!this.campaignData){try{const saved=JSON.parse(localStorage.getItem('akinci-birligi-save-v1')||'null');if(saved?.level)this.level=saved.level;}catch(e){}}
+  if(!this.startFresh&&!this.campaignData){try{const saved=JSON.parse(localStorage.getItem('akinci-birligi-campaign-v1')||'null');if(saved?.level)this.level=Math.max(1,Math.min(LEVELS.length,saved.level));}catch(e){}}
   if(this.campaignData){this.gold=this.campaignData.gold??210;this.food=this.campaignData.food??110;this.reserves={...this.reserves,...(this.campaignData.reserves||{})};this.structureStock={...this.structureStock,...(this.campaignData.structureStock||{})};this.age=this.campaignData.age??1;this.kills=this.campaignData.kills??0;this.weaponLevel=this.campaignData.weaponLevel??0;this.armorLevel=this.campaignData.armorLevel??0;}
   this.unlockedUnits={sword:true,...(this.campaignData?.unlockedUnits||{})};for(const [k,v] of Object.entries(TYPES))if(this.level>=v.unlock)this.unlockedUnits[k]=true;
   this.enemyCastleMax=Math.round(1500*(1+(this.level-1)*.075));this.enemyHp=this.enemyCastleMax;
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1090,true);this.decor();
-  this.hud();this.controls();this.makeBuilding('barracks',258);if(!this.startFresh&&!this.campaignData)this.restoreProgress();this.startFresh=false;this.campaignData=null;
+  this.hud();this.controls();this.makeBuilding('barracks',258);this.startFresh=false;this.campaignData=null;
   if(this.showMenu)this.showMainMenu();
   this.time.addEvent({delay:1000,loop:true,callback:()=>this.economy()});
   this.time.addEvent({delay:2000,loop:true,callback:()=>this.saveProgress()});
@@ -425,12 +425,7 @@ class AkıncıScene extends Phaser.Scene{
   this.refresh();this.paintBar(this.playerBar,1,false);this.paintBar(this.enemyBar,1,true);
   this.say('Muhasara başladı. Muharebeyi kazan ve sancağı fethet!');
  }
- saveProgress(){
-  try{
-   const data={level:this.level,gold:this.gold,food:this.food,wave:this.wave,age:this.age,kills:this.kills,weaponLevel:this.weaponLevel,armorLevel:this.armorLevel,unlockedUnits:this.unlockedUnits,reserves:this.reserves,structureStock:this.structureStock,playerHp:this.playerHp,enemyHp:this.enemyHp,enemyClock:this.enemyClock,buildings:this.buildings.map(b=>({type:b.type,x:b.x})),friends:this.friends.filter(u=>u.active&&!u.meta.dead).map(u=>({x:u.x,type:u.meta.type,hp:u.meta.hp,lane:u.meta.lane})),enemies:this.enemies.filter(u=>u.active&&!u.meta.dead).map(u=>({x:u.x,type:u.meta.type,hp:u.meta.hp,lane:u.meta.lane}))};
-   localStorage.setItem('akinci-birligi-save-v1',JSON.stringify(data));
-  }catch(e){}
- }
+ saveProgress(){try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level:this.level}));}catch(e){}}
  restoreProgress(){
   try{
    const raw=localStorage.getItem('akinci-birligi-save-v1');if(!raw)return;
@@ -489,140 +484,35 @@ class AkıncıScene extends Phaser.Scene{
  refresh(){this.goldText.setText('✦ '+this.gold+' AKÇE');this.foodText.setText('ERZAK '+this.food);}
  say(msg){this.toast.setText(msg).setAlpha(1);this.tweens.killTweensOf(this.toast);this.tweens.add({targets:this.toast,alpha:0,delay:1800,duration:450});}
  pause(){
-  if(this.ended)return;this.paused=!this.paused;
-  if(this.paused){
-   this.shade=this.add.rectangle(640,360,W,H,0x111820,.82).setDepth(200).setInteractive().on('pointerdown',()=>this.pause());
-   this.pauseText=this.add.text(640,315,'SEFER DURAKLATILDI',{fontSize:'38px',fontStyle:'bold',color:'#f8e0a8',stroke:'#29231d',strokeThickness:6}).setOrigin(.5).setDepth(201);
-   this.pauseText.setInteractive().on('pointerdown',()=>this.pause());
-   const menu=this.add.container(640,405).setDepth(202);
-   const bg=this.add.graphics();
-   bg.fillStyle(0x874337,.98).fillRoundedRect(-145,-27,290,54,7);
-   bg.lineStyle(2,0xd7b879,.95).strokeRoundedRect(-145,-27,290,54,7);
-   const label=this.add.text(0,0,'ANA MENÜYE DÖN',{fontSize:'19px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5);
-   const hit=this.add.rectangle(0,0,290,54,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>{
-    this.saveProgress();
-    this.shade?.destroy();this.pauseText?.destroy();menu.destroy(true);
-    this.paused=true;
-    this.showMainMenu();
-   });
-   menu.add([bg,label,hit]);this.pauseMenuButton=menu;
-  }
-  else{this.shade?.destroy();this.pauseText?.destroy();this.pauseMenuButton?.destroy(true);this.pauseMenuButton=null;}
+  if(this.ended)return;
+  if(!this.paused){
+   this.paused=true;this.pauseLayer=this.add.container(0,0).setDepth(400);
+   const shade=this.add.rectangle(0,0,W,H,0x080e13,.84).setOrigin(0).setInteractive(),panel=this.add.graphics();
+   panel.fillStyle(0x172329,.99).fillRoundedRect(390,205,500,390,18);panel.lineStyle(2,0xc6a66e,.95).strokeRoundedRect(390,205,500,390,18);panel.fillStyle(0x963f34,1).fillRect(390,205,7,390);
+   this.pauseLayer.add([shade,panel,this.add.text(640,250,'SEFER DURAKLATILDI',{fontFamily:'Georgia',fontSize:'30px',fontStyle:'bold',color:'#f2dfbd'}).setOrigin(.5)]);
+   const addButton=(y,label,fn,primary=false)=>{const bg=this.add.graphics();bg.fillStyle(primary?0x914337:0x26363a,1).fillRoundedRect(-205,-27,410,54,9);bg.lineStyle(1.5,primary?0xe0bd83:0x8f9a8d,.9).strokeRoundedRect(-205,-27,410,54,9);const t=this.add.text(0,0,label,{fontSize:'18px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5),hit=this.add.rectangle(0,0,410,54,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);this.pauseLayer.add(this.add.container(640,y,[bg,t,hit]));};
+   addButton(340,'SEFERE DEVAM ET',()=>this.pause(),true);addButton(420,'BÖLÜMÜ YENİDEN BAŞLAT',()=>this.retryLevel());addButton(500,'ANA MENÜYE DÖN',()=>this.returnToMainMenu());
+  }else{this.pauseLayer?.destroy(true);this.pauseLayer=null;this.paused=false;}
  }
  showMainMenu(){
-  this.paused=true;
-  const root=this.menuLayer=this.add.container(0,0).setDepth(500);
-  const g=this.add.graphics();
-  // Cinematic Ottoman frontier at dusk: no generic modal-card layout.
-  g.fillGradientStyle(0x101b2a,0x101b2a,0x6c5145,0x6c5145,1).fillRect(0,0,W,H);
-  g.fillStyle(0xe5b978,.12).fillCircle(910,205,155);
-  g.fillStyle(0xe5b978,.2).fillCircle(910,205,105);
-  g.fillStyle(0xf2d4a0,.9).fillCircle(910,205,58);
-  g.fillStyle(0x18232b).fillCircle(934,184,51);
-  // Distant mountain line and city.
-  g.fillStyle(0x29343a).fillTriangle(400,500,660,250,910,500).fillTriangle(730,500,1000,285,1280,500);
-  g.fillStyle(0x202d32).fillRect(0,440,W,280);
-  for(let i=0;i<13;i++){
-   const x=470+i*62,h=65+(i%4)*22,w=42+(i%3)*8;
-   g.fillStyle(i%2?0x303b3b:0x3a4140).fillRect(x,470-h,w,h);
-   g.fillStyle(0x222d31).fillTriangle(x-8,470-h,x+w/2,450-h,x+w+8,470-h);
-   g.fillStyle(0x161f24).fillRect(x+w*.38,470-h+20,w*.24,24);
-   g.fillStyle(0xb88752,.55).fillRect(x+7,470-h+15,5,h-18);
-  }
-  // Main fortress and domed mosque silhouette.
-  g.fillStyle(0x18252a).fillRect(650,360,500,165);
-  g.fillStyle(0x263438).fillRect(690,325,420,190);
-  for(const x of [670,805,1000,1130]){
-   g.fillStyle(0x172329).fillRect(x,285,34,235);
-   g.fillStyle(0x354144).fillTriangle(x-12,285,x+17,235,x+46,285);
-   g.fillStyle(0xb17d4c,.7).fillRect(x+14,249,3,32);
-   g.fillStyle(0x9e4939,.9).fillTriangle(x+17,251,x+17,274,x+48,263);
-  }
-  g.fillStyle(0x182329).fillEllipse(890,348,160,100);
-  g.fillStyle(0x354247).fillEllipse(890,333,142,90);
-  g.fillStyle(0x182329).fillRect(882,285,16,50);
-  g.fillStyle(0xc19a62).fillRect(889,255,3,34);
-  g.fillStyle(0x9c493b).fillTriangle(892,258,892,279,918,268);
-  // Foreground earth, banners and silhouettes.
-  g.fillStyle(0x121d20).fillRect(0,520,W,200);
-  g.fillGradientStyle(0x29352f,0x29352f,0x111a1d,0x111a1d,1).fillRect(0,535,W,185);
-  for(let i=0;i<70;i++){
-   const x=(i*173)%W,y=555+(i*47)%150;
-   g.fillStyle(i%3?0x667052:0x9a7951,.22).fillEllipse(x,y,18+(i%5)*4,3);
-  }
-  // Strong vignette leaves a clean readable title area.
-  g.fillGradientStyle(0x080f17,.98,0x080f17,.02,0).fillRect(0,0,650,H);
-  g.fillStyle(0x080e13,.34).fillRect(0,0,W,H);
-  g.fillStyle(0x9d493b,.95).fillRect(70,75,5,94);
-  g.fillStyle(0xc6a66e,.95).fillRect(82,75,1,94);
-  root.add(g);
-  const add=o=>{root.add(o);return o;};
-  add(this.add.text(105,72,'OSMANLI SERHADDİNDE',{fontSize:'13px',fontStyle:'bold',color:'#c7a879',letterSpacing:5}).setOrigin(0,0));
-  add(this.add.text(99,112,'AKINCI',{fontFamily:'Georgia',fontSize:'76px',fontStyle:'bold',color:'#f3dfb8',stroke:'#1a1b1a',strokeThickness:5,shadow:{offsetX:2,offsetY:5,color:'#000000',blur:12,fill:true}}).setOrigin(0,0));
-  add(this.add.text(105,190,'BİRLİĞİ',{fontFamily:'Georgia',fontSize:'49px',fontStyle:'bold',color:'#d7b47b',stroke:'#1a1b1a',strokeThickness:4}).setOrigin(0,0));
-  g.lineStyle(2,0xb18a54,.9).lineBetween(105,258,390,258);
-  add(this.add.text(106,278,'SINIRLARDA BİR DESTAN YAZ.',{fontSize:'15px',fontStyle:'bold',color:'#e8d7b8',letterSpacing:2}).setOrigin(0,0));
-  add(this.add.text(106,306,'Ordunu kur. Kaleni koru. Yeni topraklar fethet.',{fontSize:'14px',color:'#c8c0b0'}).setOrigin(0,0));
-  const hasSave=(()=>{try{const d=JSON.parse(localStorage.getItem('akinci-birligi-save-v1')||'null');return !!d&&typeof d.gold==='number';}catch(e){return false;}})();
-  const menuY=390;
-  const makeItem=(y,label,sub,fn,primary=false)=>{
-   const c=this.add.container(106,y);
-   const bg=this.add.graphics();
-   if(primary){
-    bg.fillStyle(0x9b4938,.96).fillRoundedRect(-12,-23,390,58,5);
-    bg.lineStyle(1,0xe0bd83,.9).strokeRoundedRect(-12,-23,390,58,5);
-   }else{
-    bg.fillStyle(0x0b151b,.25).fillRoundedRect(-12,-23,390,58,5);
-    bg.fillStyle(0xb68e59,.85).fillRect(-12,-23,3,58);
-   }
-   const title=this.add.text(15,-13,label,{fontSize:'19px',fontStyle:'bold',color:primary?'#fff0d5':'#ead9b9',letterSpacing:1});
-   const detail=this.add.text(16,10,sub,{fontSize:'15px',color:primary?'#f0d8b6':'#bdb4a3'});
-   const hit=this.add.rectangle(180,5,360,50,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);
-   c.add([bg,title,detail,hit]);root.add(c);
-   hit.on('pointerover',()=>{bg.setAlpha(1);c.setX(112);}).on('pointerout',()=>{bg.setAlpha(.94);c.setX(106);});
-  };
-  makeItem(menuY,hasSave?'SEFERE DEVAM ET':'YENİ SEFERE BAŞLA','Birliğini kur, kaleni savun ve yirmi muhasarayı tamamla',()=>this.closeMainMenu(),true);
-  makeItem(menuY+144,'SEFER REHBERİ','Birlikler, emirler ve savaş düzeni',()=>showPanel('SEFER REHBERİ',[
-   'Alttaki ASKER & YAPI OCAĞI düğmesini aç.',
-   'Başlangıçta yalnız Yaya birliği açıktır.',
-   'Bölüm ilerledikçe Okçu, Sipahi, Levent ve Yeniçeri açılır.',
-   'Her askerin ve yapının sınırlı kullanım hakkı vardır.',
-   'Haklar yeni bölümde yenilenir; biterse akçe ile tekrar al.'
-  ]));
-  makeItem(menuY+216,'KUMANDA','Klavye ve dokunmatik kontroller',()=>showPanel('KUMANDA',[
-   'ASKER & YAPI OCAĞI: Birlik ve yapı seçimi.',
-   'Q: Hücum emri.   E: Siper emri.',
-   'R: Silah geliştir.   T: Zırh geliştir.',
-   'Boşluk: Seferi duraklat.',
-   'Dokunmatik ekranda oyun içi düğmeleri kullan.'
-  ]));
-  add(this.add.text(108,690,'AKINCI OCAĞI  /  SERHAT SEFERİ',{fontSize:'11px',fontStyle:'bold',color:'#bca477',letterSpacing:3}).setOrigin(0,1));
-  add(this.add.text(1190,690,'BÖLÜM '+this.level+'  •  '+LEVELS[Math.min(this.level-1,LEVELS.length-1)].name,{fontSize:'11px',color:'#d1c2a5'}).setOrigin(1,1));
-  const showPanel=(heading,lines)=>{
-   if(this.infoLayer){this.infoLayer.destroy(true);this.infoLayer=null;return;}
-   const panel=this.infoLayer=this.add.container(0,0).setDepth(520);
-   const shade=this.add.rectangle(0,0,W,H,0x080d12,.84).setOrigin(0).setInteractive();
-   const box=this.add.graphics();
-   box.fillStyle(0x172329,.98).fillRect(320,190,640,350);
-   box.fillStyle(0x9b4938,1).fillRect(320,190,5,350);
-   box.lineStyle(1,0xc7a56e,.9).strokeRect(320,190,640,350);
-   panel.add([shade,box,this.add.text(365,224,heading,{fontFamily:'Georgia',fontSize:'27px',fontStyle:'bold',color:'#f0d8a9'})]);
-   lines.forEach((line,i)=>panel.add(this.add.text(365,286+i*38,line,{fontSize:'16px',color:'#e5dfd1'})));
-   const back=this.add.text(640,490,'GERİ DÖN',{fontSize:'15px',fontStyle:'bold',color:'#f3dfb8',backgroundColor:'#874337',padding:{x:25,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{panel.destroy(true);this.infoLayer=null;});
-   panel.add(back);
-  };
+  this.paused=true;const root=this.menuLayer=this.add.container(0,0).setDepth(500),g=this.add.graphics();
+  g.fillGradientStyle(0x101b2a,0x101b2a,0x665044,0x665044,1).fillRect(0,0,W,H);g.fillStyle(0xe5b978,.12).fillCircle(1020,190,180);g.fillStyle(0xf2d4a0,.88).fillCircle(1020,190,55);g.fillStyle(0x202d32).fillRect(0,455,W,265);g.fillStyle(0x29343a).fillTriangle(510,500,790,230,1050,500).fillTriangle(800,500,1080,260,1370,500);
+  for(let i=0;i<11;i++){const x=590+i*63,h=65+(i%4)*23,w=43+(i%3)*8;g.fillStyle(i%2?0x303b3b:0x3a4140).fillRect(x,485-h,w,h);g.fillStyle(0x222d31).fillTriangle(x-8,485-h,x+w/2,465-h,x+w+8,485-h);}
+  g.fillStyle(0x18252a).fillRect(735,360,480,160);for(const x of [755,900,1060,1180]){g.fillStyle(0x172329).fillRect(x,300,30,220);g.fillStyle(0x354144).fillTriangle(x-12,300,x+15,250,x+42,300);g.fillStyle(0x9e4939).fillTriangle(x+15,263,x+15,286,x+44,274);}g.fillStyle(0x182329).fillEllipse(965,355,150,92);g.fillStyle(0x354247).fillEllipse(965,340,132,80);g.fillStyle(0x121d20).fillRect(0,535,W,185);g.fillGradientStyle(0x29352f,0x29352f,0x111a1d,0x111a1d,1).fillRect(0,550,W,170);g.fillStyle(0x080e13,.52).fillRect(0,0,640,H);g.fillStyle(0x9d493b,.95).fillRect(78,86,5,100);g.fillStyle(0xc6a66e,.95).fillRect(90,86,1,100);root.add(g);
+  const add=o=>{root.add(o);return o;};add(this.add.text(118,88,'OSMANLI SERHADDİNDE',{fontSize:'13px',fontStyle:'bold',color:'#c7a879',letterSpacing:4}).setOrigin(0));add(this.add.text(112,135,'AKINCI',{fontFamily:'Georgia',fontSize:'78px',fontStyle:'bold',color:'#f3dfb8',stroke:'#1a1b1a',strokeThickness:5}).setOrigin(0));add(this.add.text(118,215,'BİRLİĞİ',{fontFamily:'Georgia',fontSize:'48px',fontStyle:'bold',color:'#d7b47b',stroke:'#1a1b1a',strokeThickness:4}).setOrigin(0));g.lineStyle(2,0xb18a54,.9).lineBetween(120,282,480,282);add(this.add.text(120,306,'SINIRLARDA BİR DESTAN YAZ.',{fontSize:'15px',fontStyle:'bold',color:'#e8d7b8',letterSpacing:1.5}).setOrigin(0));add(this.add.text(120,338,'Ordunu kur. Kaleni koru. Yeni topraklar fethet.',{fontSize:'14px',color:'#c8c0b0'}).setOrigin(0));
+  const makeItem=(y,label,sub,fn,primary=false)=>{const c=this.add.container(760,y),bg=this.add.graphics();bg.fillStyle(primary?0x914337:0x172329,.97).fillRoundedRect(0,0,430,78,11);bg.lineStyle(1.5,primary?0xe0bd83:0x8e795a,.9).strokeRoundedRect(0,0,430,78,11);bg.fillStyle(primary?0xe0bd83:0x9b493b,1).fillRoundedRect(0,0,6,78,3);const title=this.add.text(24,15,label,{fontSize:'19px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(0),detail=this.add.text(24,45,sub,{fontSize:'13px',color:'#d2c5af',wordWrap:{width:380}}).setOrigin(0),hit=this.add.rectangle(215,39,430,78,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);c.add([bg,title,detail,hit]);root.add(c);};
+  makeItem(300,this.level>1?'SEFERE DEVAM ET':'YENİ SEFERE BAŞLA','Bölüm '+this.level+' • Savaşa baştan hazırlan',()=>this.startCurrentLevel(),true);
+  makeItem(405,'SEFER REHBERİ','Birlikler, yapılar ve savaş düzeni',()=>showPanel('SEFER REHBERİ',['Ocaktan asker ve yapı seçebilirsin.','Yeni birlikler ilerleyen bölümlerde açılır.','Bölüm yeniden başladığında o bölüme ait haklar yenilenir.']));
+  makeItem(510,'KUMANDA','Klavye ve dokunmatik kontroller',()=>showPanel('KUMANDA',['Q: Hücum emri.   E: Siper emri.','R: Silah geliştir.   T: Zırh geliştir.','Boşluk: Seferi duraklat.','Ekrandaki oyun içi düğmeleri kullan.']));
+  add(this.add.text(120,684,'AKINCI OCAĞI  /  SERHAT SEFERİ',{fontSize:'11px',fontStyle:'bold',color:'#bca477',letterSpacing:2}).setOrigin(0,1));add(this.add.text(1190,684,'BÖLÜM '+this.level+'  •  '+LEVELS[Math.min(this.level-1,LEVELS.length-1)].name,{fontSize:'11px',color:'#d1c2a5'}).setOrigin(1,1));
+  const showPanel=(heading,lines)=>{this.infoLayer?.destroy(true);const panel=this.infoLayer=this.add.container(0,0).setDepth(520),shade=this.add.rectangle(0,0,W,H,0x080d12,.86).setOrigin(0).setInteractive(),box=this.add.graphics();box.fillStyle(0x172329,.99).fillRoundedRect(300,180,680,380,14);box.fillStyle(0x9b4938,1).fillRect(300,180,6,380);box.lineStyle(1,0xc7a56e,.9).strokeRoundedRect(300,180,680,380,14);panel.add([shade,box,this.add.text(350,214,heading,{fontFamily:'Georgia',fontSize:'27px',fontStyle:'bold',color:'#f0d8a9'})]);lines.forEach((line,i)=>panel.add(this.add.text(350,278+i*48,line,{fontSize:'17px',color:'#e5dfd1',wordWrap:{width:580}})));const back=this.add.text(640,510,'GERİ DÖN',{fontSize:'15px',fontStyle:'bold',color:'#f3dfb8',backgroundColor:'#874337',padding:{x:25,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{panel.destroy(true);this.infoLayer=null;});panel.add(back);};
  }
  closeMainMenu(){this.menuLayer?.destroy(true);this.menuLayer=null;this.paused=false;this.say('Sefer başladı. Ordunu hazırla!');}
- startNewCampaign(){
-  try{localStorage.removeItem('akinci-birligi-save-v1');}catch(e){}
-  this.scene.restart({fresh:true,level:1,menu:false});
- }
- nextLevel(){
-  this.scene.restart({fresh:true,level:this.level+1,menu:false});
- }
- retryLevel(){
-  this.scene.restart({fresh:true,level:this.level,menu:false});
- }
+ startCurrentLevel(){const level=this.level;try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
+ returnToMainMenu(){const level=this.level;try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));localStorage.removeItem('akinci-birligi-save-v1');}catch(e){}this.scene.restart({fresh:true,level,menu:true});}
+ startNewCampaign(){try{localStorage.removeItem('akinci-birligi-save-v1');localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level:1}));}catch(e){}this.scene.restart({fresh:true,level:1,menu:false});}
+ nextLevel(){const level=Math.min(LEVELS.length,this.level+1);try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
+ retryLevel(){this.scene.restart({fresh:true,level:this.level,menu:false});}
  finish(win){
   if(this.ended)return;this.ended=true;
   
