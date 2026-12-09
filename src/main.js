@@ -236,17 +236,17 @@ class AkıncıScene extends Phaser.Scene{
     },0xb18b59,v.id);
    });
   }
-  const maxScroll=Math.max(0,strip.width-viewport.w);
+  const contentWidth=selected==='units'?Object.keys(TYPES).length*188:STRUCTURES.length*238;const maxScroll=Math.max(0,contentWidth-viewport.w);
   this.armoryScroll=Phaser.Math.Clamp(this.armoryScroll||0,0,maxScroll);strip.x=viewport.x-this.armoryScroll;
   root.add(this.add.text(1218,500,'YANA KAYDIR  ◀ ▶',{fontSize:'11px',fontStyle:'bold',color:'#d8c49e'}).setOrigin(1,0));
   root.add(this.add.text(48,614,'Kartı seç. Asker ve yapılar için kullanım hakları sınırlıdır.',{fontSize:'11px',color:'#e8ddc7'}));
   this.armoryPointerDown=false;this.armoryDragMoved=false;
-  this.input.off('pointerdown',this.armoryPointerDownHandler);this.input.off('pointermove',this.armoryPointerMoveHandler);this.input.off('pointerup',this.armoryPointerUpHandler);
-  this.armoryPointerDownHandler=p=>{if(p.x>=viewport.x&&p.x<=viewport.x+viewport.w&&p.y>=viewport.y&&p.y<=viewport.y+viewport.h){this.armoryPointerDown=true;this.armoryDragMoved=false;this.armoryDragStartX=p.x;this.armoryStartScroll=this.armoryScroll;}};
-  this.armoryPointerMoveHandler=p=>{if(!this.armoryPointerDown)return;const d=this.armoryDragStartX-p.x;if(Math.abs(d)>4)this.armoryDragMoved=true;this.armoryScroll=Phaser.Math.Clamp(this.armoryStartScroll+d,0,maxScroll);strip.x=viewport.x-this.armoryScroll;};
+  if(this.armoryPointerDownHandler)this.input.off('pointerdown',this.armoryPointerDownHandler);if(this.armoryPointerMoveHandler)this.input.off('pointermove',this.armoryPointerMoveHandler);if(this.armoryPointerUpHandler)this.input.off('pointerup',this.armoryPointerUpHandler);
+  this.armoryPointerDownHandler=p=>{if(this.armoryOpen&&p.x>=viewport.x&&p.x<=viewport.x+viewport.w&&p.y>=viewport.y&&p.y<=viewport.y+viewport.h){this.armoryPointerDown=true;this.armoryDragMoved=false;this.armoryDragStartX=p.x;this.armoryStartScroll=this.armoryScroll;}};
+  this.armoryPointerMoveHandler=p=>{if(!this.armoryOpen||!this.armoryPointerDown)return;const d=this.armoryDragStartX-p.x;if(Math.abs(d)>4)this.armoryDragMoved=true;this.armoryScroll=Phaser.Math.Clamp(this.armoryStartScroll+d,0,maxScroll);strip.x=viewport.x-this.armoryScroll;};
   this.armoryPointerUpHandler=()=>{this.armoryPointerDown=false;this.time.delayedCall(90,()=>{this.armoryDragMoved=false;});};
   this.input.on('pointerdown',this.armoryPointerDownHandler);this.input.on('pointermove',this.armoryPointerMoveHandler);this.input.on('pointerup',this.armoryPointerUpHandler);
-  this.input.off('wheel',this.armoryWheelHandler);
+  if(this.armoryWheelHandler)this.input.off('wheel',this.armoryWheelHandler);
   this.armoryWheelHandler=(p,objects,dx,dy)=>{if(this.armoryOpen&&p.y>=viewport.y&&p.y<=viewport.y+viewport.h){this.armoryScroll=Phaser.Math.Clamp(this.armoryScroll+dy,0,maxScroll);strip.x=viewport.x-this.armoryScroll;}};
   this.input.on('wheel',this.armoryWheelHandler);
  }
