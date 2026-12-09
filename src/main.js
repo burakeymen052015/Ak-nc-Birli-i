@@ -228,12 +228,12 @@ class AkıncıScene extends Phaser.Scene{
   this.armoryLayer?.destroy(true);
   const root=this.armoryLayer=this.add.container(0,0).setDepth(135);
   const panel=this.add.graphics();
-  panel.fillStyle(0x0b1419,.985).fillRoundedRect(28,550,1224,154,14);
-  panel.lineStyle(2,0xc4a36a,.95).strokeRoundedRect(28,550,1224,154,14);
+  panel.fillStyle(0x070d11,1).fillRoundedRect(28,550,1224,154,14);
+  panel.lineStyle(3,0xf0cc87,1).strokeRoundedRect(28,550,1224,154,14);
   panel.fillStyle(0x8d4436,1).fillRoundedRect(42,560,5,25,2);
   root.add(panel);
-  root.add(this.add.text(58,557,'OCAK',{fontFamily:'Georgia',fontSize:'20px',fontStyle:'bold',color:'#f4dfb9'}));
-  root.add(this.add.text(58,579,'BİRLİK VE İNŞAAT TEŞKİLATI',{fontSize:'9px',fontStyle:'bold',letterSpacing:1.5,color:'#bca984'}));
+  root.add(this.add.text(58,555,'OCAK',{fontFamily:'Georgia',fontSize:'23px',fontStyle:'bold',color:'#fff0c9',stroke:'#000000',strokeThickness:2}));
+  root.add(this.add.text(58,582,'BİRLİK VE İNŞAAT TEŞKİLATI',{fontSize:'10px',fontStyle:'bold',letterSpacing:1.2,color:'#f2d9a9',stroke:'#000000',strokeThickness:1}));
   const tabs=this.add.container(310,557);root.add(tabs);
   const viewport={x:42,y:590,w:1196,h:96};
   const strip=this.add.container(viewport.x,viewport.y);root.add(strip);
@@ -245,7 +245,7 @@ class AkıncıScene extends Phaser.Scene{
    const bg=this.add.graphics();
    bg.fillStyle(active?0x8d4436:0x202d32,1).fillRoundedRect(x,0,116,29,6);
    bg.lineStyle(1,active?0xe0bd83:0x66716b,.9).strokeRoundedRect(x,0,116,29,6);
-   const t=this.add.text(x+58,14,label,{fontSize:'12px',fontStyle:'bold',color:active?'#fff0d5':'#c8c1b3'}).setOrigin(.5);
+   const t=this.add.text(x+58,14,label,{fontSize:'13px',fontStyle:'bold',color:active?'#ffffff':'#f0e5d0',stroke:'#000000',strokeThickness:1}).setOrigin(.5);
    const hit=this.add.rectangle(x+58,14,116,29,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);
    tabs.add([bg,t,hit]);
   };
@@ -259,10 +259,10 @@ class AkıncıScene extends Phaser.Scene{
    g.fillStyle(locked?0x4d4b45:iconColor,.95).fillRoundedRect(8,8,56,70,7);
    g.fillStyle(0x101a1d,.48).fillRoundedRect(11,11,50,64,5);
    const emblem=this.add.graphics();this.drawArmoryIcon(emblem,kind,locked?0x8a877e:iconColor);emblem.setPosition(21,32);emblem.setScale(1.22);
-   const titleText=this.add.text(72,8,title,{fontSize:'14px',fontStyle:'bold',color:locked?'#bcb7ad':'#fff0cf',wordWrap:{width:w-82},lineSpacing:1}).setOrigin(0,0);
-   const detailText=this.add.text(72,35,detail,{fontSize:'11px',fontStyle:'bold',color:locked?'#c0b9aa':'#e5d9c2',wordWrap:{width:w-82},lineSpacing:2});
+   const titleText=this.add.text(72,8,title,{fontSize:'15px',fontStyle:'bold',color:locked?'#e2ddd2':'#fff4d8',stroke:'#080d0f',strokeThickness:1,wordWrap:{width:w-82},lineSpacing:1}).setOrigin(0,0);
+   const detailText=this.add.text(72,35,detail,{fontSize:'12px',fontStyle:'bold',color:locked?'#e0d9ca':'#fff0d5',stroke:'#080d0f',strokeThickness:1,wordWrap:{width:w-82},lineSpacing:2});
    detailText.setOrigin(0,0);
-   const foot=this.add.text(72,69,subline,{fontSize:'9px',fontStyle:'bold',color:locked?'#918d83':'#c7ad7d'}).setOrigin(0,0);
+   const foot=this.add.text(72,69,subline,{fontSize:'10px',fontStyle:'bold',color:locked?'#d0c8b9':'#f2d18d',stroke:'#080d0f',strokeThickness:1}).setOrigin(0,0);
    box.add([g,emblem,titleText,detailText,foot]);
    if(selected==='units'&&TYPES[kind]){
     // Portre artık kartın çocuğu: kart kaydığında asker resmi de onunla birlikte gider.
@@ -310,8 +310,8 @@ class AkıncıScene extends Phaser.Scene{
   const thumbX=viewport.x+(maxScroll>0?(this.armoryScroll/maxScroll)*(viewport.w-thumbW):0);
   track.fillStyle(0xd1ad70,1).fillRoundedRect(thumbX,686,thumbW,5,3);
   root.add(track);
-  root.add(this.add.text(1218,558,'KAYDIR  ◀  ▶',{fontSize:'10px',fontStyle:'bold',color:'#d8c49e'}).setOrigin(1,0));
-  root.add(this.add.text(58,694,selected==='packs'?'Paketlerden çıkan askerler koleksiyonuna eklenir. Yerleştirme hakkı bir kullanımlıktır.':'Kartları sağa-sola sürükle. Yaya sınırsızdır; diğer askerler paketlerden çıkar.',{fontSize:'10px',color:'#b9b09e'}));
+  root.add(this.add.text(1218,558,'KAYDIR  ◀  ▶',{fontSize:'11px',fontStyle:'bold',color:'#fff0cf',stroke:'#000000',strokeThickness:1}).setOrigin(1,0));
+  root.add(this.add.text(58,694,selected==='packs'?'Paketlerden çıkan askerler koleksiyonuna eklenir. Yerleştirme hakkı bir kullanımlıktır.':'Kartları sağa-sola sürükle. Yaya sınırsızdır; diğer askerler paketlerden çıkar.',{fontSize:'11px',fontStyle:'bold',color:'#f0e4cc',stroke:'#000000',strokeThickness:1}));
   this.armoryPointerDown=false;this.armoryDragMoved=false;
   if(this.armoryPointerDownHandler)this.input.off('pointerdown',this.armoryPointerDownHandler);
   if(this.armoryPointerMoveHandler)this.input.off('pointermove',this.armoryPointerMoveHandler);
@@ -622,7 +622,7 @@ class AkıncıScene extends Phaser.Scene{
    }else{
     const blocker=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<(m.type==='horse'?70:58)&&((v.x-u.x)*m.dir)>0);
     if(blocker){m.walk.forEach(t=>t.pause());}
-    else{m.walk.forEach(t=>t.resume());const nextX=u.x+m.dir*m.speed*dt*(friendly&&this.chargeTime>0?1.55:1);u.x=friendly?Math.min(base,Math.max(205,nextX)):Math.max(base,Math.min(1015,nextX));}
+    else{m.walk.forEach(t=>t.resume());const nextX=u.x+m.dir*m.speed*dt*1.55*(friendly&&this.chargeTime>0?1.35:1);u.x=friendly?Math.min(base,Math.max(205,nextX)):Math.max(base,Math.min(1015,nextX));}
    }
   }
  }
@@ -644,13 +644,13 @@ class AkıncıScene extends Phaser.Scene{
    return;
   }
   if(m.type==='horse'){
-   slash(0xe5bd72,34);hit(m.damage*1.55);target.x=Phaser.Math.Clamp(target.x+m.dir*18,180,1080);
+   slash(0xe5bd72,34);hit(m.damage*1.55);
   }else if(m.type==='janissary'){
    slash(0xe8d7a5,30);hit(m.damage*1.5);
   }else if(m.type==='serdengeci'){
    slash(0xc6d2d4,27);hit(m.damage*.72);this.time.delayedCall(110,()=>{if(target.active&&!target.meta.dead){slash(0xc6d2d4,22);this.damage(target,m.damage*.72*bonus);}});
   }else if(m.type==='akinji'){
-   const oldX=attacker.x;attacker.x=Phaser.Math.Clamp(attacker.x+m.dir*22,180,1080);slash(0xe3bb76,29);hit(m.damage*1.38);attacker.x=oldX;
+   slash(0xe3bb76,29);hit(m.damage*1.38);
   }else if(m.type==='deliler'){
    slash(0xd69b66,32);hit(m.damage*(m.hp<m.max*.5?1.8:1.25));
   }else if(m.type==='azap'){
