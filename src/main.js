@@ -539,7 +539,7 @@ class AkıncıScene extends Phaser.Scene{
    this.tweens.add({targets:projectile,x:x2,y:y2,duration:m.type==='topcu'?330:240,onComplete:()=>{
     projectile.destroy();
     if(m.type==='topcu'||m.type==='humbaraci'){
-     const radius=m.type==='topcu'?105:78,targets=(attacker.meta.enemy?this.friends:this.enemies).filter(u=>u.active&&!u.meta.dead&&Phaser.Math.Distance.Between(u.x,u.y,target.y)<=radius);
+     const radius=m.type==='topcu'?105:78,targets=(attacker.meta.enemy?this.friends:this.enemies).filter(u=>u.active&&!u.meta.dead&&Math.abs(u.x-target.x)<=radius&&Math.abs(u.meta.lane-target.meta.lane)<=1);
      const blast=this.add.circle(x2,y2,12,m.type==='topcu'?0xe3bd78:0xd78a4d,.6).setDepth(58);this.tweens.add({targets:blast,scale:5,alpha:0,duration:330,onComplete:()=>blast.destroy()});
      targets.forEach((u,i)=>this.damage(u,m.damage*(i===0?1:.58)));this.impact(x2,y2);
     }else hit(m.damage);
