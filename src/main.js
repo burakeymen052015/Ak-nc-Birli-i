@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import './style.css';
 
-const W=1280,H=720,FLOOR=555,LANES=[0,0,0,0,0],MAX_FRIENDS=18,MAX_ENEMIES=16;
+const W=1280,H=720,FLOOR=480,LANES=[0,0,0,0,0],MAX_FRIENDS=18,MAX_ENEMIES=16;
 const PHI=1.618,TYPE_SCALE={body:14,section:Math.round(14*PHI),display:Math.round(14*PHI*PHI)};
 const BASE_LEVELS=[
  {name:'SINIR OVASI',sky:0x637f92,horizon:0xd0b98e,mountain:0x687d79,far:0x526b61,ground:0x6e8051,path:0x8b7956,detail:0xa49a60},
@@ -183,44 +183,72 @@ class AkıncıScene extends Phaser.Scene{
   else if(kind==='farm'){g.lineBetween(15,32,15,7);g.lineBetween(15,15,6,8);g.lineBetween(15,20,25,11);g.lineBetween(6,8,3,13);g.lineBetween(25,11,28,16);g.lineBetween(15,25,7,20);g.lineBetween(15,27,24,21);}
   else if(kind==='stable'){g.fillRect(4,13,24,19);g.fillTriangle(2,13,16,3,30,13);g.fillRect(12,21,8,11);g.fillCircle(24,25,3);}
  }
+
  drawArmory(){
-  this.armoryLayer?.destroy(true);const root=this.armoryLayer=this.add.container(0,0).setDepth(135);
-  const panel=this.add.graphics();panel.fillStyle(0x101a20,.985).fillRoundedRect(28,445,1224,210,13);panel.lineStyle(2,0xb99758).strokeRoundedRect(28,445,1224,210,13);root.add(panel);
-  root.add(this.add.text(50,453,'ASKER OCAĞI',{fontSize:'18px',fontStyle:'bold',color:'#f5dcae'}));
-  root.add(this.add.text(710,453,'YAPI OCAĞI',{fontSize:'18px',fontStyle:'bold',color:'#f5dcae'}));
-  const card=(x,y,w,h,title,detail,locked,fn,iconColor,kind)=>{
-   const box=this.add.container(x,y),g=this.add.graphics();
-   g.fillStyle(locked?0x252b2e:0x2b4036,.99).fillRoundedRect(0,0,w,h,7);
-   g.lineStyle(1.5,locked?0x66635c:0xb18c52,.95).strokeRoundedRect(0,0,w,h,7);
-   if(locked)g.fillStyle(0x090d10,.28).fillRoundedRect(0,0,w,h,7);
-   const emblem=this.add.graphics();emblem.fillStyle(0x19231f,1).fillRoundedRect(5,5,38,h-10,6);
-   this.drawArmoryIcon(emblem,kind,locked?0x77736a:iconColor);
-   const t=this.add.text(51,5,title,{fontSize:'14px',fontStyle:'bold',color:locked?'#b6b2a8':'#fff0cf',wordWrap:{width:w-57}}).setOrigin(0,0);
-   const dt=this.add.text(51,25,detail,{fontSize:'11px',fontStyle:'bold',color:locked?'#c2bcb0':'#e4d8c0',wordWrap:{width:w-57}}).setOrigin(0,0);
-   const hit=this.add.rectangle(w/2,h/2,w,h,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);
-   box.add([g,emblem,t,dt,hit]);root.add(box);
+  this.armoryLayer?.destroy(true);
+  const root=this.armoryLayer=this.add.container(0,0).setDepth(135);
+  const panel=this.add.graphics();
+  panel.fillStyle(0x101a20,.985).fillRoundedRect(28,490,1224,145,13);
+  panel.lineStyle(2,0xb99758).strokeRoundedRect(28,490,1224,145,13);root.add(panel);
+  root.add(this.add.text(48,498,'OCAK',{fontSize:'17px',fontStyle:'bold',color:'#f5dcae'}));
+  const tabs=this.add.container(175,496);root.add(tabs);
+  const viewport={x:42,y:529,w:1196,h:94};
+  const strip=this.add.container(viewport.x,viewport.y);root.add(strip);
+  const maskShape=this.make.graphics({x:0,y:0,add:false});
+  maskShape.fillStyle(0xffffff).fillRect(viewport.x,viewport.y,viewport.w,viewport.h);
+  strip.setMask(maskShape.createGeometryMask());
+  const drawTab=(label,x,active,fn)=>{
+   const bg=this.add.graphics();bg.fillStyle(active?0x8d4436:0x29343a,1).fillRoundedRect(x,0,116,27,6);bg.lineStyle(1,0xb99758).strokeRoundedRect(x,0,116,27,6);
+   const t=this.add.text(x+58,13,label,{fontSize:'13px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5);
+   const hit=this.add.rectangle(x+58,13,116,27,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);tabs.add([bg,t,hit]);
   };
-  Object.entries(TYPES).forEach(([key,v],i)=>{
-   const x=48+(i%3)*216,y=481+Math.floor(i/3)*50,ok=!!this.unlockedUnits[key]&&this.level>=v.unlock,n=this.reserves[key]??0;
-   const detail=ok?(n?'Hak: '+n+'  •  '+v.cost+' akçe':'HAK BİTTİ  •  '+v.cost*2+' akçe ile yenile'):'KİLİTLİ  •  BÖLÜM '+v.unlock;
-   card(x,y,205,44,v.name,detail,!ok,()=>{
-    if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}
-    if(n){this.recruit(key);return;}
-    const fee=v.cost*2;if(this.gold<fee){this.say(fee+' akçe gerekli.');return;}
-    this.gold-=fee;this.reserves[key]=Math.max(1,Math.ceil(v.stock/2));this.refresh();this.drawArmory();this.say(v.name+' hakkı yenilendi.');
-   },v.color,key);
-  });
-  STRUCTURES.forEach((v,i)=>{
-   const x=710+(i%2)*260,y=485+Math.floor(i/2)*76,ok=this.level>=v.unlock,n=this.structureStock[v.id]??0;
-   const detail=ok?(n?'Hak: '+n+'  •  '+v.cost+' akçe':'HAK BİTTİ  •  '+v.cost*2+' akçe ile yenile'):'KİLİTLİ  •  BÖLÜM '+v.unlock;
-   card(x,y,245,65,v.name,detail,!ok,()=>{
-    if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}
-    if(n){this.build(v.id);return;}
-    const fee=v.cost*2;if(this.gold<fee){this.say(fee+' akçe gerekli.');return;}
-    this.gold-=fee;this.structureStock[v.id]=Math.max(1,Math.ceil(v.stock/2));this.refresh();this.drawArmory();this.say(v.name+' hakkı yenilendi.');
-   },0xb18b59,v.id);
-  });
-  root.add(this.add.text(50,632,'Kartı seçerek asker yetiştir veya yapı kur. Haklar tükenirse akçe ile yenilenir.',{fontSize:'12px',color:'#e8ddc7'}));
+  const selected=this.armoryTab||'units';
+  drawTab('ASKERLER',0,selected==='units',()=>{this.armoryTab='units';this.armoryScroll=0;this.drawArmory();});
+  drawTab('YAPILAR',122,selected==='buildings',()=>{this.armoryTab='buildings';this.armoryScroll=0;this.drawArmory();});
+  const card=(x,w,title,detail,locked,fn,iconColor,kind)=>{
+   const box=this.add.container(x,0),g=this.add.graphics();
+   g.fillStyle(locked?0x252b2e:0x2b4036,.99).fillRoundedRect(0,0,w,82,8);g.lineStyle(1.5,locked?0x66635c:0xb18c52,.95).strokeRoundedRect(0,0,w,82,8);
+   if(locked)g.fillStyle(0x090d10,.24).fillRoundedRect(0,0,w,82,8);
+   const emblem=this.add.graphics();emblem.fillStyle(0x19231f,1).fillRoundedRect(7,9,54,62,7);this.drawArmoryIcon(emblem,kind,locked?0x77736a:iconColor);
+   const titleText=this.add.text(69,11,title,{fontSize:'14px',fontStyle:'bold',color:locked?'#b6b2a8':'#fff0cf',wordWrap:{width:w-76}}).setOrigin(0,0);
+   const detailText=this.add.text(69,37,detail,{fontSize:'11px',fontStyle:'bold',color:locked?'#c2bcb0':'#e4d8c0',wordWrap:{width:w-76},lineSpacing:2}).setOrigin(0,0);
+   const hit=this.add.rectangle(w/2,41,w,82,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>{if(!this.armoryDragMoved)fn();});
+   box.add([g,emblem,titleText,detailText,hit]);strip.add(box);
+  };
+  if(selected==='units'){
+   Object.entries(TYPES).forEach(([key,v],i)=>{
+    const ok=!!this.unlockedUnits[key]&&this.level>=v.unlock,n=this.reserves[key]??0;
+    const detail=ok?(n?'Hak: '+n+' • '+v.cost+' akçe':'Hak bitti • '+v.cost*2+' akçe yenile'):'Kilitli • Bölüm '+v.unlock;
+    card(i*188,178,v.name,detail,!ok,()=>{
+     if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}if(n){this.recruit(key);return;}
+     const fee=v.cost*2;if(this.gold<fee){this.say(fee+' akçe gerekli.');return;}
+     this.gold-=fee;this.reserves[key]=Math.max(1,Math.ceil(v.stock/2));this.refresh();this.drawArmory();this.say(v.name+' hakkı yenilendi.');
+    },v.color,key);
+   });
+  }else{
+   STRUCTURES.forEach((v,i)=>{
+    const ok=this.level>=v.unlock,n=this.structureStock[v.id]??0;
+    const detail=ok?(n?'Hak: '+n+' • '+v.cost+' akçe':'Hak bitti • '+v.cost*2+' akçe yenile'):'Kilitli • Bölüm '+v.unlock;
+    card(i*238,228,v.name,detail,!ok,()=>{
+     if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}if(n){this.build(v.id);return;}
+     const fee=v.cost*2;if(this.gold<fee){this.say(fee+' akçe gerekli.');return;}
+     this.gold-=fee;this.structureStock[v.id]=Math.max(1,Math.ceil(v.stock/2));this.refresh();this.drawArmory();this.say(v.name+' hakkı yenilendi.');
+    },0xb18b59,v.id);
+   });
+  }
+  const maxScroll=Math.max(0,strip.width-viewport.w);
+  this.armoryScroll=Phaser.Math.Clamp(this.armoryScroll||0,0,maxScroll);strip.x=viewport.x-this.armoryScroll;
+  root.add(this.add.text(1218,500,'YANA KAYDIR  ◀ ▶',{fontSize:'11px',fontStyle:'bold',color:'#d8c49e'}).setOrigin(1,0));
+  root.add(this.add.text(48,614,'Kartı seç. Asker ve yapılar için kullanım hakları sınırlıdır.',{fontSize:'11px',color:'#e8ddc7'}));
+  this.armoryPointerDown=false;this.armoryDragMoved=false;
+  this.input.off('pointerdown',this.armoryPointerDownHandler);this.input.off('pointermove',this.armoryPointerMoveHandler);this.input.off('pointerup',this.armoryPointerUpHandler);
+  this.armoryPointerDownHandler=p=>{if(p.x>=viewport.x&&p.x<=viewport.x+viewport.w&&p.y>=viewport.y&&p.y<=viewport.y+viewport.h){this.armoryPointerDown=true;this.armoryDragMoved=false;this.armoryDragStartX=p.x;this.armoryStartScroll=this.armoryScroll;}};
+  this.armoryPointerMoveHandler=p=>{if(!this.armoryPointerDown)return;const d=this.armoryDragStartX-p.x;if(Math.abs(d)>4)this.armoryDragMoved=true;this.armoryScroll=Phaser.Math.Clamp(this.armoryStartScroll+d,0,maxScroll);strip.x=viewport.x-this.armoryScroll;};
+  this.armoryPointerUpHandler=()=>{this.armoryPointerDown=false;this.time.delayedCall(90,()=>{this.armoryDragMoved=false;});};
+  this.input.on('pointerdown',this.armoryPointerDownHandler);this.input.on('pointermove',this.armoryPointerMoveHandler);this.input.on('pointerup',this.armoryPointerUpHandler);
+  this.input.off('wheel',this.armoryWheelHandler);
+  this.armoryWheelHandler=(p,objects,dx,dy)=>{if(this.armoryOpen&&p.y>=viewport.y&&p.y<=viewport.y+viewport.h){this.armoryScroll=Phaser.Math.Clamp(this.armoryScroll+dy,0,maxScroll);strip.x=viewport.x-this.armoryScroll;}};
+  this.input.on('wheel',this.armoryWheelHandler);
  }
  makeBuilding(type,x){
   const c=this.add.container(x,FLOOR-3).setDepth(9),g=this.add.graphics();
