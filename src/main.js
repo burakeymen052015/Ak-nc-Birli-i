@@ -53,6 +53,7 @@ const PACK_POOL=[
  {type:'serdengeci',rarity:'epic'},{type:'topcu',rarity:'epic'},{type:'humbaraci',rarity:'epic'},{type:'deliler',rarity:'epic'},
  {type:'kapikulu',rarity:'legendary'}
 ];
+const SPECIALS={sword:'DÜZENLİ VURUŞ',bow:'UZAKTAN ATIŞ',horse:'SÜVARİ HÜCUMU',levent:'DENİZCİ KESİŞİ',janissary:'AĞIR YENİÇERİ DARbesi',serdengeci:'ÇİFT KILIÇ',akinji:'AKINCI SIÇRAYIŞI',topcu:'ALAN TOP ATIŞI',humbaraci:'PATLAYICI ALAN ATIŞI',azap:'KALKANLI VURUŞ',deliler:'COŞKUN HÜCUM',musellem:'MIZRAK VURUŞU',bostanci:'SERT BALTA VURUŞU',sekban:'KESKİN ATIŞ',kapikulu:'AĞIR MUHAFIZ VURUŞU'};
 const STRUCTURES=[{id:'barracks',name:'KIŞLA',cost:125,unlock:1,stock:2},{id:'tower',name:'OKÇU KULESİ',cost:110,unlock:2,stock:2},{id:'farm',name:'ÇİFTLİK',cost:100,unlock:3,stock:2},{id:'stable',name:'AHIR',cost:150,unlock:5,stock:1}];
 class AkıncıScene extends Phaser.Scene{
  constructor(){super('battle');this.resetState();}
@@ -269,7 +270,7 @@ class AkıncıScene extends Phaser.Scene{
   if(selected==='units'){
    Object.entries(TYPES).sort(([ka],[kb])=>Number(!!this.unlockedUnits[kb])-Number(!!this.unlockedUnits[ka])).forEach(([key,v],i)=>{
     const ok=!!this.unlockedUnits[key],n=this.reserves[key]??0,unlimited=key==='sword';
-    const detail=unlimited?'Sınırsız asker • Akçe ile yetiştir':(ok?(n?'Kalan yerleştirme hakkı: '+n:'Hakkın yok • Paket aç'):'Paketlerden elde edilir');
+    const detail=(unlimited?'Sınırsız asker • Akçe ile yetiştir':(ok?(n?'Kalan yerleştirme hakkı: '+n:'Hakkın yok • Paket aç'):'Paketlerden elde edilir'))+'\n'+(SPECIALS[key]||'ÖZEL SALDIRI');
     const foot=unlimited?'İŞE AL  •  '+v.cost+' AKÇE':(ok?(n?'YERLEŞTİR  •  ÜCRETSİZ':'PAKET AÇ'):'PAKETTEN ÇIKAR');
     card(i*238,226,v.name,detail,!ok,()=>{
      if(unlimited){this.recruit(key);return;}if(ok&&n){this.recruit(key);return;}this.armoryTab='packs';this.armoryScroll=0;this.drawArmory();this.say('Bu askeri elde etmek için bir paket aç.');
