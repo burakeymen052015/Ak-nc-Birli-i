@@ -867,8 +867,20 @@ class AkıncıScene extends Phaser.Scene{
   const footer=this.add.graphics();footer.lineStyle(1,0x684b45,.8).lineBetween(75,674,1205,674);root.add(footer);
   const back=this.add.text(640,660,'ANA MENÜYE DÖN',{fontSize:'13px',fontStyle:'bold',color:'#f3dfc5',backgroundColor:'#713b43',padding:{x:20,y:8}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{root.destroy(true);this.menuUpgradeLayer=null;});
   root.add(back);
- }  playUpgradeReveal(type,stat,level){
-  this.upgradeRevealLayer?.destroy(true);
+ }  cleanupUpgradeReveal(){
+  const soldier=this.upgradeRevealSoldier;
+  if(soldier){
+   if(soldier.meta?.body)this.tweens.killTweensOf(soldier.meta.body);
+   (soldier.meta?.walk||[]).forEach(t=>t?.stop?.());
+   this.tweens.killTweensOf(soldier);
+   if(soldier.active)soldier.destroy(true);
+   this.upgradeRevealSoldier=null;
+  }
+  if(this.upgradeRevealLayer?.active)this.upgradeRevealLayer.destroy(true);
+  this.upgradeRevealLayer=null;
+ }
+ playUpgradeReveal(type,stat,level){
+  this.cleanupUpgradeReveal();
   const layer=this.upgradeRevealLayer=this.add.container(0,0).setDepth(650);
   const shade=this.add.rectangle(0,0,W,H,0x08070d,.94).setOrigin(0).setInteractive();
   const rays=this.add.graphics();for(let i=0;i<18;i++){const a=i*Math.PI/9,x=640+Math.cos(a)*270,y=350+Math.sin(a)*210;rays.lineStyle(i%2?2:4,0xc64e68,i%3?.15:.28).lineBetween(640,345,x,y);}
@@ -879,7 +891,7 @@ class AkıncıScene extends Phaser.Scene{
   const glow=this.add.circle(640,275,92,0xd84b69,.13).setStrokeStyle(3,0xf19aa8,.75);layer.add(glow);
   for(let i=0;i<22;i++){const p=this.add.circle(640,275,Phaser.Math.Between(2,5),0xffa4b1,.9).setDepth(653),a=i*Math.PI*2/22,r=Phaser.Math.Between(105,175);this.tweens.add({targets:p,x:640+Math.cos(a)*r,y:275+Math.sin(a)*r,alpha:0,scale:.2,duration:650+Math.random()*350,ease:'Cubic.easeOut',onComplete:()=>p.destroy()});}
   this.tweens.add({targets:[seal,glow],angle:360,scale:1.22,duration:850,ease:'Cubic.easeInOut'});
-  const soldier=this.soldier(640,390,type,false,2);soldier.setScale(.05).setDepth(654);layer.add(soldier);
+  const soldier=this.soldier(640,390,type,false,2);this.upgradeRevealSoldier=soldier;soldier.setScale(.05).setDepth(654);layer.add(soldier);
   const statNames={damage:'KESKİNLİK',hp:'MUHAFAZALIK',speed:'SÜRAT'};
   const reveal=this.add.text(640,510,TYPES[type].name+'  •  '+statNames[stat]+' SEVİYE '+level,{fontSize:'17px',fontStyle:'bold',color:'#fff0d8'}).setOrigin(.5).setAlpha(0);layer.add(reveal);
   this.tweens.add({targets:soldier,scale:1.28,duration:780,delay:480,ease:'Back.easeOut'});
@@ -888,7 +900,7 @@ class AkıncıScene extends Phaser.Scene{
    if(!layer.active)return;
    const done=this.add.text(640,570,'MÜHÜR TAMAMLANDI',{fontSize:'14px',fontStyle:'bold',color:'#ffabb8',backgroundColor:'#542c37',padding:{x:22,y:11}}).setOrigin(.5).setInteractive({useHandCursor:true});
    layer.add(done);done.on('pointerup',()=>{
-    layer.destroy(true);this.upgradeRevealLayer=null;
+    this.cleanupUpgradeReveal();
     if(this.menuUpgradeLayer){this.menuUpgradeLayer.destroy(true);this.menuUpgradeLayer=null;this.showMenuUpgrades();}
     this.refresh();
    });
@@ -923,7 +935,7 @@ class AkıncıScene extends Phaser.Scene{
  nextLevel(){const level=Math.min(LEVELS.length,this.level+1);this.saveMeta();try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
  retryLevel(){this.saveMeta();this.scene.restart({fresh:true,level:this.level,menu:false});}
  finish(win){
-  if(this.ended)return;this.ended=true;if(win){this.rubies+=5;this.saveMeta();this.refresh();}
+  if(this.ended)return;this.ended=true;if(win){this.rubies+=5;this.saveMeta();const unlockedLevel=Math.min(LEVELS.length,this.level+1);try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level:unlockedLevel,completedLevel:this.level}));}catch(e){}this.refresh();}
   
   this.add.rectangle(640,360,W,H,0x0d1419,.88).setDepth(300);
   const finalWin=win&&this.level>=20;
