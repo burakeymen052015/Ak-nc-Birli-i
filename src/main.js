@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import './style.css';
 
-const W=1280,H=720,FLOOR=450,LANES=[0,14,28,42,56],MAX_FRIENDS=18,MAX_ENEMIES=20;
+const W=1280,H=720,FLOOR=450,LANES=[0,19,38,57,76],MAX_FRIENDS=18,MAX_ENEMIES=20;
 const PHI=1.618,TYPE_SCALE={body:14,section:Math.round(14*PHI),display:Math.round(14*PHI*PHI)};
 const BASE_LEVELS=[
  {name:'SINIR OVASI',sky:0x637f92,horizon:0xd0b98e,mountain:0x687d79,far:0x526b61,ground:0x6e8051,path:0x8b7956,detail:0xa49a60},
