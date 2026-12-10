@@ -630,12 +630,14 @@ class AkıncıScene extends Phaser.Scene{
  update(time,delta){
   if(this.paused||this.ended||this.packOpening)return;const dt=Math.min(delta/1000,.04);this.elapsed+=dt;this.chargeTime=Math.max(0,this.chargeTime-dt);this.chargeCooldown=Math.max(0,this.chargeCooldown-dt);this.guardTime=Math.max(0,this.guardTime-dt);this.guardCooldown=Math.max(0,this.guardCooldown-dt);
   this.enemyClock+=dt;if(this.enemyClock>=Math.max(6.6,9-(this.level-1)*.045)&&this.enemies.length<MAX_ENEMIES-2){this.enemyClock=0;this.enemyAI();}
-  this.fight(this.friends,this.enemies,true,dt);this.fight(this.enemies,this.friends,false,dt);this.towerFire(dt);this.enemyCastleFire(dt);
+  this.fight(this.friends,this.enemies,true,dt);if(this.enemyHp<=0){this.finish(true);return;}
+  this.fight(this.enemies,this.friends,false,dt);if(this.playerHp<=0){this.finish(false);return;}
+  if(this.ended)return;this.towerFire(dt);this.enemyCastleFire(dt);
   this.friends=this.friends.filter(u=>u.active);this.enemies=this.enemies.filter(u=>u.active);
-  if(this.enemyHp<=0)this.finish(true);else if(this.playerHp<=0)this.finish(false);
  }
  fight(side,opponents,friendly,dt){
   for(const u of side){
+   if(this.ended)return;
    if(!u.active||u.meta.dead)continue;
    const m=u.meta,base=friendly?1000:420;
    // Her birlik kendi tayin edilen hattını korur; yalnızca hedef seçerken yakın hatları da gözetir.
@@ -665,6 +667,8 @@ class AkıncıScene extends Phaser.Scene{
      if(friendly){this.enemyHp=Math.max(0,this.enemyHp-damage);this.paintBar(this.enemyBar,this.enemyHp/(this.enemyCastleMax||1500),true);}
      else{this.playerHp=Math.max(0,this.playerHp-damage);this.paintBar(this.playerBar,this.playerHp/(this.playerCastleMax||1500),false);}
      this.impact(u.x+(friendly?16:-16),u.y-55);
+     if(friendly&&this.enemyHp<=0){this.finish(true);return;}
+     if(!friendly&&this.playerHp<=0){this.finish(false);return;}
     }
    }else{
     const blocker=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<(m.type==='horse'?70:58)&&((v.x-u.x)*m.dir)>0);
