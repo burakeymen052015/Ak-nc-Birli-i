@@ -50,7 +50,7 @@ const PACKS=[
  {id:'basic',name:'USTA PAKETİ',cost:18,quantity:35,detail:'35 aynı tür asker',weights:{common:70,rare:25,epic:5,legendary:0}},
  {id:'elite',name:'SEÇKİN PAKET',cost:45,quantity:40,detail:'40 aynı tür asker',weights:{common:35,rare:42,epic:20,legendary:3}},
  {id:'royal',name:'SULTAN PAKETİ',cost:95,quantity:45,detail:'45 aynı tür asker',weights:{common:10,rare:35,epic:40,legendary:15}}
-];;
+];
 const PACK_POOL=[
  {type:'azap',rarity:'common'},{type:'levent',rarity:'common'},{type:'musellem',rarity:'common'},{type:'sekban',rarity:'common'},
  {type:'horse',rarity:'rare'},{type:'akinji',rarity:'rare'},{type:'janissary',rarity:'rare'},{type:'bostanci',rarity:'rare'},
