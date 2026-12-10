@@ -231,6 +231,7 @@ class AkıncıScene extends Phaser.Scene{
   this.gemsText=this.add.text(177,126,'◆ '+this.gems+' ZÜMRÜT',{fontSize:'14px',fontStyle:'bold',color:'#8fe2c0'}).setDepth(112);
   this.waveText=this.add.text(1130,98,'SEFER 1',{fontSize:'21px',fontStyle:'bold',color:'#f5dda0'}).setOrigin(.5).setDepth(112);
   this.enemyHint=this.add.text(1130,128,'Düşman keşifte',{fontSize:'15px',color:'#f0d2c5'}).setOrigin(.5).setDepth(112);
+  if(TEST_MODE)this.add.text(640,57,'ÖZEL TEST • TÜM İÇERİK AÇIK',{fontSize:'12px',fontStyle:'bold',color:'#f4d48d',backgroundColor:'#182a2b',padding:{x:10,y:4}}).setOrigin(.5).setDepth(112);
   this.ageText=this.add.text(640,88,'ÇAĞ I • SINIR BEYLİĞİ',{fontSize:'16px',fontStyle:'bold',color:'#fff0ce'}).setOrigin(.5).setDepth(112);
   if(this.isNight)this.nightText=this.add.text(640,113,'AY IŞIĞINDA SEFER  •  HER 4. DALGA GECE BASKINI',{fontSize:'11px',fontStyle:'bold',color:'#c9d9ef',stroke:'#101b2a',strokeThickness:3}).setOrigin(.5).setDepth(112);
   this.actionButton(350,'HÜCUM','Q',()=>this.activateCharge());this.actionButton(480,'SİPER','E',()=>this.activateGuard());this.actionButton(610,'SİLAH USTASI','R',()=>this.upgradeWeapons());this.actionButton(740,'ZIRH USTASI','T',()=>this.upgradeArmor());
