@@ -2,6 +2,10 @@ import Phaser from 'phaser';
 import './style.css';
 
 const W=1280,H=720,FLOOR=450,LANES=[0,14,28,42,56],MAX_FRIENDS=18,MAX_ENEMIES=20;
+const TEST_MODE=true,TEST_GOLD=999999,TEST_GEMS=999999,TEST_FOOD=999999;
+const CAMPAIGN_STORAGE_KEY=TEST_MODE?'akinci-birligi-test-campaign-v1':CAMPAIGN_STORAGE_KEY;
+const META_STORAGE_KEY=TEST_MODE?'akinci-birligi-test-meta-v1':META_STORAGE_KEY;
+const SAVE_STORAGE_KEY=TEST_MODE?'akinci-birligi-test-save-v1':SAVE_STORAGE_KEY;
 const PHI=1.618,TYPE_SCALE={body:14,section:Math.round(14*PHI),display:Math.round(14*PHI*PHI)};
 const BASE_LEVELS=[
  {name:'SINIR OVASI',sky:0x637f92,horizon:0xd0b98e,mountain:0x687d79,far:0x526b61,ground:0x6e8051,path:0x8b7956,detail:0xa49a60},
@@ -70,9 +74,10 @@ class AkıncıScene extends Phaser.Scene{
  }
  create(){
   this.resetState();
-  if(!this.startFresh&&!this.campaignData){try{const saved=JSON.parse(localStorage.getItem('akinci-birligi-campaign-v1')||'null');if(saved?.level)this.level=Math.max(1,Math.min(LEVELS.length,saved.level));}catch(e){}}
+  if(!this.startFresh&&!this.campaignData){try{const saved=JSON.parse(localStorage.getItem(CAMPAIGN_STORAGE_KEY)||'null');if(saved?.level)this.level=Math.max(1,Math.min(LEVELS.length,saved.level));}catch(e){}}
   if(this.campaignData){this.gold=this.campaignData.gold??210;this.food=this.campaignData.food??110;this.reserves={...this.reserves,...(this.campaignData.reserves||{})};this.structureStock={...this.structureStock,...(this.campaignData.structureStock||{})};this.age=this.campaignData.age??1;this.kills=this.campaignData.kills??0;this.weaponLevel=this.campaignData.weaponLevel??0;this.armorLevel=this.campaignData.armorLevel??0;}
   this.loadMeta();this.unlockedUnits={sword:true,...(this.unlockedUnits||{}),...(this.campaignData?.unlockedUnits||{})};
+  if(TEST_MODE){this.gold=TEST_GOLD;this.gems=TEST_GEMS;this.food=TEST_FOOD;this.unlockedUnits=Object.fromEntries(Object.keys(TYPES).map(k=>[k,true]));this.reserves=Object.fromEntries(Object.keys(TYPES).map(k=>[k,999999]));this.structureStock=Object.fromEntries(STRUCTURES.map(v=>[v.id,999999]));this.weaponLevel=4;this.armorLevel=4;}
   this.enemyCastleMax=Math.round(1500*(1+(this.level-1)*.055));this.playerCastleMax=1500;this.enemyHp=this.enemyCastleMax;
   this.isNight=[13,17,20].includes(this.level);
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1040,true);this.decor();this.nightAmbience();
@@ -323,24 +328,24 @@ class AkıncıScene extends Phaser.Scene{
    Object.entries(TYPES).sort(([ka],[kb])=>{const rank=k=>(k==='sword'||k==='bow')?3:(this.unlockedUnits[k]&&(this.reserves[k]??0)>0?2:(this.unlockedUnits[k]?1:0));return rank(kb)-rank(ka);}).forEach(([key,v],i)=>{
     const ok=!!this.unlockedUnits[key],n=this.reserves[key]??0,unlimited=key==='sword'||key==='bow';
     const available=unlimited||(ok&&n>0),detail=(unlimited?'Sınırsız asker • Akçe ile yetiştir':(available?'Yerleştirme hakkı: '+n:(ok?'Hak tükendi • Yeniden paket aç':'Paketlerden elde edilir')))+'\n'+(SPECIALS[key]||'ÖZEL SALDIRI');
-    const foot=unlimited?'İŞE AL  •  '+v.cost+' AKÇE':(available?'YERLEŞTİR  •  ÜCRETSİZ':(ok?'HAK TÜKENDİ':'PAKETTEN ÇIKAR'));
+    const foot=TEST_MODE?'İŞE AL / YERLEŞTİR  •  ÜCRETSİZ':(unlimited?'İŞE AL  •  '+v.cost+' AKÇE':(available?'YERLEŞTİR  •  ÜCRETSİZ':(ok?'HAK TÜKENDİ':'PAKETTEN ÇIKAR'));
     card(i*238,226,v.name,detail,!available,()=>{
      if(unlimited){this.recruit(key);return;}if(ok&&n){this.recruit(key);return;}this.armoryTab='packs';this.armoryScroll=0;this.drawArmory();this.say('Bu askeri elde etmek için bir paket aç.');
     },v.color,key,foot);
    });
   }else if(selected==='buildings'){
    STRUCTURES.forEach((v,i)=>{
-    const ok=this.level>=v.unlock,n=this.structureStock[v.id]??0;
+    const ok=TEST_MODE||this.level>=v.unlock,n=this.structureStock[v.id]??0;
     const detail=ok?(n?'Kalan hak: '+n:'İnşa hakkı tükendi'):'Bölüm '+v.unlock+' itibarıyla açılır';
-    const foot=ok?(n?'İNŞA ET  •  '+v.cost+' AKÇE':'YENİLE  •  '+v.cost*2+' AKÇE'):'KİLİTLİ';
+    const foot=TEST_MODE?'İNŞA ET  •  ÜCRETSİZ':(ok?(n?'İNŞA ET  •  '+v.cost+' AKÇE':'YENİLE  •  '+v.cost*2+' AKÇE'):'KİLİTLİ');
     card(i*272,260,v.name,detail,!ok,()=>{
-     if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}if(n){this.build(v.id);return;}
+     if(!ok){this.say(v.unlock+'. bölümde açılacak.');return;}if(n||TEST_MODE){this.build(v.id);return;}
      const fee=v.cost*2;if(this.gold<fee){this.say(fee+' akçe gerekli.');return;}
      this.gold-=fee;this.structureStock[v.id]=Math.max(1,Math.ceil(v.stock/2));this.refresh();this.drawArmory();this.say(v.name+' hakkı yenilendi.');
     },0xc3a36b,v.id,foot);
    });
   }else{
-   PACKS.forEach((p,i)=>{const chances=Object.entries(p.weights).filter(([,w])=>w>0).map(([k,w])=>({common:'Yaygın',rare:'Nadir',epic:'Destansı',legendary:'Efsanevi'}[k]+' %'+w)).join('  •  ');card(i*390,360,p.name,p.detail+'\n'+chances,false,()=>this.openPack(p),0x4c9a83,'sword','AÇ  •  '+p.cost+' ZÜMRÜT');});
+   PACKS.forEach((p,i)=>{const chances=Object.entries(p.weights).filter(([,w])=>w>0).map(([k,w])=>({common:'Yaygın',rare:'Nadir',epic:'Destansı',legendary:'Efsanevi'}[k]+' %'+w)).join('  •  ');card(i*390,360,p.name,p.detail+'\n'+chances,false,()=>this.openPack(p),0x4c9a83,'sword',TEST_MODE?'ÜCRETSİZ AÇ':'AÇ  •  '+p.cost+' ZÜMRÜT');});
   }
   const contentWidth=selected==='units'?Object.keys(TYPES).length*238:selected==='buildings'?STRUCTURES.length*272:PACKS.length*390;
   const maxScroll=Math.max(0,contentWidth-viewport.w);
@@ -428,9 +433,9 @@ class AkıncıScene extends Phaser.Scene{
   if(this.ended)return;const spec=TYPES[type];if(!spec)return;
   const team=enemy?this.enemies:this.friends;
   
-  if(!enemy&&(type==='sword'||type==='bow')&&this.gold<spec.cost){this.say('Yaya yetiştirmek için '+spec.cost+' akçe gerekli.');return;}
+  if(!TEST_MODE&&!enemy&&(type==='sword'||type==='bow')&&this.gold<spec.cost){this.say('Yaya yetiştirmek için '+spec.cost+' akçe gerekli.');return;}
   if(team.length>=(enemy?MAX_ENEMIES:MAX_FRIENDS)){if(!enemy)this.say('Birlik safları dolu. Önce mevcut askerlerin ilerlesin.');return;}
-  if(!enemy){if(type!=='sword'&&type!=='bow'&&!this.unlockedUnits[type]){this.say(spec.name+' henüz koleksiyonunda yok. Paketlerden çıkar.');return;}if(type!=='sword'&&type!=='bow'&&(this.reserves[type]??0)<=0){this.say(spec.name+' yerleştirme hakkı bitti. Yeniden paket açmalısın.');return;}if(type==='sword'||type==='bow'){this.gold-=spec.cost;}else{this.reserves[type]--;this.saveMeta();}this.refresh();if(this.armoryOpen)this.drawArmory();}
+  if(!enemy){if(!TEST_MODE&&type!=='sword'&&type!=='bow'&&!this.unlockedUnits[type]){this.say(spec.name+' henüz koleksiyonunda yok. Paketlerden çıkar.');return;}if(!TEST_MODE&&type!=='sword'&&type!=='bow'&&(this.reserves[type]??0)<=0){this.say(spec.name+' yerleştirme hakkı bitti. Yeniden paket açmalısın.');return;}if(!TEST_MODE){if(type==='sword'||type==='bow'){this.gold-=spec.cost;}else{this.reserves[type]--;this.saveMeta();}}this.refresh();if(this.armoryOpen)this.drawArmory();}
   const lane=enemy?(this.enemySpawnIndex++%LANES.length):(this.friendSpawnIndex++%LANES.length),rank=Math.floor((enemy?this.enemySpawnIndex:this.friendSpawnIndex)/LANES.length);
   const spawn=enemy?1015+rank*46:205-rank*46;
   const u=this.soldier(spawn,type,enemy,enemy?-1:1,lane);if(enemy&&this.nightRaidWave)u.meta.nightRaid=true;team.push(u);
@@ -566,13 +571,13 @@ class AkıncıScene extends Phaser.Scene{
   return c;
  }
  build(type){
-  const costs={tower:110,barracks:125,stable:150,farm:100},cost=costs[type]??125;if(this.gold<cost){this.say('İnşaat için altın yetersiz.');return;}
-  if(this.level<(STRUCTURES.find(v=>v.id===type)?.unlock??1)){this.say('Bu yapı henüz açılmadı.');return;}if((this.structureStock[type]??0)<=0){this.say('Bu yapının kullanım hakkı bitti. Ocağı açıp yenile.');return;}if(this.buildings.filter(b=>b.type===type).length>=3){this.say('Bu yapıdan üç adet kurabilirsin.');return;}
-  this.gold-=cost;this.structureStock[type]--;const offsets={tower:365,barracks:330,stable:440,farm:515},x=offsets[type]+this.buildings.filter(b=>b.type===type).length*72;this.makeBuilding(type,x);this.refresh();if(this.armoryOpen)this.drawArmory();this.say('Yeni yapı tamamlandı.');
+  const costs={tower:110,barracks:125,stable:150,farm:100},cost=costs[type]??125;if(!TEST_MODE&&this.gold<cost){this.say('İnşaat için altın yetersiz.');return;}
+  if(!TEST_MODE&&this.level<(STRUCTURES.find(v=>v.id===type)?.unlock??1)){this.say('Bu yapı henüz açılmadı.');return;}if(!TEST_MODE&&(this.structureStock[type]??0)<=0){this.say('Bu yapının kullanım hakkı bitti. Ocağı açıp yenile.');return;}if(this.buildings.filter(b=>b.type===type).length>=3){this.say('Bu yapıdan üç adet kurabilirsin.');return;}
+  if(!TEST_MODE){this.gold-=cost;this.structureStock[type]--;}const offsets={tower:365,barracks:330,stable:440,farm:515},x=offsets[type]+this.buildings.filter(b=>b.type===type).length*72;this.makeBuilding(type,x);this.refresh();if(this.armoryOpen)this.drawArmory();this.say('Yeni yapı tamamlandı.');
  }
  advanceAge(){
-  if(this.age>=3){this.say('Üçüncü çağın ötesine geçilemez.');return;}if(this.gold<280){this.say('Çağ atlamak için 280 altın gerekli.');return;}
-  this.gold-=280;this.age++;const hpGain=this.age===2?10:15,damageGain=this.age===2?3:4;this.friends.forEach(u=>{u.meta.hp+=hpGain;u.meta.max+=hpGain;u.meta.damage+=damageGain;});
+  if(this.age>=3){this.say('Üçüncü çağın ötesine geçilemez.');return;}if(!TEST_MODE&&this.gold<280){this.say('Çağ atlamak için 280 altın gerekli.');return;}
+  if(!TEST_MODE)this.gold-=280;this.age++;const hpGain=this.age===2?10:15,damageGain=this.age===2?3:4;this.friends.forEach(u=>{u.meta.hp+=hpGain;u.meta.max+=hpGain;u.meta.damage+=damageGain;});
   this.ageText.setText(this.age===2?'ÇAĞ II • UÇ BEYLİĞİ':'ÇAĞ III • GÜÇLÜ DEVLET');this.refresh();this.say('Yeni çağ başladı! Ordun güçlendi.');
  }
  prepareCampaignBattle(){
@@ -593,10 +598,10 @@ class AkıncıScene extends Phaser.Scene{
   this.refresh();this.paintBar(this.playerBar,1,false);this.paintBar(this.enemyBar,1,true);
   this.say('Muhasara başladı. Muharebeyi kazan ve sancağı fethet!');
  }
- saveProgress(){try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level:this.level}));}catch(e){}this.saveMeta();}
+ saveProgress(){try{localStorage.setItem(CAMPAIGN_STORAGE_KEY,JSON.stringify({level:this.level}));}catch(e){}this.saveMeta();}
  restoreProgress(){
   try{
-   const raw=localStorage.getItem('akinci-birligi-save-v1');if(!raw)return;
+   const raw=localStorage.getItem(SAVE_STORAGE_KEY);if(!raw)return;
    const d=JSON.parse(raw);if(!d||typeof d.gold!=='number')return;
    this.level=d.level??1;this.enemyCastleMax=Math.round(1500*(1+(this.level-1)*.075));this.gold=d.gold;this.food=d.food??110;this.wave=d.wave??1;this.age=d.age??1;this.kills=d.kills??0;this.weaponLevel=d.weaponLevel??0;this.armorLevel=d.armorLevel??0;this.playerHp=d.playerHp??1500;this.enemyHp=d.enemyHp??1500;this.enemyClock=d.enemyClock??0;
    this.unlockedUnits={sword:true,bow:true,...(d.unlockedUnits||{})};Object.entries(TYPES).forEach(([k,v])=>{if(this.level>=v.unlock)this.unlockedUnits[k]=true;});
@@ -610,7 +615,7 @@ class AkıncıScene extends Phaser.Scene{
    this.say('Önceki seferin kaydı yüklendi.');
   }catch(e){}
  }
- economy(){if(this.ended||this.paused)return;const farms=this.buildings.filter(b=>b.type==='farm').length,barracks=this.buildings.filter(b=>b.type==='barracks').length;this.gold=Math.min(999,this.gold+12+barracks*3+farms*2);this.food=Math.min(350,this.food+4+barracks+farms*5);this.refresh();}
+ economy(){if(this.ended||this.paused)return;if(TEST_MODE){this.gold=TEST_GOLD;this.gems=TEST_GEMS;this.food=TEST_FOOD;this.refresh();return;}const farms=this.buildings.filter(b=>b.type==='farm').length,barracks=this.buildings.filter(b=>b.type==='barracks').length;this.gold=Math.min(999,this.gold+12+barracks*3+farms*2);this.food=Math.min(350,this.food+4+barracks+farms*5);this.refresh();}
  enemyAI(){
   if(this.ended||this.paused||this.enemies.length>=MAX_ENEMIES-1)return;
   const pool=['sword','bow','azap','azap','levent','musellem','sekban'];
@@ -722,8 +727,8 @@ class AkıncıScene extends Phaser.Scene{
  impact(x,y){const fx=this.add.circle(x,y,5,0xffd27c,.9).setDepth(60);this.tweens.add({targets:fx,scale:2.5,alpha:0,duration:240,onComplete:()=>fx.destroy()});}
  activateCharge(){if(this.ended||this.paused)return;if(this.chargeCooldown>0){this.say('Hücum emri için '+Math.ceil(this.chargeCooldown)+' saniye bekle.');return;}this.chargeTime=6;this.chargeCooldown=24;this.say('HÜCUM! Akıncılar ileri!');}
  activateGuard(){if(this.ended||this.paused)return;if(this.guardCooldown>0){this.say('Siper için '+Math.ceil(this.guardCooldown)+' saniye bekle.');return;}this.guardTime=7;this.guardCooldown=26;this.say('SİPER AL! Birlikler korunuyor.');}
- upgradeWeapons(){if(this.ended||this.paused)return;const cost=180+this.weaponLevel*130;if(this.weaponLevel>=4){this.say('Silah ustalığı en yüksek seviyede.');return;}if(this.gold<cost){this.say('Silah geliştirmesi için '+cost+' altın gerekli.');return;}this.gold-=cost;this.weaponLevel++;this.friends.forEach(u=>{u.meta.damage+=4;});this.refresh();this.say('Silahlar geliştirildi. Hasar arttı.');}
- upgradeArmor(){if(this.ended||this.paused)return;const cost=170+this.armorLevel*120;if(this.armorLevel>=4){this.say('Zırh ustalığı en yüksek seviyede.');return;}if(this.gold<cost){this.say('Zırh geliştirmesi için '+cost+' altın gerekli.');return;}this.gold-=cost;this.armorLevel++;this.friends.forEach(u=>{u.meta.hp+=12;u.meta.max+=12;});this.refresh();this.say('Zırhlar güçlendirildi. Birlik dayanıklılığı arttı.');}
+ upgradeWeapons(){if(this.ended||this.paused)return;const cost=180+this.weaponLevel*130;if(this.weaponLevel>=4){this.say('Silah ustalığı en yüksek seviyede.');return;}if(!TEST_MODE&&this.gold<cost){this.say('Silah geliştirmesi için '+cost+' altın gerekli.');return;}if(!TEST_MODE)this.gold-=cost;this.weaponLevel++;this.friends.forEach(u=>{u.meta.damage+=4;});this.refresh();this.say('Silahlar geliştirildi. Hasar arttı.');}
+ upgradeArmor(){if(this.ended||this.paused)return;const cost=170+this.armorLevel*120;if(this.armorLevel>=4){this.say('Zırh ustalığı en yüksek seviyede.');return;}if(!TEST_MODE&&this.gold<cost){this.say('Zırh geliştirmesi için '+cost+' altın gerekli.');return;}if(!TEST_MODE)this.gold-=cost;this.armorLevel++;this.friends.forEach(u=>{u.meta.hp+=12;u.meta.max+=12;});this.refresh();this.say('Zırhlar güçlendirildi. Birlik dayanıklılığı arttı.');}
  enemyCastleFire(dt){this.enemySiegeClock+=dt;if(this.enemySiegeClock<6.5)return;this.enemySiegeClock=0;const target=this.friends.filter(u=>u.active&&!u.meta.dead).sort((a,b)=>Math.abs(a.x-930)-Math.abs(b.x-930))[0];if(!target)return;const shot=this.add.circle(1100,FLOOR-125,7,0xe08a55).setDepth(65);this.tweens.add({targets:shot,x:target.x,y:FLOOR-55,duration:360,onComplete:()=>{shot.destroy();this.damage(target,22+this.wave);this.impact(target.x,FLOOR-55);}});}
  towerFire(dt){
   for(const b of this.buildings.filter(v=>v.type==='tower')){b.cool-=dt;if(b.cool<=0){const t=this.enemies.filter(u=>u.active&&Math.abs(u.x-b.x)<260).sort((a,c)=>Math.abs(a.x-b.x)-Math.abs(c.x-b.x))[0];if(t){b.cool=1.8;const arrow=this.add.rectangle(b.x,FLOOR-95,17,3,0xe5d4a5).setDepth(50);this.tweens.add({targets:arrow,x:t.x,y:FLOOR-60,duration:260,onComplete:()=>{arrow.destroy();this.damage(t,17);this.impact(t.x,FLOOR-58);}});}}}
@@ -731,12 +736,12 @@ class AkıncıScene extends Phaser.Scene{
  refresh(){this.goldText.setText('✦ '+this.gold+' AKÇE');this.foodText.setText('ERZAK '+this.food);this.gemsText?.setText('◆ '+this.gems+' ZÜMRÜT');}
  lootText(x,y,label,color){const t=this.add.text(x,y-35,label,{fontSize:'15px',fontStyle:'bold',color:'#'+color.toString(16).padStart(6,'0'),stroke:'#17211d',strokeThickness:4}).setOrigin(.5).setDepth(160);this.tweens.add({targets:t,y:y-78,alpha:0,duration:1050,onComplete:()=>t.destroy()});}
  gemBurst(x,y){const ring=this.add.circle(x,y,8,0x62e5b2,.18).setStrokeStyle(3,0x9bffd5,.95).setDepth(170);const star=this.add.star(x,y,6,4,13,0x8dffd0).setDepth(171);this.tweens.add({targets:[ring,star],scale:3.1,alpha:0,angle:90,duration:650,ease:'Cubic.easeOut',onComplete:()=>{ring.destroy();star.destroy();}});for(let i=0;i<9;i++){const p=this.add.circle(x,y,3,0x9bffd0).setDepth(172),a=i*Math.PI*2/9;this.tweens.add({targets:p,x:x+Math.cos(a)*Phaser.Math.Between(24,48),y:y+Math.sin(a)*Phaser.Math.Between(24,48),alpha:0,scale:.2,duration:520,onComplete:()=>p.destroy()});}}
- saveMeta(){try{const previous=JSON.parse(localStorage.getItem('akinci-birligi-meta-v1')||'{}');localStorage.setItem('akinci-birligi-meta-v1',JSON.stringify({...previous,gems:Math.max(0,Math.floor(this.gems??0)),reserves:this.reserves,unlockedUnits:this.unlockedUnits,economy42Bonus:true}));}catch(e){}}
- loadMeta(){try{const d=JSON.parse(localStorage.getItem('akinci-birligi-meta-v1')||'null');if(d){this.gems=Math.max(0,Math.floor(d.gems??65));if(!d.economy42Bonus){this.gems+=15;d.economy42Bonus=true;d.gems=this.gems;localStorage.setItem('akinci-birligi-meta-v1',JSON.stringify(d));}this.reserves={...this.reserves,...(d.reserves||{})};this.unlockedUnits={sword:true,...(d.unlockedUnits||{})};}else this.saveMeta();}catch(e){this.gems=65;this.unlockedUnits={sword:true,bow:true};}}
+ saveMeta(){try{const previous=JSON.parse(localStorage.getItem(META_STORAGE_KEY)||'{}');localStorage.setItem(META_STORAGE_KEY,JSON.stringify({...previous,gems:TEST_MODE?TEST_GEMS:Math.max(0,Math.floor(this.gems??0)),reserves:this.reserves,unlockedUnits:this.unlockedUnits,economy42Bonus:true}));}catch(e){}}
+ loadMeta(){try{const d=JSON.parse(localStorage.getItem(META_STORAGE_KEY)||'null');if(d){this.gems=Math.max(0,Math.floor(d.gems??65));if(!d.economy42Bonus){this.gems+=15;d.economy42Bonus=true;d.gems=this.gems;localStorage.setItem(META_STORAGE_KEY,JSON.stringify(d));}this.reserves={...this.reserves,...(d.reserves||{})};this.unlockedUnits={sword:true,...(d.unlockedUnits||{})};}else this.saveMeta();}catch(e){this.gems=65;this.unlockedUnits={sword:true,bow:true};}}
  openPack(pack){
   if(this.ended||(this.paused&&!this.menuLayer))return;
-  if(this.gems<pack.cost){this.say('Bu paket için '+pack.cost+' zümrüt gerekli. Düşmanlardan zümrüt bulabilirsin.');return;}
-  this.gems-=pack.cost;this.refresh();this.saveMeta();this.packOpening=true;
+  if(!TEST_MODE&&this.gems<pack.cost){this.say('Bu paket için '+pack.cost+' zümrüt gerekli. Düşmanlardan zümrüt bulabilirsin.');return;}
+  if(!TEST_MODE)this.gems-=pack.cost;this.refresh();this.saveMeta();this.packOpening=true;
   const layer=this.packLayer=this.add.container(0,0).setDepth(600),shade=this.add.rectangle(0,0,W,H,0x07100f,.88).setOrigin(0).setInteractive(),panel=this.add.graphics();
   panel.fillStyle(0x172b28,.99).fillRoundedRect(390,145,500,430,22);panel.lineStyle(3,0xb8a06b,1).strokeRoundedRect(390,145,500,430,22);layer.add([shade,panel]);
   const title=this.add.text(640,190,pack.name,{fontFamily:'Georgia',fontSize:'28px',fontStyle:'bold',color:'#f6dfae'}).setOrigin(.5);
@@ -779,12 +784,24 @@ class AkıncıScene extends Phaser.Scene{
    addButton(340,'SEFERE DEVAM ET',()=>this.pause(),true);addButton(420,'BÖLÜMÜ YENİDEN BAŞLAT',()=>this.retryLevel());addButton(500,'ANA MENÜYE DÖN',()=>this.returnToMainMenu());
   }else{this.pauseLayer?.destroy(true);this.pauseLayer=null;this.paused=false;}
  }
+ showTestLevelPicker(){
+  if(!TEST_MODE)return;this.testLevelLayer?.destroy(true);
+  const root=this.testLevelLayer=this.add.container(0,0).setDepth(580),shade=this.add.rectangle(0,0,W,H,0x07100f,.94).setOrigin(0).setInteractive(),panel=this.add.graphics();panel.fillStyle(0x172a28,.99).fillRoundedRect(90,75,1100,570,18);panel.lineStyle(3,0xc6a66e,.95).strokeRoundedRect(90,75,1100,570,18);root.add([shade,panel]);
+  root.add(this.add.text(640,112,'AÇIK BÖLÜMLER  •  1–20',{fontFamily:'Georgia',fontSize:'30px',fontStyle:'bold',color:'#f3dfb8'}).setOrigin(.5));
+  root.add(this.add.text(640,151,'Herhangi bir bölümü seçerek doğrudan savaşa başlayabilirsin.',{fontSize:'15px',color:'#d8c9a9'}).setOrigin(.5));
+  LEVELS.forEach((level,i)=>{const col=i%5,row=Math.floor(i/5),x=135+col*210,y=192+row*92,b=this.add.container(x,y),g=this.add.graphics();g.fillStyle(0x263b35,1).fillRoundedRect(0,0,184,68,9);g.lineStyle(2,0xb18c52,.95).strokeRoundedRect(0,0,184,68,9);const t=this.add.text(92,12,'BÖLÜM '+level.stage,{fontSize:'14px',fontStyle:'bold',color:'#f2d9a9'}).setOrigin(.5,0);const n=this.add.text(92,36,level.name,{fontSize:'12px',fontStyle:'bold',color:'#fff0d5',align:'center',wordWrap:{width:166}}).setOrigin(.5,0);const hit=this.add.rectangle(92,34,184,68,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>this.scene.restart({fresh:true,level:level.stage,menu:false}));b.add([g,t,n,hit]);root.add(b);});
+  const close=this.add.text(640,600,'GERİ DÖN',{fontSize:'16px',fontStyle:'bold',color:'#f3dfb8',backgroundColor:'#874337',padding:{x:26,y:12}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{root.destroy(true);this.testLevelLayer=null;});root.add(close);
+ }
  showMainMenu(){
   this.paused=true;const root=this.menuLayer=this.add.container(0,0).setDepth(500),g=this.add.graphics();
   g.fillGradientStyle(0x101b2a,0x101b2a,0x665044,0x665044,1).fillRect(0,0,W,H);g.fillStyle(0xe5b978,.12).fillCircle(1020,190,180);g.fillStyle(0xf2d4a0,.88).fillCircle(1020,190,55);g.fillStyle(0x202d32).fillRect(0,455,W,265);g.fillStyle(0x29343a).fillTriangle(510,500,790,230,1050,500).fillTriangle(800,500,1080,260,1370,500);
   for(let i=0;i<11;i++){const x=590+i*63,h=65+(i%4)*23,w=43+(i%3)*8;g.fillStyle(i%2?0x303b3b:0x3a4140).fillRect(x,485-h,w,h);g.fillStyle(0x222d31).fillTriangle(x-8,485-h,x+w/2,465-h,x+w+8,485-h);}
   g.fillStyle(0x18252a).fillRect(735,360,480,160);for(const x of [755,900,1060,1180]){g.fillStyle(0x172329).fillRect(x,300,30,220);g.fillStyle(0x354144).fillTriangle(x-12,300,x+15,250,x+42,300);g.fillStyle(0x9e4939).fillTriangle(x+15,263,x+15,286,x+44,274);}g.fillStyle(0x182329).fillEllipse(965,355,150,92);g.fillStyle(0x354247).fillEllipse(965,340,132,80);g.fillStyle(0x121d20).fillRect(0,535,W,185);g.fillGradientStyle(0x29352f,0x29352f,0x111a1d,0x111a1d,1).fillRect(0,550,W,170);g.fillStyle(0x080e13,.52).fillRect(0,0,640,H);g.fillStyle(0x9d493b,.95).fillRect(78,86,5,100);g.fillStyle(0xc6a66e,.95).fillRect(90,86,1,100);root.add(g);
   const add=o=>{root.add(o);return o;};add(this.add.text(118,88,'OSMANLI SERHADDİNDE',{fontSize:'13px',fontStyle:'bold',color:'#c7a879',letterSpacing:4}).setOrigin(0));add(this.add.text(112,135,'AKINCI',{fontFamily:'Georgia',fontSize:'78px',fontStyle:'bold',color:'#f3dfb8',stroke:'#1a1b1a',strokeThickness:5}).setOrigin(0));add(this.add.text(118,215,'BİRLİĞİ',{fontFamily:'Georgia',fontSize:'48px',fontStyle:'bold',color:'#d7b47b',stroke:'#1a1b1a',strokeThickness:4}).setOrigin(0));g.lineStyle(2,0xb18a54,.9).lineBetween(120,282,480,282);add(this.add.text(120,306,'SINIRLARDA BİR DESTAN YAZ.',{fontSize:'15px',fontStyle:'bold',color:'#e8d7b8',letterSpacing:1.5}).setOrigin(0));add(this.add.text(120,338,'Ordunu kur. Kaleni koru. Yeni topraklar fethet.',{fontSize:'14px',color:'#c8c0b0'}).setOrigin(0));
+  if(TEST_MODE){
+   add(this.add.text(640,38,'ÖZEL TEST SÜRÜMÜ  •  TÜM BÖLÜMLER VE İÇERİK AÇIK',{fontSize:'15px',fontStyle:'bold',color:'#f4d48d',backgroundColor:'#182a2b',padding:{x:16,y:9}}).setOrigin(.5));
+   const pick=this.add.container(120,395),pg=this.add.graphics();pg.fillStyle(0x172329,.96).fillRoundedRect(0,0,430,82,11);pg.lineStyle(1.5,0xc6a66e,.9).strokeRoundedRect(0,0,430,82,11);const pt=this.add.text(22,14,'BÖLÜM SEÇ  •  1–20',{fontSize:'19px',fontStyle:'bold',color:'#fff0d5'});const ps=this.add.text(22,47,'İstediğin kuşatma bölümünü doğrudan aç',{fontSize:'13px',color:'#d2c5af'});const ph=this.add.rectangle(215,41,430,82,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>this.showTestLevelPicker());pick.add([pg,pt,ps,ph]);root.add(pick);
+  }
   const makeItem=(y,label,sub,fn,primary=false)=>{const c=this.add.container(760,y),bg=this.add.graphics();bg.fillStyle(primary?0x914337:0x172329,.97).fillRoundedRect(0,0,430,78,11);bg.lineStyle(1.5,primary?0xe0bd83:0x8e795a,.9).strokeRoundedRect(0,0,430,78,11);bg.fillStyle(primary?0xe0bd83:0x9b493b,1).fillRoundedRect(0,0,6,78,3);const title=this.add.text(24,15,label,{fontSize:'19px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(0),detail=this.add.text(24,45,sub,{fontSize:'13px',color:'#d2c5af',wordWrap:{width:380}}).setOrigin(0),hit=this.add.rectangle(215,39,430,78,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',fn);c.add([bg,title,detail,hit]);root.add(c);};
   makeItem(278,this.level>1?'SEFERE DEVAM ET':'YENİ SEFERE BAŞLA','Bölüm '+this.level+' • Savaşa baştan hazırlan',()=>this.startCurrentLevel(),true);
   makeItem(370,'SEFER REHBERİ','Birlikler, yapılar ve savaş düzeni',()=>showPanel('SEFER REHBERİ',['Ocaktan asker ve yapı seçebilirsin.','Yeni birlikler ilerleyen bölümlerde açılır.','Bölüm yeniden başladığında o bölüme ait haklar yenilenir.']));
@@ -816,10 +833,10 @@ class AkıncıScene extends Phaser.Scene{
   root.add(back);
  }
  closeMainMenu(){this.menuLayer?.destroy(true);this.menuLayer=null;this.paused=false;this.say('Sefer başladı. Ordunu hazırla!');}
- startCurrentLevel(){const level=this.level;try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
- returnToMainMenu(){const level=this.level;try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));localStorage.removeItem('akinci-birligi-save-v1');}catch(e){}this.scene.restart({fresh:true,level,menu:true});}
- startNewCampaign(){try{localStorage.removeItem('akinci-birligi-save-v1');localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level:1}));}catch(e){}this.scene.restart({fresh:true,level:1,menu:false});}
- nextLevel(){const level=Math.min(LEVELS.length,this.level+1);this.saveMeta();try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
+ startCurrentLevel(){const level=this.level;try{localStorage.setItem(CAMPAIGN_STORAGE_KEY,JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
+ returnToMainMenu(){const level=this.level;try{localStorage.setItem(CAMPAIGN_STORAGE_KEY,JSON.stringify({level}));localStorage.removeItem(SAVE_STORAGE_KEY);}catch(e){}this.scene.restart({fresh:true,level,menu:true});}
+ startNewCampaign(){try{localStorage.removeItem(SAVE_STORAGE_KEY);localStorage.setItem(CAMPAIGN_STORAGE_KEY,JSON.stringify({level:1}));}catch(e){}this.scene.restart({fresh:true,level:1,menu:false});}
+ nextLevel(){const level=Math.min(LEVELS.length,this.level+1);this.saveMeta();try{localStorage.setItem(CAMPAIGN_STORAGE_KEY,JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
  retryLevel(){this.saveMeta();this.scene.restart({fresh:true,level:this.level,menu:false});}
  finish(win){
   if(this.ended)return;this.ended=true;
