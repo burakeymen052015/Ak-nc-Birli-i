@@ -772,39 +772,70 @@ class AkıncıScene extends Phaser.Scene{
  saveMeta(){try{const previous=JSON.parse(localStorage.getItem('akinci-birligi-meta-v1')||'{}');localStorage.setItem('akinci-birligi-meta-v1',JSON.stringify({...previous,gems:Math.max(0,Math.floor(this.gems??0)),rubies:Math.max(0,Math.floor(this.rubies??0)),unitUpgrades:this.unitUpgrades||{},reserves:this.reserves,unlockedUnits:this.unlockedUnits,economy42Bonus:true}));}catch(e){}}
  loadMeta(){try{const d=JSON.parse(localStorage.getItem('akinci-birligi-meta-v1')||'null');if(d){this.gems=Math.max(0,Math.floor(d.gems??65));this.rubies=Math.max(0,Math.floor(d.rubies??0));this.unitUpgrades=d.unitUpgrades||{};if(!d.economy42Bonus){this.gems+=15;d.economy42Bonus=true;d.gems=this.gems;localStorage.setItem('akinci-birligi-meta-v1',JSON.stringify(d));}this.reserves={...this.reserves,...(d.reserves||{})};this.unlockedUnits={sword:true,...(d.unlockedUnits||{})};}else this.saveMeta();}catch(e){this.gems=65;this.rubies=0;this.unlockedUnits={sword:true,bow:true};}}
  openPack(pack){
-  if(this.ended||(this.paused&&!this.menuLayer))return;
+  if(this.ended||(this.paused&&!this.menuLayer)||this.packOpening)return;
   if(this.gems<pack.cost){this.say('Bu paket için '+pack.cost+' zümrüt gerekli. Düşmanlardan zümrüt bulabilirsin.');return;}
   this.gems-=pack.cost;this.refresh();this.saveMeta();this.packOpening=true;
-  const layer=this.packLayer=this.add.container(0,0).setDepth(600),shade=this.add.rectangle(0,0,W,H,0x07100f,.88).setOrigin(0).setInteractive(),panel=this.add.graphics();
-  panel.fillStyle(0x172b28,.99).fillRoundedRect(390,145,500,430,22);panel.lineStyle(3,0xb8a06b,1).strokeRoundedRect(390,145,500,430,22);layer.add([shade,panel]);
-  const title=this.add.text(640,190,pack.name,{fontFamily:'Georgia',fontSize:'28px',fontStyle:'bold',color:'#f6dfae'}).setOrigin(.5);
-  const card=this.add.container(640,360),cardBg=this.add.graphics();cardBg.fillGradientStyle(0x376b59,0x244d43,0x172b29,0x172b29,1).fillRoundedRect(-112,-132,224,264,18);cardBg.lineStyle(3,0xe1c17d,1).strokeRoundedRect(-112,-132,224,264,18);cardBg.fillStyle(0xe2c27e,.16).fillCircle(0,-35,76);
-  const seal=this.add.star(0,-35,8,18,48,0xe0c17a).setAlpha(.75),label=this.add.text(640,493,'PAKET AÇILIYOR',{fontSize:'16px',fontStyle:'bold',color:'#f8e6bd'}).setOrigin(.5);
-  card.add([cardBg,seal]);layer.add([title,card,label]);
-  this.tweens.add({targets:card,scaleX:.08,scaleY:1.05,duration:360,yoyo:true,repeat:1,ease:'Sine.easeInOut',onComplete:()=>{
-   const quantity=pack.quantity||10,rarityRank={common:0,rare:1,epic:2,legendary:3};
-   const weights=pack.weights,total=Object.values(weights).reduce((a,b)=>a+b,0);let roll=Math.random()*total,rarity='common';
-   for(const [r,w] of Object.entries(weights)){roll-=w;if(roll<=0){rarity=r;break;}}
-   const candidates=PACK_POOL.filter(v=>v.rarity===rarity),chosen=Phaser.Utils.Array.GetRandom(candidates.length?candidates:PACK_POOL.filter(v=>v.rarity==='common'));
-   const results=[{...chosen,rarity}];this.unlockedUnits[chosen.type]=true;this.reserves[chosen.type]=(this.reserves[chosen.type]||0)+quantity;
-   const best=results.reduce((a,b)=>rarityRank[b.rarity]>rarityRank[a.rarity]?b:a,results[0]),previewType=results[0].type;
-   const preview=this.soldier(640,previewType,false,1,2);preview.setPosition(640,365).setScale(1.18).setDepth(620);this.packPreview=preview;this.saveMeta();
-   card.removeAll(true);
-   const colors={common:0xb5b6ae,rare:0x66b7e6,epic:0xb98af0,legendary:0xf0c75d},names={common:'YAYGIN',rare:'NADİR',epic:'DESTANSI',legendary:'EFSANEVİ'},c=this.add.graphics();
-   c.fillGradientStyle(colors[best.rarity],0x253b36,0x172b29,0x172b29,1).fillRoundedRect(-112,-132,224,264,18);c.lineStyle(4,colors[best.rarity],1).strokeRoundedRect(-112,-132,224,264,18);
-   const crest=this.add.star(0,-48,8,19,52,colors[best.rarity]).setAlpha(.92),rarityText=this.add.text(0,-105,names[best.rarity],{fontSize:'16px',fontStyle:'bold',color:'#fff2d1'}).setOrigin(.5);
-   const resultNames=TYPES[chosen.type].name+' × '+quantity;
-   const unitText=this.add.text(0,34,resultNames,{fontFamily:'Georgia',fontSize:'15px',fontStyle:'bold',color:'#fff0d5',align:'center',wordWrap:{width:190}}).setOrigin(.5);
-   const sub=this.add.text(0,88,'+'+quantity+' AYNI TÜR ASKER KOLEKSİYONA EKLENDİ',{fontSize:'10px',fontStyle:'bold',color:'#bcebd3',align:'center',wordWrap:{width:205}}).setOrigin(.5);
-   card.add([c,crest,rarityText,unitText,sub]);this.tweens.add({targets:[crest,card],scale:1.12,duration:360,yoyo:true,ease:'Back.easeOut'});
-   for(let i=0;i<22;i++){const p=this.add.circle(640,360,Phaser.Math.Between(2,5),colors[best.rarity]).setDepth(620);this.tweens.add({targets:p,x:640+Phaser.Math.Between(-210,210),y:360+Phaser.Math.Between(-170,170),alpha:0,scale:.2,duration:850,onComplete:()=>p.destroy()});}
-   label.setText('ASKERLER KOLEKSİYONA EKLENDİ');
-   const close=this.add.text(640,540,'DEVAM ET',{fontSize:'17px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#8c4939',padding:{x:28,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{
-    layer.destroy(true);if(this.packPreview){this.packPreview.meta.walk.forEach(t=>t.stop());this.tweens.killTweensOf(this.packPreview.meta.body);this.packPreview.destroy();this.packPreview=null;}
-    this.packLayer=null;this.packOpening=false;if(this.armoryOpen)this.drawArmory();if(this.menuPackLayer)this.showMenuPacks();
-   });layer.add(close);
+  const layer=this.packLayer=this.add.container(0,0).setDepth(600);
+  const shade=this.add.rectangle(0,0,W,H,0x07100f,.94).setOrigin(0).setInteractive();
+  const panel=this.add.graphics();panel.fillStyle(0x172b28,.99).fillRoundedRect(365,105,550,535,22);panel.lineStyle(3,0xb8a06b,1).strokeRoundedRect(365,105,550,535,22);layer.add([shade,panel]);
+  layer.add(this.add.text(640,145,pack.name,{fontFamily:'Georgia',fontSize:'28px',fontStyle:'bold',color:'#f6dfae'}).setOrigin(.5));
+  const card=this.add.container(640,365),cardBg=this.add.graphics();
+  cardBg.fillGradientStyle(0x376b59,0x244d43,0x172b29,0x172b29,1).fillRoundedRect(-125,-155,250,310,20);
+  cardBg.lineStyle(3,0xe1c17d,1).strokeRoundedRect(-125,-155,250,310,20);
+  cardBg.lineStyle(1,0xe1c17d,.5).strokeRoundedRect(-113,-143,226,286,15);
+  cardBg.fillStyle(0xe2c27e,.13).fillCircle(0,-35,88);
+  const seal=this.add.star(0,-35,8,26,66,0xe0c17a).setAlpha(.82);
+  const sealRing=this.add.circle(0,-35,83,0xe0c17a,0).setStrokeStyle(2,0xe0c17a,.65);
+  const glow=this.add.circle(0,-35,98,0xe0c17a,.08);
+  card.add([cardBg,glow,sealRing,seal]);layer.add(card);
+  const label=this.add.text(640,555,'MÜHÜR ÇÖZÜLÜYOR...',{fontSize:'17px',fontStyle:'bold',color:'#f8e6bd'}).setOrigin(.5);layer.add(label);
+  const particles=[];
+  for(let i=0;i<18;i++){
+   const p=this.add.circle(640,365,Phaser.Math.Between(2,5),i%2?0xe6c77e:0x9bc9a7,.9).setDepth(605);
+   particles.push(p);layer.add(p);
+   const angle=(Math.PI*2*i)/18,dist=Phaser.Math.Between(90,170);
+   this.tweens.add({targets:p,x:640+Math.cos(angle)*dist,y:365+Math.sin(angle)*dist,alpha:0,scale:.2,duration:900,delay:i*22,ease:'Cubic.easeOut'});
+  }
+  this.tweens.add({targets:seal,angle:360,duration:1050,ease:'Cubic.easeInOut'});
+  this.tweens.add({targets:sealRing,scale:1.16,alpha:.15,duration:520,yoyo:true,repeat:1});
+  this.tweens.add({targets:card,scaleX:.12,scaleY:1.04,duration:430,yoyo:true,repeat:1,ease:'Sine.easeInOut',onComplete:()=>{
+   if(!layer.active||!this.scene.isActive())return;
+   try{
+    const quantity=pack.quantity||10,rarityRank={common:0,rare:1,epic:2,legendary:3};
+    const weights=pack.weights||{common:100},total=Object.values(weights).reduce((a,b)=>a+Math.max(0,b),0)||1;
+    let roll=Math.random()*total,rarity='common';
+    for(const [r,w] of Object.entries(weights)){roll-=Math.max(0,w);if(roll<=0){rarity=r;break;}}
+    const candidates=PACK_POOL.filter(v=>v.rarity===rarity),chosen=Phaser.Utils.Array.GetRandom(candidates.length?candidates:PACK_POOL.filter(v=>v.rarity==='common'));
+    this.unlockedUnits[chosen.type]=true;this.reserves[chosen.type]=(this.reserves[chosen.type]||0)+quantity;this.saveMeta();
+    const color={common:0xb5b6ae,rare:0x66b7e6,epic:0xb98af0,legendary:0xf0c75d}[rarity]||0xb5b6ae;
+    const rarityName={common:'YAYGIN',rare:'NADİR',epic:'DESTANSI',legendary:'EFSANEVİ'}[rarity]||'YAYGIN';
+    card.removeAll(true);
+    const resultBg=this.add.graphics();resultBg.fillGradientStyle(color,0x253b36,0x172b29,0x172b29,1).fillRoundedRect(-125,-155,250,310,20);resultBg.lineStyle(4,color,1).strokeRoundedRect(-125,-155,250,310,20);
+    const crest=this.add.star(0,-72,8,25,65,color),rarityText=this.add.text(0,-126,rarityName,{fontSize:'17px',fontStyle:'bold',color:'#fff2d1'}).setOrigin(.5);
+    const unitName=this.add.text(0,28,TYPES[chosen.type].name,{fontFamily:'Georgia',fontSize:'23px',fontStyle:'bold',color:'#fff0d5',align:'center',wordWrap:{width:210}}).setOrigin(.5);
+    const amount=this.add.text(0,80,'× '+quantity+' NEFER',{fontSize:'16px',fontStyle:'bold',color:'#bcebd3'}).setOrigin(.5);
+    const note=this.add.text(0,116,'BİRLİĞİNE KATILDI',{fontSize:'11px',fontStyle:'bold',color:'#f2dfbd'}).setOrigin(.5);
+    card.add([resultBg,crest,rarityText,unitName,amount,note]);
+    card.setScale(.15);this.tweens.add({targets:card,scale:1.08,duration:520,ease:'Back.easeOut'});
+    for(let i=0;i<28;i++){const p=this.add.circle(640,365,Phaser.Math.Between(2,5),color,.95).setDepth(625);layer.add(p);this.tweens.add({targets:p,x:640+Phaser.Math.Between(-240,240),y:365+Phaser.Math.Between(-220,220),alpha:0,scale:.1,duration:950,delay:i*12,onComplete:()=>p.destroy()});}
+    label.setText('PAKET AÇILDI • KOLEKSİYONA EKLENDİ');
+    const close=this.add.text(640,600,'DEVAM ET',{fontSize:'18px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#8c4939',padding:{x:32,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true});
+    close.on('pointerup',()=>{
+     if(!layer.active)return;
+     layer.destroy(true);this.packLayer=null;this.packOpening=false;
+     if(this.armoryOpen)this.drawArmory();
+     if(this.menuPackLayer)this.showMenuPacks();
+     this.refresh();
+    });layer.add(close);
+   }catch(error){
+    console.error('Paket açılış animasyonu hatası:',error);
+    layer.destroy(true);this.packLayer=null;this.packOpening=false;
+    this.say('Paket açıldı; animasyonda hata oluştu. Koleksiyon kaydı korundu.');
+    if(this.armoryOpen)this.drawArmory();if(this.menuPackLayer)this.showMenuPacks();this.refresh();
+   }
   }});
  }
+
  say(msg){this.toast.setText(msg).setAlpha(1).setScale(1);this.tweens.killTweensOf(this.toast);this.tweens.add({targets:this.toast,alpha:0,delay:2100,duration:450});}
  pause(){
   if(this.ended)return;
