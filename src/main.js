@@ -844,9 +844,9 @@ class AkıncıScene extends Phaser.Scene{
   root.add(this.add.text(640,101,'Birliğini kalıcı olarak kuvvetlendir. Her mühür, yeni yetişen askerlerinde de yaşar.',{fontSize:'13px',color:'#d5c5ad'}).setOrigin(.5));
   const wallet=this.add.container(640,124),wg=this.add.graphics();wg.fillStyle(0x301d25,.95).fillRoundedRect(-240,-15,480,30,9);wg.lineStyle(1,0xc56c7b,.9).strokeRoundedRect(-240,-15,480,30,9);wallet.add([wg,this.add.text(0,0,'♦ '+this.rubies+' YAKUT',{fontSize:'17px',fontStyle:'bold',color:'#ff9ca9'}).setOrigin(.5)]);root.add(wallet);
   const owned=Object.entries(TYPES).filter(([key])=>key==='sword'||key==='bow'||this.unlockedUnits[key]);
-  const actions=[{label:'KESKİNLİK',stat:'damage',icon:'⚔',cost:l=>8+l*5},{label:'MUHAFaza',stat:'hp',icon:'⬟',cost:l=>7+l*5},{label:'SÜRAT',stat:'speed',icon:'➤',cost:l=>10+l*6}];
+  const actions=[{label:'KESKİNLİK',stat:'damage',icon:'⚔',cost:l=>8+l*5},{label:'MUHAFIZLIK',stat:'hp',icon:'⬟',cost:l=>7+l*5},{label:'SÜRAT',stat:'speed',icon:'➤',cost:l=>10+l*6}];
   owned.forEach(([key,v],i)=>{
-   const col=i%2,row=Math.floor(i/2),x=67+col*590,y=158+row*73;
+   const col=i%2,row=Math.floor(i/2),x=67+col*590,y=158+row*69;
    const box=this.add.container(x,y),g=this.add.graphics();g.fillStyle(0x263c36,.98).fillRoundedRect(0,0,560,64,10);g.lineStyle(1.4,0x927653,.9).strokeRoundedRect(0,0,560,64,10);g.fillStyle(0x9d4b59,.95).fillRoundedRect(0,0,5,64,3);box.add(g);
    const levels=this.unitUpgrades[key]||{damage:0,hp:0,speed:0};
    box.add(this.add.text(15,7,v.name,{fontSize:'15px',fontStyle:'bold',color:'#fff0d9'}));
@@ -878,7 +878,7 @@ class AkıncıScene extends Phaser.Scene{
   for(let i=0;i<22;i++){const p=this.add.circle(640,275,Phaser.Math.Between(2,5),0xffa4b1,.9).setDepth(653),a=i*Math.PI*2/22,r=Phaser.Math.Between(105,175);this.tweens.add({targets:p,x:640+Math.cos(a)*r,y:275+Math.sin(a)*r,alpha:0,scale:.2,duration:650+Math.random()*350,ease:'Cubic.easeOut',onComplete:()=>p.destroy()});}
   this.tweens.add({targets:[seal,glow],angle:360,scale:1.22,duration:850,ease:'Cubic.easeInOut'});
   const soldier=this.soldier(640,390,type,false,2);soldier.setScale(.05).setDepth(654);layer.add(soldier);
-  const statNames={damage:'KESKİNLİK',hp:'MUHAFaza',speed:'SÜRAT'};
+  const statNames={damage:'KESKİNLİK',hp:'MUHAFIZLIK',speed:'SÜRAT'};
   const reveal=this.add.text(640,510,TYPES[type].name+'  •  '+statNames[stat]+' SEVİYE '+level,{fontSize:'17px',fontStyle:'bold',color:'#fff0d8'}).setOrigin(.5).setAlpha(0);layer.add(reveal);
   this.tweens.add({targets:soldier,scale:1.28,duration:780,delay:480,ease:'Back.easeOut'});
   this.tweens.add({targets:reveal,alpha:1,duration:450,delay:950});
