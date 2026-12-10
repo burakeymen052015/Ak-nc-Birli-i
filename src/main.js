@@ -735,7 +735,7 @@ class AkıncıScene extends Phaser.Scene{
  refresh(){this.goldText.setText('✦ '+this.gold+' AKÇE');this.foodText.setText('ERZAK '+this.food);this.gemsText?.setText('◆ '+this.gems+' ZÜMRÜT');this.rubiesText?.setText('♦ '+this.rubies+' YAKUT');this.menuWalletText?.setText('◆ '+this.gems+' ZÜMRÜT     ♦ '+this.rubies+' YAKUT');}
  lootText(x,y,label,color){const t=this.add.text(x,y-35,label,{fontSize:'15px',fontStyle:'bold',color:'#'+color.toString(16).padStart(6,'0'),stroke:'#17211d',strokeThickness:4}).setOrigin(.5).setDepth(160);this.tweens.add({targets:t,y:y-78,alpha:0,duration:1050,onComplete:()=>t.destroy()});}
  gemBurst(x,y){const ring=this.add.circle(x,y,8,0x62e5b2,.18).setStrokeStyle(3,0x9bffd5,.95).setDepth(170);const star=this.add.star(x,y,6,4,13,0x8dffd0).setDepth(171);this.tweens.add({targets:[ring,star],scale:3.1,alpha:0,angle:90,duration:650,ease:'Cubic.easeOut',onComplete:()=>{ring.destroy();star.destroy();}});for(let i=0;i<9;i++){const p=this.add.circle(x,y,3,0x9bffd0).setDepth(172),a=i*Math.PI*2/9;this.tweens.add({targets:p,x:x+Math.cos(a)*Phaser.Math.Between(24,48),y:y+Math.sin(a)*Phaser.Math.Between(24,48),alpha:0,scale:.2,duration:520,onComplete:()=>p.destroy()});}}
-  rubyBurst(x,y){const ring=this.add.circle(x,y,8,0xd94e68,.18).setStrokeStyle(2,0xff9aa9,.9).setDepth(174);this.tweens.add({targets:ring,scale:2.4,alpha:0,duration:420,ease:'Cubic.easeOut',onComplete:()=>ring.destroy()});}
+  rubyBurst(x,y){const ring=this.add.circle(x,y,7,0xd94e68,.14).setStrokeStyle(2,0xff9aa9,.85).setDepth(174);this.tweens.add({targets:ring,scale:1.8,alpha:0,duration:300,onComplete:()=>ring.destroy()});}
  saveMeta(){try{const previous=JSON.parse(localStorage.getItem('akinci-birligi-meta-v1')||'{}');localStorage.setItem('akinci-birligi-meta-v1',JSON.stringify({...previous,gems:Math.max(0,Math.floor(this.gems??0)),rubies:Math.max(0,Math.floor(this.rubies??0)),unitUpgrades:this.unitUpgrades||{},reserves:this.reserves,unlockedUnits:this.unlockedUnits,economy42Bonus:true}));}catch(e){}}
  loadMeta(){try{const d=JSON.parse(localStorage.getItem('akinci-birligi-meta-v1')||'null');if(d){this.gems=Math.max(0,Math.floor(d.gems??65));this.rubies=Math.max(0,Math.floor(d.rubies??0));this.unitUpgrades=d.unitUpgrades||{};if(!d.economy42Bonus){this.gems+=15;d.economy42Bonus=true;d.gems=this.gems;localStorage.setItem('akinci-birligi-meta-v1',JSON.stringify(d));}this.reserves={...this.reserves,...(d.reserves||{})};this.unlockedUnits={sword:true,...(d.unlockedUnits||{})};}else this.saveMeta();}catch(e){this.gems=65;this.rubies=0;this.unitUpgrades={};this.unlockedUnits={sword:true,bow:true};}}
  openPack(pack){
@@ -882,28 +882,21 @@ class AkıncıScene extends Phaser.Scene{
  playUpgradeReveal(type,stat,level){
   this.cleanupUpgradeReveal();
   const layer=this.upgradeRevealLayer=this.add.container(0,0).setDepth(650);
-  const shade=this.add.rectangle(0,0,W,H,0x08070d,.94).setOrigin(0).setInteractive();
-  const rays=this.add.graphics();for(let i=0;i<18;i++){const a=i*Math.PI/9,x=640+Math.cos(a)*270,y=350+Math.sin(a)*210;rays.lineStyle(i%2?2:4,0xc64e68,i%3?.15:.28).lineBetween(640,345,x,y);}
-  const frame=this.add.graphics();frame.fillStyle(0x251b25,.98).fillRoundedRect(390,115,500,500,22);frame.lineStyle(3,0xc66d7c,1).strokeRoundedRect(390,115,500,500,22);frame.lineStyle(1,0xe2b9a1,.6).strokeRoundedRect(400,125,480,480,17);
-  layer.add([shade,rays,frame]);
-  layer.add(this.add.text(640,155,'OCAK MÜHRÜ İŞLENİYOR',{fontFamily:'Georgia',fontSize:'22px',fontStyle:'bold',color:'#f5d7c6'}).setOrigin(.5));
-  const seal=this.add.star(640,275,8,35,76,0xc94761).setStrokeStyle(3,0xffc0c1).setDepth(652);layer.add(seal);
-  const glow=this.add.circle(640,275,92,0xd84b69,.13).setStrokeStyle(3,0xf19aa8,.75);layer.add(glow);
-  for(let i=0;i<22;i++){const p=this.add.circle(640,275,Phaser.Math.Between(2,5),0xffa4b1,.9).setDepth(653),a=i*Math.PI*2/22,r=Phaser.Math.Between(105,175);this.tweens.add({targets:p,x:640+Math.cos(a)*r,y:275+Math.sin(a)*r,alpha:0,scale:.2,duration:650+Math.random()*350,ease:'Cubic.easeOut',onComplete:()=>p.destroy()});}
-  this.tweens.add({targets:[seal,glow],angle:360,scale:1.22,duration:850,ease:'Cubic.easeInOut'});
-  const soldier=this.soldier(640,390,type,false,2);this.upgradeRevealSoldier=soldier;soldier.setScale(.05).setDepth(654);layer.add(soldier);
+  const shade=this.add.rectangle(0,0,W,H,0x08070d,.92).setOrigin(0).setInteractive();
+  const panel=this.add.graphics();
+  panel.fillStyle(0x251b25,.99).fillRoundedRect(405,165,470,390,18);
+  panel.lineStyle(2,0xc66d7c,1).strokeRoundedRect(405,165,470,390,18);
   const statNames={damage:'KESKİNLİK',hp:'MUHAFAZALIK',speed:'SÜRAT'};
-  const reveal=this.add.text(640,510,TYPES[type].name+'  •  '+statNames[stat]+' SEVİYE '+level,{fontSize:'17px',fontStyle:'bold',color:'#fff0d8'}).setOrigin(.5).setAlpha(0);layer.add(reveal);
-  this.tweens.add({targets:soldier,scale:1.28,duration:780,delay:480,ease:'Back.easeOut'});
-  this.tweens.add({targets:reveal,alpha:1,duration:450,delay:950});
-  this.time.delayedCall(1450,()=>{
-   if(!layer.active)return;
-   const done=this.add.text(640,570,'MÜHÜR TAMAMLANDI',{fontSize:'14px',fontStyle:'bold',color:'#ffabb8',backgroundColor:'#542c37',padding:{x:22,y:11}}).setOrigin(.5).setInteractive({useHandCursor:true});
-   layer.add(done);done.on('pointerup',()=>{
-    this.cleanupUpgradeReveal();
-    if(this.menuUpgradeLayer){this.menuUpgradeLayer.destroy(true);this.menuUpgradeLayer=null;this.showMenuUpgrades();}
-    this.refresh();
-   });
+  const title=this.add.text(640,215,'OCAK MÜHRÜ TAMAMLANDI',{fontFamily:'Georgia',fontSize:'23px',fontStyle:'bold',color:'#f5d7c6'}).setOrigin(.5);
+  const seal=this.add.star(640,315,8,25,48,0xc94761).setStrokeStyle(2,0xffc0c1);
+  const troop=this.add.text(640,405,TYPES[type].name,{fontSize:'23px',fontStyle:'bold',color:'#fff0d8'}).setOrigin(.5);
+  const detail=this.add.text(640,445,statNames[stat]+'  •  SEVİYE '+level,{fontSize:'17px',color:'#ffabb4'}).setOrigin(.5);
+  const done=this.add.text(640,510,'DEVAM ET',{fontSize:'16px',fontStyle:'bold',color:'#fff0d8',backgroundColor:'#713b43',padding:{x:25,y:12}}).setOrigin(.5).setInteractive({useHandCursor:true});
+  layer.add([shade,panel,title,seal,troop,detail,done]);
+  done.on('pointerup',()=>{
+   this.cleanupUpgradeReveal();
+   if(this.menuUpgradeLayer){this.menuUpgradeLayer.destroy(true);this.menuUpgradeLayer=null;this.showMenuUpgrades();}
+   this.refresh();
   });
  }
  showMenuPacks(){
