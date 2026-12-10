@@ -241,14 +241,14 @@ class AkıncıScene extends Phaser.Scene{
   const hit=this.add.rectangle(w/2,31,w,62,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerdown',fn);c.add([g,t,s,hit]);
  }
  controls(){
-  this.armoryToggle=this.add.container(640,706).setDepth(145);
-  const bg=this.add.graphics();bg.fillStyle(0x8d4436,.98).fillRoundedRect(-150,-12,300,24,7);bg.lineStyle(2,0xe1bd80).strokeRoundedRect(-150,-12,300,24,7);
-  const label=this.add.text(0,0,'OCAK DAİMA AÇIK',{fontSize:'14px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5);
-  const hit=this.add.rectangle(0,0,300,24,0xffffff,0).setInteractive({useHandCursor:true});
+  this.armoryToggle=this.add.container(640,710).setDepth(145);
+  const bg=this.add.graphics();bg.fillStyle(0x8d4436,.98).fillRoundedRect(-90,-9,180,18,6);bg.lineStyle(1.5,0xe1bd80).strokeRoundedRect(-90,-9,180,18,6);
+  const label=this.add.text(0,0,'OCAĞI AÇ  ▼',{fontSize:'11px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5);
+  const hit=this.add.rectangle(0,0,180,18,0xffffff,0).setInteractive({useHandCursor:true});
   this.armoryToggle.add([bg,label,hit]);this.armoryToggleLabel=label;
   this.add.text(1236,24,'Ⅱ',{fontSize:'26px',fontStyle:'bold',color:'#f6e4bd',backgroundColor:'#202b31',padding:{x:11,y:4}}).setOrigin(1,0).setDepth(140).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.pause());
  }
- toggleArmory(){this.armoryOpen=!this.armoryOpen;if(this.armoryOpen)this.drawArmory();else{this.armoryLayer?.destroy(true);this.armoryLayer=null;}this.armoryToggleLabel?.setText(this.armoryOpen?'OCAĞI KAPAT  ▼':'ASKER & YAPI OCAĞI  ▲');}
+ toggleArmory(){this.armoryOpen=!this.armoryOpen;if(this.armoryOpen)this.drawArmory();else{this.armoryLayer?.destroy(true);this.armoryLayer=null;}this.armoryToggleLabel?.setText(this.armoryOpen?'OCAĞI KAPAT  ▲':'OCAĞI AÇ  ▼');}
 
  drawArmoryIcon(g,kind,color){
   g.lineStyle(3,color,1);g.fillStyle(color,1);
@@ -271,14 +271,14 @@ class AkıncıScene extends Phaser.Scene{
   this.armoryLayer?.destroy(true);
   const root=this.armoryLayer=this.add.container(0,0).setDepth(135);
   const panel=this.add.graphics();
-  panel.fillStyle(0x070d11,1).fillRoundedRect(28,550,1224,154,14);
-  panel.lineStyle(3,0xf0cc87,1).strokeRoundedRect(28,550,1224,154,14);
-  panel.fillStyle(0x8d4436,1).fillRoundedRect(42,560,5,25,2);
+  panel.fillStyle(0x070d11,1).fillRoundedRect(28,570,1224,134,14);
+  panel.lineStyle(3,0xf0cc87,1).strokeRoundedRect(28,570,1224,134,14);
+  panel.fillStyle(0x8d4436,1).fillRoundedRect(42,580,5,25,2);
   root.add(panel);
-  root.add(this.add.text(58,555,'OCAK',{fontFamily:'Georgia',fontSize:'23px',fontStyle:'bold',color:'#fff0c9',stroke:'#000000',strokeThickness:2}));
-  root.add(this.add.text(58,582,'BİRLİK VE İNŞAAT TEŞKİLATI',{fontSize:'10px',fontStyle:'bold',letterSpacing:1.2,color:'#f2d9a9',stroke:'#000000',strokeThickness:1}));
-  const tabs=this.add.container(310,557);root.add(tabs);
-  const viewport={x:42,y:590,w:1196,h:96};
+  root.add(this.add.text(58,575,'OCAK',{fontFamily:'Georgia',fontSize:'23px',fontStyle:'bold',color:'#fff0c9',stroke:'#000000',strokeThickness:2}));
+  root.add(this.add.text(58,602,'BİRLİK VE İNŞAAT TEŞKİLATI',{fontSize:'10px',fontStyle:'bold',letterSpacing:1.2,color:'#f2d9a9',stroke:'#000000',strokeThickness:1}));
+  const tabs=this.add.container(310,577);root.add(tabs);
+  const viewport={x:42,y:610,w:1196,h:88};
   const strip=this.add.container(viewport.x,viewport.y);root.add(strip);
   const maskShape=this.make.graphics({x:0,y:0,add:false});
   maskShape.fillStyle(0xffffff).fillRect(viewport.x,viewport.y,viewport.w,viewport.h);
@@ -348,13 +348,12 @@ class AkıncıScene extends Phaser.Scene{
   strip.x=viewport.x-this.armoryScroll;
   // İnce kaydırma izi, içerikte ne kadar ilerlediğini gösterir.
   const track=this.add.graphics().setDepth(1);
-  track.fillStyle(0x34413b,.95).fillRoundedRect(viewport.x,689,viewport.w,3,2);
+  track.fillStyle(0x34413b,.95).fillRoundedRect(viewport.x,700,viewport.w,3,2);
   const thumbW=maxScroll>0?Math.max(76,viewport.w*viewport.w/contentWidth):viewport.w;
   const thumbX=viewport.x+(maxScroll>0?(this.armoryScroll/maxScroll)*(viewport.w-thumbW):0);
-  track.fillStyle(0xd1ad70,1).fillRoundedRect(thumbX,686,thumbW,5,3);
+  track.fillStyle(0xd1ad70,1).fillRoundedRect(thumbX,697,thumbW,5,3);
   root.add(track);
-  root.add(this.add.text(1218,558,'KAYDIR  ◀  ▶',{fontSize:'11px',fontStyle:'bold',color:'#fff0cf',stroke:'#000000',strokeThickness:1}).setOrigin(1,0));
-  root.add(this.add.text(58,694,selected==='packs'?'Paketlerden çıkan askerler koleksiyonuna eklenir. Yerleştirme hakkı bir kullanımlıktır.':'Kartları sağa-sola sürükle. Yaya sınırsızdır; diğer askerler paketlerden çıkar.',{fontSize:'11px',fontStyle:'bold',color:'#f0e4cc',stroke:'#000000',strokeThickness:1}));
+  root.add(this.add.text(1218,578,'KAYDIR  ◀  ▶',{fontSize:'11px',fontStyle:'bold',color:'#fff0cf',stroke:'#000000',strokeThickness:1}).setOrigin(1,0));
   this.armoryPointerDown=false;this.armoryDragMoved=false;
   if(this.armoryPointerDownHandler)this.input.off('pointerdown',this.armoryPointerDownHandler);
   if(this.armoryPointerMoveHandler)this.input.off('pointermove',this.armoryPointerMoveHandler);
@@ -374,18 +373,18 @@ class AkıncıScene extends Phaser.Scene{
    this.armoryScroll=Phaser.Math.Clamp(this.armoryStartScroll+d,0,maxScroll);
    strip.x=viewport.x-this.armoryScroll;
    this.armoryLastX=p.x;this.armoryLastMoveAt=now;
-   track.clear();track.fillStyle(0x34413b,.95).fillRoundedRect(viewport.x,689,viewport.w,3,2);
+   track.clear();track.fillStyle(0x34413b,.95).fillRoundedRect(viewport.x,700,viewport.w,3,2);
    const tx=viewport.x+(maxScroll>0?(this.armoryScroll/maxScroll)*(viewport.w-thumbW):0);
-   track.fillStyle(0xd1ad70,1).fillRoundedRect(tx,686,thumbW,5,3);
+   track.fillStyle(0xd1ad70,1).fillRoundedRect(tx,697,thumbW,5,3);
   };
   this.armoryPointerUpHandler=()=>{
    if(this.armoryPointerDown&&this.armoryDragMoved&&Math.abs(this.armoryVelocity)>0.25){
     const destination=Phaser.Math.Clamp(this.armoryScroll+this.armoryVelocity*115,0,maxScroll);
     this.tweens.add({targets:strip,x:viewport.x-destination,duration:Math.min(520,180+Math.abs(this.armoryVelocity)*90),ease:'Cubic.easeOut',onUpdate:()=>{
      this.armoryScroll=viewport.x-strip.x;
-     track.clear();track.fillStyle(0x34413b,.95).fillRoundedRect(viewport.x,689,viewport.w,3,2);
+     track.clear();track.fillStyle(0x34413b,.95).fillRoundedRect(viewport.x,700,viewport.w,3,2);
      const tx=viewport.x+(maxScroll>0?(this.armoryScroll/maxScroll)*(viewport.w-thumbW):0);
-     track.fillStyle(0xd1ad70,1).fillRoundedRect(tx,686,thumbW,5,3);
+     track.fillStyle(0xd1ad70,1).fillRoundedRect(tx,697,thumbW,5,3);
     },onComplete:()=>{this.armoryScroll=destination;}});
    }
    this.armoryPointerDown=false;
@@ -402,9 +401,9 @@ class AkıncıScene extends Phaser.Scene{
    const destination=Phaser.Math.Clamp(this.armoryScroll+delta*1.15,0,maxScroll);
    this.tweens.add({targets:strip,x:viewport.x-destination,duration:180,ease:'Sine.easeOut',onUpdate:()=>{
     this.armoryScroll=viewport.x-strip.x;
-    track.clear();track.fillStyle(0x34413b,.95).fillRoundedRect(viewport.x,689,viewport.w,3,2);
+    track.clear();track.fillStyle(0x34413b,.95).fillRoundedRect(viewport.x,700,viewport.w,3,2);
     const tx=viewport.x+(maxScroll>0?(this.armoryScroll/maxScroll)*(viewport.w-thumbW):0);
-    track.fillStyle(0xd1ad70,1).fillRoundedRect(tx,686,thumbW,5,3);
+    track.fillStyle(0xd1ad70,1).fillRoundedRect(tx,697,thumbW,5,3);
    },onComplete:()=>{this.armoryScroll=destination;}});
   };
   this.input.on('wheel',this.armoryWheelHandler);
