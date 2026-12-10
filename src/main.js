@@ -826,7 +826,7 @@ class AkıncıScene extends Phaser.Scene{
    const chances=Object.entries(p.weights).filter(([,w])=>w>0).map(([k,w])=>({common:'Yaygın',rare:'Nadir',epic:'Destansı',legendary:'Efsanevi'}[k]+' %'+w)).join(' • ');
    const name=this.add.text(66,17,p.name,{fontSize:'14px',fontStyle:'bold',color:'#fff0d5',wordWrap:{width:175}}).setOrigin(0);
    const detail=this.add.text(16,66,chances+'\\n'+p.detail,{fontSize:'10px',color:'#d8c9a9',align:'center',wordWrap:{width:220},lineSpacing:3}).setOrigin(0);
-   const button=this.add.text(126,126,'AÇ  •  '+p.cost+' ZÜMRÜT',{fontSize:'12px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#8d4436',padding:{x:12,y:7}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>this.openPack(p));
+   const button=this.add.text(126,126,TEST_MODE?'ÜCRETSİZ AÇ':'AÇ  •  '+p.cost+' ZÜMRÜT',{fontSize:'12px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#8d4436',padding:{x:12,y:7}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>this.openPack(p));
    box.add([g,name,detail,button]);root.add(box);
   });
   const back=this.add.text(640,555,'ANA MENÜYE DÖN',{fontSize:'15px',fontStyle:'bold',color:'#f3dfb8',backgroundColor:'#34443c',padding:{x:22,y:11}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{root.destroy(true);this.menuPackLayer=null;});
