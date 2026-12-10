@@ -43,14 +43,14 @@ akinji:{name:'AKINCI',cost:112,food:12,hp:140,damage:28,speed:78,range:42,rate:.
  kapikulu:{name:'KAPIKULU AĞASI',cost:280,food:18,hp:270,damage:58,speed:52,range:48,rate:.68,unlock:1,stock:1,color:0x9a7845}
 };
 const PACKS=[
- {id:'copper',name:'BAŞLANGIÇ PAKETİ',cost:1,quantity:5,detail:'5 aynı tür asker • En düşük ücret',weights:{common:99,rare:1,epic:0,legendary:0}},
- {id:'iron',name:'NEFER PAKETİ',cost:2,quantity:7,detail:'7 aynı tür asker • Ucuz paket',weights:{common:97,rare:3,epic:0,legendary:0}},
- {id:'field',name:'AKINCI PAKETİ',cost:3,quantity:9,detail:'9 aynı tür asker',weights:{common:94,rare:5,epic:1,legendary:0}},
- {id:'nefer',name:'SERHAT PAKETİ',cost:8,quantity:11,detail:'11 aynı tür asker',weights:{common:82,rare:16,epic:2,legendary:0}},
- {id:'basic',name:'USTA PAKETİ',cost:18,quantity:13,detail:'13 aynı tür asker',weights:{common:70,rare:25,epic:5,legendary:0}},
- {id:'elite',name:'SEÇKİN PAKET',cost:45,quantity:15,detail:'15 aynı tür asker',weights:{common:35,rare:42,epic:20,legendary:3}},
- {id:'royal',name:'SULTAN PAKETİ',cost:95,quantity:17,detail:'17 aynı tür asker',weights:{common:10,rare:35,epic:40,legendary:15}}
-];
+ {id:'copper',name:'BAŞLANGIÇ PAKETİ',cost:1,quantity:15,detail:'15 aynı tür asker • En düşük ücret',weights:{common:99,rare:1,epic:0,legendary:0}},
+ {id:'iron',name:'NEFER PAKETİ',cost:2,quantity:20,detail:'20 aynı tür asker • Ucuz paket',weights:{common:97,rare:3,epic:0,legendary:0}},
+ {id:'field',name:'AKINCI PAKETİ',cost:3,quantity:25,detail:'25 aynı tür asker',weights:{common:94,rare:5,epic:1,legendary:0}},
+ {id:'nefer',name:'SERHAT PAKETİ',cost:8,quantity:30,detail:'30 aynı tür asker',weights:{common:82,rare:16,epic:2,legendary:0}},
+ {id:'basic',name:'USTA PAKETİ',cost:18,quantity:35,detail:'35 aynı tür asker',weights:{common:70,rare:25,epic:5,legendary:0}},
+ {id:'elite',name:'SEÇKİN PAKET',cost:45,quantity:40,detail:'40 aynı tür asker',weights:{common:35,rare:42,epic:20,legendary:3}},
+ {id:'royal',name:'SULTAN PAKETİ',cost:95,quantity:45,detail:'45 aynı tür asker',weights:{common:10,rare:35,epic:40,legendary:15}}
+];;
 const PACK_POOL=[
  {type:'azap',rarity:'common'},{type:'levent',rarity:'common'},{type:'musellem',rarity:'common'},{type:'sekban',rarity:'common'},
  {type:'horse',rarity:'rare'},{type:'akinji',rarity:'rare'},{type:'janissary',rarity:'rare'},{type:'bostanci',rarity:'rare'},
