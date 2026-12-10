@@ -830,6 +830,7 @@ class AkıncıScene extends Phaser.Scene{
   makeItem(410,'SEFER REHBERİ','Birlikler, yapılar ve savaş düzeni',()=>showPanel('SEFER REHBERİ',['Ocaktan asker ve yapı seçebilirsin.','Yeni birlikler ilerleyen bölümlerde açılır.','Birlik geliştirmeleri koleksiyonundaki karta bağlıdır.']));
   makeItem(496,'KUMANDA','Klavye ve dokunmatik kontroller',()=>showPanel('KUMANDA',['Q: Hücum emri.   E: Siper emri.','R: Silah geliştir.   T: Zırh geliştir.','Boşluk: Seferi duraklat.','Ekrandaki oyun içi düğmeleri kullan.']));
   makeItem(582,'PAKETLER','Akıncı, Serhat ve Sultan paketleri • Zümrüt ile aç',()=>this.showMenuPacks());
+  const resetBtn=this.add.container(120,510),resetBg=this.add.graphics();resetBg.fillStyle(0x4a2528,.94).fillRoundedRect(0,0,340,58,9);resetBg.lineStyle(1.5,0xc16b6c,.95).strokeRoundedRect(0,0,340,58,9);resetBg.fillStyle(0xc16b6c,1).fillRoundedRect(0,0,5,58,3);const resetTitle=this.add.text(18,9,'OYUNU TAMAMEN SIFIRLA',{fontSize:'16px',fontStyle:'bold',color:'#ffe6df'}),resetSub=this.add.text(18,34,'Tüm ilerleme ve geliştirmeler silinir',{fontSize:'11px',color:'#e2b8b2'}),resetHit=this.add.rectangle(170,29,340,58,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>this.showFullResetConfirm());resetBtn.add([resetBg,resetTitle,resetSub,resetHit]);add(resetBtn);
   add(this.add.text(120,704,'AKINCI OCAĞI  /  SERHAT SEFERİ  •  BÜYÜK SEFER GÜNCELLEMESİ 4.4',{fontSize:'11px',fontStyle:'bold',color:'#bca477',letterSpacing:2}).setOrigin(0,1));add(this.add.text(1190,684,'BÖLÜM '+this.level+'  •  '+LEVELS[Math.min(this.level-1,LEVELS.length-1)].name,{fontSize:'11px',color:'#d1c2a5'}).setOrigin(1,1));
   const showPanel=(heading,lines)=>{this.infoLayer?.destroy(true);const panel=this.infoLayer=this.add.container(0,0).setDepth(520),shade=this.add.rectangle(0,0,W,H,0x080d12,.86).setOrigin(0).setInteractive(),box=this.add.graphics();box.fillStyle(0x172329,.99).fillRoundedRect(300,180,680,380,14);box.fillStyle(0x9b4938,1).fillRect(300,180,6,380);box.lineStyle(1,0xc7a56e,.9).strokeRoundedRect(300,180,680,380,14);panel.add([shade,box,this.add.text(350,214,heading,{fontFamily:'Georgia',fontSize:'27px',fontStyle:'bold',color:'#f0d8a9'})]);lines.forEach((line,i)=>panel.add(this.add.text(350,278+i*48,line,{fontSize:'17px',color:'#e5dfd1',wordWrap:{width:580}})));const back=this.add.text(640,510,'GERİ DÖN',{fontSize:'15px',fontStyle:'bold',color:'#f3dfb8',backgroundColor:'#874337',padding:{x:25,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{panel.destroy(true);this.infoLayer=null;});panel.add(back);};
  }
@@ -913,6 +914,25 @@ class AkıncıScene extends Phaser.Scene{
   });
   const back=this.add.text(640,555,'ANA MENÜYE DÖN',{fontSize:'15px',fontStyle:'bold',color:'#f3dfb8',backgroundColor:'#34443c',padding:{x:22,y:11}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{root.destroy(true);this.menuPackLayer=null;});
   root.add(back);
+ }
+ showFullResetConfirm(){
+  this.fullResetLayer?.destroy(true);
+  const layer=this.fullResetLayer=this.add.container(0,0).setDepth(900);
+  const shade=this.add.rectangle(0,0,W,H,0x07090d,.88).setOrigin(0).setInteractive();
+  const panel=this.add.graphics();panel.fillStyle(0x1b2528,.99).fillRoundedRect(330,205,620,310,16);panel.lineStyle(2,0xc16b6c,.95).strokeRoundedRect(330,205,620,310,16);
+  layer.add([shade,panel]);
+  layer.add(this.add.text(640,250,'SEFERİ TAMAMEN SIFIRLA',{fontFamily:'Georgia',fontSize:'27px',fontStyle:'bold',color:'#ffe1d9'}).setOrigin(.5));
+  layer.add(this.add.text(640,315,'Bu işlem bölüm ilerlemesini, asker açılımlarını,\nYakutları, Zümrütleri ve bütün geliştirmeleri siler.\nİşlem geri alınamaz.',{fontSize:'17px',color:'#e4d7cc',align:'center',lineSpacing:9}).setOrigin(.5));
+  const cancel=this.add.text(490,440,'VAZGEÇ',{fontSize:'17px',fontStyle:'bold',color:'#f4e4cc',backgroundColor:'#46564b',padding:{x:25,y:15}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{layer.destroy(true);this.fullResetLayer=null;});
+  const confirm=this.add.text(790,440,'EVET, SIFIRLA',{fontSize:'17px',fontStyle:'bold',color:'#fff0e8',backgroundColor:'#963f43',padding:{x:25,y:15}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>this.resetEntireGame());
+  layer.add([cancel,confirm]);
+ }
+ resetEntireGame(){
+  try{
+   ['akinci-birligi-campaign-v1','akinci-birligi-save-v1','akinci-birligi-meta-v1'].forEach(key=>localStorage.removeItem(key));
+  }catch(e){}
+  this.fullResetLayer?.destroy(true);this.fullResetLayer=null;
+  this.scene.restart({fresh:true,level:1,menu:true});
  }
  closeMainMenu(){this.menuLayer?.destroy(true);this.menuLayer=null;this.paused=false;this.say('Sefer başladı. Ordunu hazırla!');}
  startCurrentLevel(){const level=this.level;try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
