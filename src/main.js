@@ -824,7 +824,7 @@ class AkıncıScene extends Phaser.Scene{
     }
    }else{
     const blocker=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<(m.type==='horse'?70:58)&&((v.x-u.x)*m.dir)>0);
-    if(!blocker){const nextX=u.x+m.dir*m.speed*dt*1.55*(friendly&&this.chargeTime>0?1.35:1);m.moving=true;u.x=friendly?Math.min(base,Math.max(110,nextX)):Math.max(base,Math.min(1170,nextX));}
+    if(!blocker){const nextX=u.x+m.dir*m.speed*dt*3.35*(friendly&&this.chargeTime>0?1.2:1);m.moving=true;u.x=friendly?Math.min(base,Math.max(110,nextX)):Math.max(base,Math.min(1170,nextX));}
    }
    this.animateSoldier(u,dt);
   }
@@ -833,11 +833,11 @@ class AkıncıScene extends Phaser.Scene{
   const m=u.meta;if(!m||!m.body)return;
   const horse=m.type==='horse';
   if(m.moving){
-   m.walkPhase+=dt*(horse?13.5:10.5);
+   m.walkPhase+=dt*(horse?22:18);
    const lift=Math.max(0,Math.cos(m.walkPhase));
-   m.legs.forEach((leg,i)=>{const phase=m.walkPhase+(i%2)*Math.PI;leg.rotation=Math.sin(phase)*(horse?.43:.48);if(!horse)leg.y=Phaser.Math.Linear(leg.y,-27+Math.max(0,Math.cos(phase))*2.2,Math.min(1,dt*18));});
-   m.arms.forEach((arm,i)=>{arm.rotation=Math.sin(m.walkPhase+(i===0?Math.PI:0))*.24;});
-   m.body.y=-lift*(horse?2.8:2.1);
+   m.legs.forEach((leg,i)=>{const phase=m.walkPhase+(i%2)*Math.PI;leg.rotation=Math.sin(phase)*(horse?.82:.78);if(!horse)leg.y=Phaser.Math.Linear(leg.y,-27+Math.max(0,Math.cos(phase))*2.2,Math.min(1,dt*18));});
+   m.arms.forEach((arm,i)=>{arm.rotation=Math.sin(m.walkPhase+(i===0?Math.PI:0))*.48;});
+   m.body.y=-lift*(horse?4.2:3.4);
    m.body.rotation=Phaser.Math.Linear(m.body.rotation,m.dir*(horse?.035:.018),Math.min(1,dt*10));
   }else{
    m.legs.forEach(leg=>{leg.rotation=Phaser.Math.Linear(leg.rotation,0,Math.min(1,dt*12));if(!horse)leg.y=Phaser.Math.Linear(leg.y,-27,Math.min(1,dt*12));});
