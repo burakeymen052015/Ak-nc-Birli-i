@@ -686,7 +686,10 @@ class AkıncıScene extends Phaser.Scene{
     art.lineStyle(3,0x65442e).strokeCircle(17,-51,14);art.lineStyle(2,0xe0c58a).lineBetween(17,-65,17,-37);art.lineStyle(2,0x6e4c30).lineBetween(11,-61,23,-41);
     art.fillStyle(0x8c6a3d).fillRoundedRect(-5,-61,5,18,2);
    }else{
-    art.lineStyle(5,0xb9c1bf).lineBetween(12,-54,28,-83);art.lineStyle(2,0xf1dfad).lineBetween(28,-83,31,-90);art.lineStyle(4,0x65442e).lineBetween(8,-49,17,-41);
+    // Yakın dövüş silahı artık omuzdan değil, elden başlar; mızraklı/topçu sınıfları kendi teçhizatını kullanır.
+    if(!['topcu','humbaraci','musellem','bostanci'].includes(type)){
+     art.lineStyle(4,0x65442e).lineBetween(8,-49,17,-41);
+    }
    }
    // Unit-specific silhouettes and equipment make each troop readable at a glance.
    if(type==='janissary'){
@@ -714,7 +717,15 @@ class AkıncıScene extends Phaser.Scene{
    // Layered cloak and articulated arms sit behind the armour, then swing while marching.
    const cape=this.add.graphics();cape.fillStyle(enemy?0x542d2a:0x294c3b,.98).fillTriangle(-12,-55,-22,-20,1,-26);cape.fillStyle(enemy?0x8a453b:0x5e7a4e,.65).fillTriangle(-12,-52,-16,-29,-3,-31);body.addAt(cape,0);
    const leftArm=this.add.container(-12,-49),leftArt=this.add.graphics();leftArt.lineStyle(8,cloth,1).lineBetween(0,0,-10,15);leftArt.lineStyle(5,0x6c5b43,1).lineBetween(-10,15,-13,23);leftArt.fillStyle(skin,1).fillCircle(-13,24,4);leftArm.add(leftArt);body.addAt(leftArm,1);arms.push(leftArm);
-   const rightArm=this.add.container(12,-49),rightArt=this.add.graphics();rightArt.lineStyle(8,cloth,1).lineBetween(0,0,10,14);rightArt.lineStyle(5,0x6c5b43,1).lineBetween(10,14,13,22);rightArt.fillStyle(skin,1).fillCircle(13,23,4);rightArm.add(rightArt);body.addAt(rightArm,2);arms.push(rightArm);
+   const rightArm=this.add.container(12,-49),rightArt=this.add.graphics();rightArt.lineStyle(8,cloth,1).lineBetween(0,0,10,14);rightArt.lineStyle(5,0x6c5b43,1).lineBetween(10,14,13,22);rightArt.fillStyle(skin,1).fillCircle(13,23,4);
+   if(type!=='bow'&&!['topcu','humbaraci','musellem','bostanci'].includes(type)){
+    // Kabza avuç içinde; kabza, balçak ve namlu kol ile beraber hareket eder.
+    rightArt.lineStyle(3,0x6b482b,1).lineBetween(13,22,16,14);
+    rightArt.lineStyle(3,0xd7bd83,1).lineBetween(10,19,19,23);
+    rightArt.lineStyle(4,0xbfc8c8,1).lineBetween(16,14,27,-8);
+    rightArt.lineStyle(2,0xf2e4c2,1).lineBetween(18,12,27,-8);
+   }
+   rightArm.add(rightArt);body.addAt(rightArm,2);arms.push(rightArm);
   }
   c.add([shadow,body]);body.setScale(dir,1);c.setSize(type==='horse'?70:42,100);
   const eliteEnemy=enemy&&['janissary','serdengeci','deliler','topcu','humbaraci','kapikulu','bostanci'].includes(type),scale=enemy?(1+(this.level-1)*.065)*(eliteEnemy?1.18:1):1,ageHpBonus=enemy?0:(this.age===2?10:this.age>=3?25:0),ageDamageBonus=enemy?0:(this.age===2?3:this.age>=3?7:0);c.meta={type,enemy,dir,lane,laneY:LANES[lane],hp:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),max:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),damage:Math.round((s.damage+ageDamageBonus+this.weaponLevel*4)*scale),speed:s.speed*(enemy?1+(this.level-1)*.018:1),range:s.range,cool:Phaser.Math.FloatBetween(.1,.8),specialCooldown:Phaser.Math.FloatBetween(1,3),body,legs,arms,dead:false,moving:false,walkPhase:Phaser.Math.FloatBetween(0,Math.PI*2)};c.setScale(enemy?1.035:1.055);c.meta.walk=[];
@@ -824,7 +835,9 @@ class AkıncıScene extends Phaser.Scene{
     }
    }else{
     const blocker=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<(m.type==='horse'?70:58)&&((v.x-u.x)*m.dir)>0);
-    if(!blocker){const nextX=u.x+m.dir*m.speed*dt*3.35*(friendly&&this.chargeTime>0?1.2:1);m.moving=true;u.x=friendly?Math.min(base,Math.max(110,nextX)):Math.max(base,Math.min(1170,nextX));}
+    // Yol kapalıysa asker yürüyüşe sonradan geçmez: bulunduğu yerde koşu temposunu korur.
+    m.moving=true;
+    if(!blocker){const nextX=u.x+m.dir*m.speed*dt*3.35*(friendly&&this.chargeTime>0?1.2:1);u.x=friendly?Math.min(base,Math.max(110,nextX)):Math.max(base,Math.min(1170,nextX));}
    }
    this.animateSoldier(u,dt);
   }
