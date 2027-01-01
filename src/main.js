@@ -383,7 +383,7 @@ class AkıncıScene extends Phaser.Scene{
  }
 
  drawArmory(){
-  this.armoryLayer?.destroy(true);
+  this.armoryLayer?.destroy(true);this.armoryMaskShape?.destroy();
   const root=this.armoryLayer=this.add.container(0,0).setDepth(135);
   const panel=this.add.graphics();
   panel.fillStyle(0x070d11,1).fillRoundedRect(28,570,1224,134,14);
@@ -395,7 +395,7 @@ class AkıncıScene extends Phaser.Scene{
   const tabs=this.add.container(310,577);root.add(tabs);
   const viewport={x:42,y:610,w:1196,h:88};
   const strip=this.add.container(viewport.x,viewport.y);root.add(strip);
-  const maskShape=this.make.graphics({x:0,y:0,add:false});
+  const maskShape=this.armoryMaskShape=this.make.graphics({x:0,y:0,add:false});
   maskShape.fillStyle(0xffffff).fillRect(viewport.x,viewport.y,viewport.w,viewport.h);
   strip.setMask(maskShape.createGeometryMask());
   const selected=this.armoryTab||'units';
