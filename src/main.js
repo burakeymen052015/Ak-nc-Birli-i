@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import './style.css';
 
-const W=1280,H=720,FLOOR=450,LANES=[0,34,68,102,136],MAX_FRIENDS=18,MAX_ENEMIES=20;
+const W=1280,H=720,FLOOR=450,LANES=[0,25,50,75,100],MAX_FRIENDS=18,MAX_ENEMIES=20;
 const PHI=1.618,TYPE_SCALE={body:14,section:Math.round(14*PHI),display:Math.round(14*PHI*PHI)};
 const BASE_LEVELS=[
  {name:'SINIR OVASI',sky:0x637f92,horizon:0xd0b98e,mountain:0x687d79,far:0x526b61,ground:0x6e8051,path:0x8b7956,detail:0xa49a60},
@@ -62,9 +62,9 @@ const SPECIALS={sword:'DÜZENLİ VURUŞ',bow:'UZAKTAN ATIŞ',horse:'SÜVARİ HÜ
 const STRUCTURES=[{id:'barracks',name:'KIŞLA',cost:125,unlock:1,stock:2},{id:'tower',name:'OKÇU KULESİ',cost:110,unlock:2,stock:2},{id:'farm',name:'ÇİFTLİK',cost:100,unlock:3,stock:2},{id:'stable',name:'AHIR',cost:150,unlock:5,stock:1}];
 class AkıncıScene extends Phaser.Scene{
  constructor(){super('battle');this.resetState();}
- init(data){this.startFresh=!!data?.fresh;this.pendingLevel=data?.level??1;this.campaignData=data?.carry??null;this.campaignContext=data?.campaign??null;this.showMenu=data?.menu!==false;}
+ init(data){this.startFresh=!!data?.fresh;this.pendingLevel=data?.level??1;this.campaignData=data?.carry??null;this.campaignContext=data?.campaign??null;this.showMenu=data?.menu!==false;this.resetMeta=!!data?.resetMeta;}
  resetState(){
-  this.level=this.pendingLevel||1;this.gold=420+Math.max(0,this.level-1)*22;this.gems=Math.max(0,this.gems??65);this.food=160;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;
+  this.level=this.pendingLevel||1;this.gold=420+Math.max(0,this.level-1)*22;this.gems=this.resetMeta?65:Math.max(0,this.gems??65);this.food=160;this.wave=1;this.age=1;this.kills=0;this.playerHp=1500;this.enemyHp=1500;
   this.friends=[];this.enemies=[];this.buildings=[];this.friendSpawnIndex=0;this.enemySpawnIndex=0;this.elapsed=0;this.enemyClock=0;this.nextRecruitAt=0;this.paused=false;this.ended=false;
   this.weaponLevel=0;this.armorLevel=0;this.unlockedUnits={sword:true,bow:true};this.reserves={};this.structureStock={};this.armoryOpen=true;this.chargeTime=0;this.chargeCooldown=0;this.guardTime=0;this.guardCooldown=0;this.enemySiegeClock=0;
   Object.assign(this.reserves,Object.fromEntries(Object.keys(TYPES).map(k=>[k,(k==='sword'||k==='bow')?999999:0])));Object.assign(this.structureStock,Object.fromEntries(STRUCTURES.map(v=>[v.id,v.stock])));
@@ -87,43 +87,119 @@ class AkıncıScene extends Phaser.Scene{
   this.say('Sınır karakolu hazır. İlk birliğini yetiştir!');
  }
  paintLand(){
-  const map=LEVELS[(this.level-1)%LEVELS.length],g=this.add.graphics();
-  // Layered painterly sky with distant atmospheric silhouettes.
-  g.fillGradientStyle(map.sky,map.sky,map.horizon,map.horizon,1).fillRect(0,0,W,FLOOR);
-  const sunX=this.level===5?1030:930,sunY=this.level===5?145:132;
-  if(![13,17,20].includes(this.level)){
-   g.fillStyle(0xffe5b0,.07).fillCircle(sunX,sunY,105);g.fillStyle(0xffe5b0,.1).fillCircle(sunX,sunY,72);g.fillStyle(0xffe9bf,.82).fillCircle(sunX,sunY,39);
-   g.fillStyle(0xffffff,.12).fillEllipse(280,115,210,26);g.fillStyle(0xffffff,.09).fillEllipse(335,104,125,20);g.fillStyle(0xffffff,.1).fillEllipse(760,175,190,22);
+  const map=LEVELS[(this.level-1)%LEVELS.length],g=this.add.graphics().setDepth(0);
+  const night=[13,17,20].includes(this.level),water=[4,7,11,17].includes(this.level);
+  // Atmospheric sky: layered dusk, sunlight and soft cloud banks.
+  g.fillGradientStyle(map.sky,map.sky,night?0x30384a:map.horizon,night?0x30384a:map.horizon,1).fillRect(0,0,W,FLOOR+8);
+  if(!night){
+   const sunX=this.level%3===0?940:1000,sunY=126;
+   g.fillStyle(0xffdba0,.055).fillCircle(sunX,sunY,150);
+   g.fillStyle(0xffe3ad,.09).fillCircle(sunX,sunY,102);
+   g.fillStyle(0xffe8c1,.86).fillCircle(sunX,sunY,42);
+   g.fillStyle(0xffffff,.16).fillEllipse(245,105,190,25).fillEllipse(300,96,130,18);
+   g.fillStyle(0xffffff,.12).fillEllipse(690,170,220,22).fillEllipse(748,163,135,16);
+   // Moving cloud wisps add life without distracting from the battle.
+   for(let i=0;i<3;i++){
+    const cloud=this.add.container(180+i*390,90+(i%2)*72).setDepth(1);
+    const cg=this.add.graphics();cg.fillStyle(0xf5e8d0,.12).fillEllipse(0,0,120,19).fillEllipse(-28,-5,58,17).fillEllipse(30,-4,65,16);
+    cloud.add(cg);this.tweens.add({targets:cloud,x:cloud.x+(i%2?90:-90),duration:18000+i*3600,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+   }
+  }else{
+   g.fillStyle(0xe5edf5,.09).fillCircle(1010,112,108);g.fillStyle(0xe8eff7,.9).fillCircle(1010,112,43);
+   g.fillStyle(0xb6c6d8,.45).fillCircle(996,99,8);g.fillStyle(0xb6c6d8,.3).fillCircle(1028,125,6);
   }
-  // Atmospheric mountain ranges.
-  g.fillStyle(map.mountain).fillTriangle(-100,FLOOR,155,190,410,FLOOR).fillTriangle(190,FLOOR,490,238,770,FLOOR).fillTriangle(610,FLOOR,930,174,1230,FLOOR).fillTriangle(1000,FLOOR,1190,245,1390,FLOOR);
-  g.fillStyle(map.far).fillTriangle(-60,FLOOR,235,315,505,FLOOR).fillTriangle(355,FLOOR,670,300,945,FLOOR).fillTriangle(780,FLOOR,1080,292,1370,FLOOR);
-  g.fillStyle(0xffffff,.1).fillTriangle(112,224,155,190,203,242);g.fillStyle(0xffffff,.08).fillTriangle(445,280,490,238,535,284);g.fillStyle(0xffffff,.1).fillTriangle(875,220,930,174,984,225);
-  if(this.level===2){for(const [x,y] of [[155,250],[490,294],[930,232]]){g.fillStyle(0xe8eeee,.9).fillTriangle(x-48,y+34,x,y-48,x+48,y+34);g.fillStyle(0xffffff,.65).fillTriangle(x-23,y+5,x,y-48,x+18,y+5);}}
-  if(this.level===3){for(const x of [110,360,670,940,1160]){g.fillStyle(0x694536).fillTriangle(x-72,FLOOR,x,FLOOR-190,x+76,FLOOR);g.fillStyle(0xb27b55,.55).fillTriangle(x-28,FLOOR-30,x,FLOOR-145,x+33,FLOOR-30);}}
-  if(this.level===4){g.fillStyle(0x397c91,.9).fillRect(0,315,W,130);for(let i=0;i<12;i++){const x=i*120;g.lineStyle(2,0xd6e0d8,.18).lineBetween(x,350,x+75,350);g.lineStyle(1,0xffffff,.12).lineBetween(x+25,385,x+115,385);}}
-  if(this.level===5){for(let i=0;i<10;i++){const x=10+i*135,h=68+(i%3)*29;g.fillStyle(0x45434a).fillRect(x,362-h,92,h);g.fillStyle(0x62564f).fillTriangle(x-9,362-h,x+46,326-h,x+101,362-h);g.fillStyle(0x292e34).fillRect(x+34,362-h+22,22,30);g.fillStyle(0x9b8266,.35).fillRect(x+8,362-h+9,6,h-12);}}
-  // Sefer ilerledikçe araziye yeni savaş unsurları eklenir.
-  if(this.level%10===1||this.level%10===2){for(let i=0;i<8;i++){const x=80+i*155;g.fillStyle(0x3b3428,.9).fillRoundedRect(x,490-(i%3)*18,55,18,3);g.fillStyle(0x8a714c,.9).fillRect(x+5,493-(i%3)*18,45,6);}}
-  if(this.level%10===6||this.level%10===0){for(let i=0;i<7;i++){const x=90+i*180;g.fillStyle(0x777c78,.9).fillEllipse(x,500-(i%2)*22,68,32);g.fillStyle(0xb9c2c1,.45).fillEllipse(x-8,490-(i%2)*22,28,10);}}
-  if(this.level%10===7){g.fillStyle(0x315f75,.85).fillRect(0,430,W,45);for(let i=0;i<5;i++){const x=150+i*230;g.fillStyle(0x4c3928).fillRect(x,370,8,60);g.fillStyle(0x9a493b).fillTriangle(x+8,371,x+8,410,x+58,390);}}
-  if(this.level%10===2||this.level%10===8){for(let i=0;i<9;i++){const x=45+i*145;g.fillStyle(0x263a2d,.9).fillTriangle(x-22,510,x,445-(i%3)*12,x+22,510);}}
-  if(this.level%10===3||this.level%10===9){for(let i=0;i<6;i++){const x=60+i*220;g.fillStyle(0x6b5544,.9).fillRoundedRect(x,478,90,60,5);g.fillStyle(0x342d29).fillRect(x+32,488,25,48);}}
-  // Foreground terrain with soft layered bands.
-  g.fillGradientStyle(map.ground,map.ground,0x343e32,0x343e32,1).fillRect(0,FLOOR,W,H-FLOOR);
-  g.fillStyle(map.path,.9).fillEllipse(640,FLOOR+35,1110,120);g.fillStyle(map.detail,.24).fillEllipse(640,FLOOR+27,880,68);
-  for(const lane of LANES){g.lineStyle(1,0xe5d3a4,.10).lineBetween(190,FLOOR-8+lane,1030,FLOOR-8+lane);g.fillStyle(0xe5d3a4,.13).fillCircle(190,FLOOR-8+lane,2);g.fillCircle(1030,FLOOR-8+lane,2);}
-  g.fillStyle(0x1d2a23,.16).fillRect(0,FLOOR+2,W,7);
-  for(let i=0;i<280;i++){const x=Phaser.Math.Between(0,W),y=Phaser.Math.Between(FLOOR+7,H-5),h=Phaser.Math.Between(4,11);g.lineStyle(1,i%4?0x405b3a:map.detail,Phaser.Math.FloatBetween(.28,.65)).lineBetween(x,y,x+Phaser.Math.Between(-4,4),y-h);}
-  for(let i=0;i<55;i++){const x=Phaser.Math.Between(0,W),y=Phaser.Math.Between(FLOOR+12,H-12);g.fillStyle(i%2?0x3d4937:0xb0a071,.28).fillEllipse(x,y,Phaser.Math.Between(3,8),2);}
-  // Distant standards and atmospheric birds.
-  for(const x of [315,965]){g.lineStyle(2,0x40382d,.6).lineBetween(x,300,x,370);g.fillStyle(0xa94c3d,.75).fillTriangle(x,302,x,329,x+26,315);}
-  this.add.text(640,22,'AKINCI BİRLİĞİ',{fontFamily:'Georgia',fontSize:`${TYPE_SCALE.display}px`,fontStyle:'bold',color:'#f8e4b2',stroke:'#241d17',strokeThickness:7,shadow:{offsetX:0,offsetY:3,color:'#000000',blur:8,fill:true}}).setOrigin(.5).setDepth(100);
-  this.add.text(640,55,`${map.name}  •  BÖLÜM ${this.level}/20`,{fontSize:'14px',fontStyle:'bold',color:'#fff3d9',letterSpacing:3,stroke:'#273029',strokeThickness:3}).setOrigin(.5).setDepth(100);
+  // Distant ridges and a layered valley horizon.
+  g.fillStyle(map.mountain).fillTriangle(-100,FLOOR,135,205,395,FLOOR).fillTriangle(190,FLOOR,480,238,765,FLOOR).fillTriangle(585,FLOOR,910,176,1220,FLOOR).fillTriangle(1000,FLOOR,1190,240,1390,FLOOR);
+  g.fillStyle(map.far).fillTriangle(-70,FLOOR,220,315,500,FLOOR).fillTriangle(350,FLOOR,665,295,960,FLOOR).fillTriangle(780,FLOOR,1085,290,1370,FLOOR);
+  g.fillStyle(0xffffff,.09).fillTriangle(98,246,135,205,179,251).fillTriangle(438,281,480,238,524,282).fillTriangle(860,220,910,176,958,222);
+  if(this.level===2||this.level===6){for(const [x,y] of [[135,260],[480,292],[910,230]]){g.fillStyle(0xe8eeee,.9).fillTriangle(x-48,y+34,x,y-48,x+48,y+34);g.fillStyle(0xffffff,.55).fillTriangle(x-23,y+5,x,y-48,x+18,y+5);}}
+  if(this.level===3||this.level===9){for(const x of [105,350,660,930,1160]){g.fillStyle(0x694536).fillTriangle(x-76,FLOOR,x,FLOOR-188,x+80,FLOOR);g.fillStyle(0xb27b55,.5).fillTriangle(x-28,FLOOR-25,x,FLOOR-145,x+33,FLOOR-25);}}
+  // A distant Ottoman-inspired settlement gives each battlefield a sense of place.
+  const town=this.add.graphics().setDepth(2);
+  for(let i=0;i<13;i++){
+   const x=18+i*101,h=40+(i*37+this.level*13)%52,w=48+(i%3)*10;
+   town.fillStyle(i%2?0x4b5148:0x55554b,.72).fillRect(x,355-h,w,h);
+   town.fillStyle(0x333b37,.8).fillTriangle(x-6,355-h,x+w/2,333-h,x+w+6,355-h);
+   town.fillStyle(0x232d2c,.8).fillRoundedRect(x+w*.38,355-h+18,10,23,5);
+   if(i%3===0){town.fillStyle(0x5a5548,.75).fillEllipse(x+w/2,355-h,34,15);town.fillStyle(0x554d42,.8).fillRect(x+w/2-3,355-h-17,6,18);}
+   if(i%4===1){town.fillStyle(0x4a5049,.8).fillRect(x+w-4,355-h-34,5,36);town.fillStyle(0x5c6258,.8).fillTriangle(x+w-11,355-h-34,x+w-2,355-h-54,x+w+7,355-h-34);}
+  }
+  // Distant walls and watchtowers, varied by stage.
+  const wallY=365;
+  town.fillStyle(0x343f3a,.55).fillRect(0,wallY, W,13);
+  for(let i=0;i<18;i++){const x=i*76;town.fillStyle(0x50564d,.72).fillRect(x,wallY-9,35,22);town.fillStyle(0x414a43,.75).fillRect(x+4,wallY-16,8,9);town.fillStyle(0x414a43,.75).fillRect(x+22,wallY-16,8,9);}
+  for(const x of [180,560,900,1160]){town.fillStyle(0x4b5149,.82).fillRect(x,wallY-72,25,85);town.fillStyle(0x5d6257,.86).fillTriangle(x-8,wallY-72,x+12,wallY-99,x+33,wallY-72);town.fillStyle(0x202a28,.9).fillRoundedRect(x+8,wallY-49,9,19,5);}
+  // Water and coastal structures on maritime stages.
+  if(water){
+   g.fillGradientStyle(0x477d91,0x477d91,0x294e60,0x294e60,1).fillRect(0,340,W,110);
+   for(let i=0;i<17;i++){const x=(i*83+this.level*17)%W,y=354+(i*19)%82;g.lineStyle(2,0xdce8e2,.2).lineBetween(x,y,x+42+(i%3)*12,y);}
+   for(const x of [150,450,820,1110]){g.fillStyle(0x4b3929,.9).fillRect(x,303,8,55);g.fillStyle(0x9b493b,.9).fillTriangle(x+8,305,x+8,340,x+58,322);g.fillStyle(0x6a5338,.9).fillTriangle(x-24,359,x+4,333,x+32,359);}
+  }
+  // Ground: layered soil, a broad worn road and distinct lanes.
+  g.fillGradientStyle(map.ground,map.ground,0x28372e,0x28372e,1).fillRect(0,FLOOR,W,H-FLOOR);
+  g.fillStyle(0x171f1b,.24).fillEllipse(640,FLOOR+30,1160,108);
+  g.fillStyle(map.path,.96).fillEllipse(640,FLOOR+31,1100,103);
+  g.fillStyle(map.detail,.18).fillEllipse(640,FLOOR+22,910,56);
+  g.fillStyle(0xffffff,.07).fillEllipse(640,FLOOR+5,820,12);
+  for(let i=0;i<7;i++){
+   const x=110+i*176,y=FLOOR+18+(i%3)*20;
+   g.fillStyle(0x3a3028,.25).fillEllipse(x,y+6,58,12);
+   g.fillStyle(i%2?0xb6a17d:0x706b58,.7).fillEllipse(x,y,Phaser.Math.Between(18,34),Phaser.Math.Between(7,12));
+   g.fillStyle(0xe1d1ae,.32).fillEllipse(x-5,y-3,10,3);
+  }
+  // Five clear marching lanes, with fine dashed separators.
+  for(let lane=0;lane<LANES.length;lane++){
+   const y=FLOOR+LANES[lane]+8;
+   g.lineStyle(1,0xf0dfb8,.13).lineBetween(210,y,1010,y);
+   for(let x=230;x<1010;x+=54){g.fillStyle(0xf0dfb8,.17).fillCircle(x,y,1.35);}
+  }
+  // Foreground grass tufts, scrub and small rocks.
+  for(let i=0;i<150;i++){
+   const x=(i*83+this.level*29)%W,y=FLOOR+12+(i*37)%245;
+   const h=4+(i*11)%10;
+   g.lineStyle(1,i%5?0x344d32:map.detail,.32+(i%3)*.1).lineBetween(x,y,x+((i%3)-1)*4,y-h);
+  }
+  for(let i=0;i<45;i++){
+   const x=(i*137+51)%W,y=FLOOR+24+(i*53)%224;
+   g.fillStyle(i%2?0x2d392f:0x8e886e,.25).fillEllipse(x,y,4+(i%4)*2,2);
+  }
+  // Mid-ground trees with individually layered foliage.
+  const forest=this.level%5===2||this.level%5===4;
+  const trees=forest?[[245,1.15],[335,1.05],[445,1.2],[700,1.15],[835,1.1],[980,1.2],[1100,1.05]]:[[320,.8],[415,.95],[720,.9],[815,1.05],[930,.82],[1010,.88]];
+  for(const [x,scale] of trees){
+   const trunk=54*scale,cy=FLOOR-trunk;
+   g.fillStyle(0x1d2822,.38).fillEllipse(x+5,FLOOR-3,48*scale,12);
+   g.fillStyle(0x382e25).fillRoundedRect(x-5,FLOOR-trunk,10,trunk,3);
+   g.fillStyle(0x1f3b2d).fillEllipse(x,cy-22*scale,67*scale,68*scale);
+   g.fillStyle(this.level%5===0?0x4b5145:0x315a3e).fillEllipse(x-17*scale,cy-35*scale,43*scale,49*scale);
+   g.fillStyle(this.level%5===0?0x667052:0x56804f).fillEllipse(x+15*scale,cy-39*scale,38*scale,44*scale);
+   g.fillStyle(0x9ba86c,.28).fillEllipse(x-12*scale,cy-49*scale,19*scale,15*scale);
+  }
+  // Broken fences, carts and stage-specific field dressing.
+  for(const x of [500,520,540,560]){
+   g.fillStyle(0x30271f,.9).fillRoundedRect(x,FLOOR-18,34,10,3);
+   g.fillStyle(0x9a754b,.95).fillRoundedRect(x+2,FLOOR-17,30,6,2);
+   g.lineStyle(2,0x4a3626).lineBetween(x+7,FLOOR-14,x+27,FLOOR-14);
+  }
+  if(this.level%4===0){
+   for(let i=0;i<4;i++){const x=270+i*205;g.fillStyle(0x45382b,.92).fillRoundedRect(x,492,58,38,4);g.fillStyle(0x8c704d,.9).fillRect(x+6,498,46,7);g.fillStyle(0x302a24,.9).fillCircle(x+13,533,7).fillCircle(x+45,533,7);}
+  }
+  // Small standards on both sides mark the battlefront.
+  for(const x of [300,980]){
+   g.fillStyle(0x342a22,.9).fillRect(x,285,4,95);
+   g.fillStyle(0x9b493b,.95).fillTriangle(x+4,290,x+4,324,x+48,307);
+   g.fillStyle(0xd5b56e,.9).fillCircle(x+4,285,3);
+  }
+  // Ambient birds in daylight.
+  if(!night){
+   for(let i=0;i<4;i++){
+    const bird=this.add.graphics().setDepth(4);bird.lineStyle(2,0x29353a,.45).beginPath().moveTo(0,0).lineTo(7,-4).lineTo(14,0).moveTo(14,0).lineTo(21,-4).lineTo(28,0).strokePath();
+    bird.setPosition(220+i*75,145+(i%2)*32);this.tweens.add({targets:bird,x:bird.x+110,duration:11000+i*1700,repeat:-1,ease:'Sine.easeInOut'});
+   }
+  }
  }
 
-
- nightAmbience(){
+  nightAmbience(){
   if(!this.isNight)return;
   // Karanlık katman araziyi örter; askerler, kaleler ve arayüz net kalır.
   this.add.rectangle(640,225,W,450,0x071326,.38).setDepth(2);
@@ -184,56 +260,94 @@ class AkıncıScene extends Phaser.Scene{
 
  castle(x,enemy){
   const c=this.add.container(x,FLOOR).setDepth(10),g=this.add.graphics();
-  const wall=enemy?0x82716a:0x92958a,light=enemy?0xb09280:0xc0bca7,shade=enemy?0x4d403a:0x525951,roof=enemy?0x713d38:0x365d72;
-  // Ground shadow and broad stone curtain wall.
-  g.fillStyle(0x171d19,.42).fillEllipse(85,0,270,28);
-  g.fillStyle(shade).fillRoundedRect(-18,-180,222,169,5);g.fillStyle(wall).fillRect(-22,-190,220,165);
-  g.fillStyle(light,.32).fillRect(-18,-186,210,9);
-  // Individual masonry courses.
-  for(let row=0;row<7;row++){const y=-174+row*21;g.lineStyle(1,shade,.42).lineBetween(-18,y,194,y);for(let col=0;col<6;col++){const xx=-12+col*37+(row%2?16:0);g.lineStyle(1,shade,.3).lineBetween(xx,y,xx,y+20);}}
-  // Gatehouse with recessed arch and timber gate.
-  g.fillStyle(shade).fillRoundedRect(45,-104,68,91,28);g.fillStyle(0x252a27).fillRoundedRect(51,-98,56,83,26);g.fillStyle(enemy?0x69483b:0x71543b).fillRoundedRect(57,-91,44,76,21);
-  g.lineStyle(3,0xc0a678,.75).strokeRoundedRect(57,-91,44,76,21);g.lineStyle(2,0x3a2d24).lineBetween(79,-87,79,-17);
-  for(const y of [-70,-45]){g.fillStyle(0xc6a56c,.7).fillCircle(73,y,2);g.fillCircle(85,y,2);}
-  // Side towers, crenellations and roof tiles.
-  for(const tx of [-18,146]){
-   g.fillStyle(shade).fillRect(tx-4,-222,61,224);g.fillStyle(wall).fillRect(tx-9,-230,59,220);
-   g.fillStyle(light,.45).fillRect(tx-5,-225,8,210);
-   for(let i=0;i<4;i++)g.fillStyle(wall).fillRect(tx-9+i*16,-244,11,17);
-   g.fillStyle(roof).fillTriangle(tx-13,-230,tx+20,-280,tx+54,-230);
-   g.fillStyle(0xd6c19a,.45).fillTriangle(tx-7,-231,tx+20,-272,tx+25,-231);
-   g.fillStyle(0x272b29).fillRoundedRect(tx+13,-198,15,34,7);
-   g.fillStyle(0x3c3028).fillRoundedRect(tx+15,-195,11,29,5);
+  const wall=enemy?0x75635b:0x92958a,light=enemy?0xb09280:0xc8c3ad,shade=enemy?0x453a35:0x4a5149,roof=enemy?0x713d38:0x31566a;
+  // Broad shadow and foundation stones.
+  g.fillStyle(0x101815,.48).fillEllipse(84,3,282,34);
+  g.fillStyle(0x262d29,1).fillRoundedRect(-28,-185,242,177,7);
+  g.fillStyle(shade,1).fillRoundedRect(-22,-190,232,166,5);
+  g.fillStyle(wall,1).fillRect(-22,-190,226,160);
+  g.fillStyle(light,.24).fillRect(-18,-186,216,8);
+  // Individually laid masonry with alternating joints and corner blocks.
+  for(let row=0;row<8;row++){
+   const y=-176+row*19;
+   g.lineStyle(1,shade,.52).lineBetween(-18,y,199,y);
+   for(let col=0;col<7;col++){
+    const xx=-13+col*32+(row%2?14:0);
+    g.lineStyle(1,shade,.3).lineBetween(xx,y,xx,y+18);
+    if((row+col)%4===0){g.fillStyle(light,.16).fillRect(xx+3,y+3,20,2);}
+   }
   }
-  // Central keep, parapet and arched windows.
-  g.fillStyle(shade).fillRect(31,-285,102,108);g.fillStyle(wall).fillRect(25,-292,104,109);g.fillStyle(light,.45).fillRect(30,-288,8,99);
-  g.fillStyle(roof).fillTriangle(20,-291,77,-342,135,-291);g.fillStyle(0xd7c29b,.35).fillTriangle(34,-292,77,-330,80,-292);
-  for(let i=0;i<4;i++)g.fillStyle(wall).fillRect(26+i*26,-307,17,17);
-  for(const [wx,wy] of [[48,-266],[92,-266],[68,-222],[111,-222]]){g.fillStyle(0x222c2a).fillRoundedRect(wx,wy,12,22,6);g.fillStyle(0xd9c58f,.8).fillRect(wx+5,wy+4,2,8);}
-  // Stone corner blocks and crenellated wall top.
-  for(let i=0;i<9;i++){g.fillStyle(i%2?light:wall).fillRect(-20+i*25,-202,15,13);}
-  g.fillStyle(0x41382f).fillRect(75,-391,4,84);g.fillStyle(enemy?0xb34b3e:0x2f6e91).fillTriangle(79,-389,79,-350,137,-370);
-  g.fillStyle(0xe0c27e,.9).fillCircle(78,-394,4);
-  c.add(g);c.setScale((enemy?1+(this.level-1)*.012:1)*1.18,enemy?1+(this.level-1)*.012:1);c.add(this.add.text(85,-412,enemy?'DÜŞMAN KALESİ':'AKINCI KALESİ',{fontSize:'15px',fontStyle:'bold',color:'#fff0cf',stroke:'#29231d',strokeThickness:5}).setOrigin(.5));
+  for(let i=0;i<11;i++){
+   g.fillStyle(i%2?light:wall,.85).fillRect(-23+i*21,-202,17,13);
+   g.fillStyle(shade,.55).fillRect(-23+i*21,-189,17,2);
+  }
+  // Gatehouse: deep stone arch, timber doors, iron studs and raised threshold.
+  g.fillStyle(shade,1).fillRoundedRect(42,-112,78,101,31);
+  g.fillStyle(0x1c2422,1).fillRoundedRect(49,-105,64,94,28);
+  g.fillStyle(enemy?0x704335:0x76543a,1).fillRoundedRect(57,-96,48,83,22);
+  g.lineStyle(3,0xc6aa78,.82).strokeRoundedRect(57,-96,48,83,22);
+  g.fillStyle(0x32251d,1).fillRoundedRect(62,-88,38,76,18);
+  g.fillStyle(enemy?0x633a2d:0x79583c,1).fillRoundedRect(66,-83,30,70,15);
+  g.lineStyle(2,0x3c2b21,.95).lineBetween(81,-82,81,-14);
+  for(const y of [-70,-48,-27]){g.fillStyle(0xd5b777,.88).fillCircle(73,y,2);g.fillCircle(90,y,2);}
+  g.fillStyle(0x40352b,1).fillRect(52,-13,60,5);
+  // Two flanking towers with crenellations, tiled roofs and arrow slits.
+  for(const tx of [-18,148]){
+   g.fillStyle(0x282e2a,1).fillRect(tx-5,-229,65,229);
+   g.fillStyle(wall,1).fillRect(tx-10,-235,62,225);
+   g.fillStyle(light,.38).fillRect(tx-6,-231,8,213);
+   for(let i=0;i<5;i++){g.fillStyle(wall,1).fillRect(tx-10+i*14,-250,10,17);g.fillStyle(shade,.45).fillRect(tx-10+i*14,-234,10,3);}
+   g.fillStyle(roof,1).fillTriangle(tx-15,-235,tx+20,-291,tx+56,-235);
+   g.fillStyle(0xd6c19a,.4).fillTriangle(tx-7,-236,tx+20,-282,tx+26,-236);
+   g.fillStyle(0x202724,1).fillRoundedRect(tx+12,-202,15,36,7);
+   g.fillStyle(0x3c3028,1).fillRoundedRect(tx+15,-199,9,29,5);
+   g.fillStyle(0xd6b777,.8).fillRect(tx+17,-191,3,9);
+   g.fillStyle(0x5b5548,.7).fillRect(tx+4,-222,35,3);
+  }
+  // Central keep, upper battlements and tall arched windows.
+  g.fillStyle(shade,1).fillRect(29,-294,108,119);
+  g.fillStyle(wall,1).fillRect(23,-300,108,119);
+  g.fillStyle(light,.4).fillRect(28,-296,8,110);
+  g.fillStyle(roof,1).fillTriangle(17,-300,77,-357,139,-300);
+  g.fillStyle(0xd7c29b,.35).fillTriangle(31,-300,77,-345,82,-300);
+  for(let i=0;i<5;i++){g.fillStyle(wall,1).fillRect(25+i*22,-315,15,16);}
+  for(const [wx,wy] of [[45,-270],[91,-270],[68,-224],[111,-224]]){
+   g.fillStyle(0x1c2724,1).fillRoundedRect(wx,wy,13,25,7);
+   g.fillStyle(0xe5c98d,.85).fillRect(wx+5,wy+5,3,11);
+   g.fillStyle(0x7b674b,.9).fillRect(wx+2,wy+20,9,2);
+  }
+  // Stone quoins and a royal standard.
+  for(let i=0;i<9;i++){g.fillStyle(i%2?light:wall,.95).fillRect(-20+i*25,-202,15,13);}
+  g.fillStyle(0x40352b,1).fillRect(75,-410,5,103);
+  g.fillStyle(enemy?0xb34b3e:0x2f6e91,1).fillTriangle(80,-407,80,-362,143,-385);
+  g.fillStyle(0xe0c27e,.95).fillCircle(77,-413,4);
+  g.fillStyle(0xe3ca8b,.7).fillTriangle(77,-415,73,-427,81,-427);
+  // Health bar mounted on a separate plaque.
+  c.add(g);
+  c.setScale((enemy?1+(this.level-1)*.012:1)*1.12,enemy?1+(this.level-1)*.012:1);
+  c.add(this.add.text(85,-432,enemy?'DÜŞMAN KALESİ':'AKINCI KALESİ',{fontFamily:'Georgia',fontSize:'15px',fontStyle:'bold',color:'#fff0cf',stroke:'#29231d',strokeThickness:5}).setOrigin(.5));
+  const plaque=this.add.graphics();plaque.fillStyle(0x151c1a,.92).fillRoundedRect(-6,-17,220,23,5);plaque.lineStyle(1,0xd4b87e,.75).strokeRoundedRect(-6,-17,220,23,5);c.add(plaque);
   const bar=this.add.graphics();this.paintBar(bar,1,enemy);c.add(bar);if(enemy)this.enemyBar=bar;else this.playerBar=bar;return c;
  }
 
- paintBar(g,r,enemy){g.clear();g.fillStyle(0x241f1a).fillRoundedRect(0,0,204,15,5);g.fillStyle(enemy?0xb54c40:0x77a95d).fillRoundedRect(3,3,198*Math.max(0,r),9,3);g.lineStyle(1,0xd5bd89).strokeRoundedRect(0,0,204,15,5);}
+  paintBar(g,r,enemy){g.clear();g.fillStyle(0x241f1a).fillRoundedRect(0,0,204,15,5);g.fillStyle(enemy?0xb54c40:0x77a95d).fillRoundedRect(3,3,198*Math.max(0,r),9,3);g.lineStyle(1,0xd5bd89).strokeRoundedRect(0,0,204,15,5);}
  hud(){
-  const panel=(x,y,w,h)=>{const p=this.add.graphics().setDepth(110);p.fillStyle(0x172027,.94).fillRoundedRect(x,y,w,h,12);p.lineStyle(2,0xb99758,.9).strokeRoundedRect(x,y,w,h,12);};
-  panel(18,82,330,82);panel(984,82,278,82);
-  this.goldText=this.add.text(36,95,'✦ 210 AKÇE',{fontSize:`${TYPE_SCALE.section}px`,fontStyle:'bold',color:'#f8d98f'}).setDepth(112);
-  this.foodText=this.add.text(37,126,'ERZAK 160',{fontSize:'15px',color:'#e0e8d4'}).setDepth(112);
-  this.gemsText=this.add.text(177,126,'◆ '+this.gems+' ZÜMRÜT',{fontSize:'14px',fontStyle:'bold',color:'#8fe2c0'}).setDepth(112);
-  this.waveText=this.add.text(1130,98,'SEFER 1',{fontSize:'21px',fontStyle:'bold',color:'#f5dda0'}).setOrigin(.5).setDepth(112);
-  this.enemyHint=this.add.text(1130,128,'Düşman keşifte',{fontSize:'15px',color:'#f0d2c5'}).setOrigin(.5).setDepth(112);
-  this.ageText=this.add.text(640,88,'ÇAĞ I • SINIR BEYLİĞİ',{fontSize:'16px',fontStyle:'bold',color:'#fff0ce'}).setOrigin(.5).setDepth(112);
-  if(this.isNight)this.nightText=this.add.text(640,113,'AY IŞIĞINDA SEFER  •  HER 4. DALGA GECE BASKINI',{fontSize:'11px',fontStyle:'bold',color:'#c9d9ef',stroke:'#101b2a',strokeThickness:3}).setOrigin(.5).setDepth(112);
-  this.actionButton(350,'HÜCUM','Q',()=>this.activateCharge());this.actionButton(480,'SİPER','E',()=>this.activateGuard());this.actionButton(610,'SİLAH USTASI','R',()=>this.upgradeWeapons());this.actionButton(740,'ZIRH USTASI','T',()=>this.upgradeArmor());
-  this.toast=this.add.text(640,184,'',{fontSize:'18px',fontStyle:'bold',color:'#fff4d8',stroke:'#30271e',strokeThickness:4,backgroundColor:'#182329',padding:{x:18,y:9}}).setOrigin(.5).setDepth(210).setAlpha(0);
+  const panel=(x,y,w,h)=>{const p=this.add.graphics().setDepth(110);p.fillStyle(0x101a20,.96).fillRoundedRect(x,y,w,h,13);p.fillStyle(0xffffff,.035).fillRoundedRect(x+5,y+5,w-10,22,7);p.lineStyle(2,0xc4a36b,.92).strokeRoundedRect(x,y,w,h,13);p.lineStyle(1,0x6b7a6b,.35).strokeRoundedRect(x+5,y+5,w-10,h-10,9);};
+  panel(18,14,310,68);panel(952,14,310,68);panel(350,14,580,68);
+  this.goldText=this.add.text(36,24,'✦ '+this.gold+' AKÇE',{fontSize:'22px',fontStyle:'bold',color:'#f8d98f',stroke:'#1a1b16',strokeThickness:2}).setDepth(112);
+  this.foodText=this.add.text(38,55,'ERZAK  '+this.food,{fontSize:'14px',fontStyle:'bold',color:'#e0e8d4'}).setDepth(112);
+  this.gemsText=this.add.text(177,55,'◆ '+this.gems+' ZÜMRÜT',{fontSize:'13px',fontStyle:'bold',color:'#8fe2c0'}).setDepth(112);
+  this.waveText=this.add.text(1105,26,'DALGA 1',{fontSize:'21px',fontStyle:'bold',color:'#f5dda0'}).setOrigin(.5).setDepth(112);
+  this.enemyHint=this.add.text(1105,55,'Düşman keşifte',{fontSize:'13px',color:'#f0d2c5'}).setOrigin(.5).setDepth(112);
+  this.ageText=this.add.text(640,25,'ÇAĞ I • SINIR BEYLİĞİ',{fontSize:'17px',fontStyle:'bold',color:'#fff0ce'}).setOrigin(.5).setDepth(112);
+  this.stageText=this.add.text(640,53,LEVELS[(this.level-1)%LEVELS.length].name+'  •  BÖLÜM '+this.level+'/20',{fontSize:'12px',fontStyle:'bold',color:'#d7c29a',letterSpacing:1.5}).setOrigin(.5).setDepth(112);
+  if(this.isNight)this.nightText=this.add.text(640,146,'AY IŞIĞINDA SEFER  •  HER 4. DALGA GECE BASKINI',{fontSize:'11px',fontStyle:'bold',color:'#c9d9ef',stroke:'#101b2a',strokeThickness:3}).setOrigin(.5).setDepth(112);
+  this.actionButton(360,'HÜCUM','Q',()=>this.activateCharge());this.actionButton(490,'SİPER','E',()=>this.activateGuard());this.actionButton(620,'SİLAH USTASI','R',()=>this.upgradeWeapons());this.actionButton(750,'ZIRH USTASI','T',()=>this.upgradeArmor());
+  this.toast=this.add.text(640,188,'',{fontSize:'18px',fontStyle:'bold',color:'#fff4d8',stroke:'#30271e',strokeThickness:4,backgroundColor:'#182329',padding:{x:18,y:9}}).setOrigin(.5).setDepth(210).setAlpha(0);
  }
- actionButton(x,label,key,fn){
-  const c=this.add.container(x,125).setDepth(120),g=this.add.graphics();g.fillStyle(0x202c31,.98).fillRoundedRect(0,0,122,40,7);g.lineStyle(1,0xb18c52).strokeRoundedRect(0,0,122,40,7);const t=this.add.text(61,12,label,{fontSize:'12px',fontStyle:'bold',color:'#fff0ce'}).setOrigin(.5);const k=this.add.text(61,29,key,{fontSize:'13px',color:'#d9c69e'}).setOrigin(.5);const hit=this.add.rectangle(61,20,122,40,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerdown',fn);c.add([g,t,k,hit]);
+
+  actionButton(x,label,key,fn){
+  const c=this.add.container(x,100).setDepth(120),g=this.add.graphics();g.fillStyle(0x17272b,.98).fillRoundedRect(0,0,122,42,8);g.fillStyle(0xffffff,.04).fillRoundedRect(4,4,114,13,4);g.lineStyle(1.5,0xc6a66e).strokeRoundedRect(0,0,122,42,8);const t=this.add.text(61,12,label,{fontSize:'12px',fontStyle:'bold',color:'#fff0ce'}).setOrigin(.5);const k=this.add.text(61,29,key,{fontSize:'13px',color:'#d9c69e'}).setOrigin(.5);const hit=this.add.rectangle(61,21,122,42,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerdown',fn);c.add([g,t,k,hit]);
  }
  button(x,w,label,cost,fn){
   const c=this.add.container(x,632).setDepth(120),g=this.add.graphics();
@@ -242,14 +356,14 @@ class AkıncıScene extends Phaser.Scene{
   const hit=this.add.rectangle(w/2,31,w,62,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerdown',fn);c.add([g,t,s,hit]);
  }
  controls(){
-  this.armoryToggle=this.add.container(640,710).setDepth(145);
-  const bg=this.add.graphics();bg.fillStyle(0x8d4436,.98).fillRoundedRect(-90,-9,180,18,6);bg.lineStyle(1.5,0xe1bd80).strokeRoundedRect(-90,-9,180,18,6);
-  const label=this.add.text(0,0,'OCAĞI AÇ  ▼',{fontSize:'11px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5);
-  const hit=this.add.rectangle(0,0,180,18,0xffffff,0).setInteractive({useHandCursor:true});
+  this.armoryToggle=this.add.container(640,550).setDepth(145);
+  const bg=this.add.graphics();bg.fillStyle(0x8d4436,.98).fillRoundedRect(-112,-16,224,32,8);bg.lineStyle(1.5,0xe1bd80).strokeRoundedRect(-112,-16,224,32,8);
+  const label=this.add.text(0,0,'BİRLİK OCAĞI  ▼',{fontSize:'12px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5);
+  const hit=this.add.rectangle(0,0,224,32,0xffffff,0).setInteractive({useHandCursor:true});
   this.armoryToggle.add([bg,label,hit]);this.armoryToggleLabel=label;
-  this.add.text(1236,24,'Ⅱ',{fontSize:'26px',fontStyle:'bold',color:'#f6e4bd',backgroundColor:'#202b31',padding:{x:11,y:4}}).setOrigin(1,0).setDepth(140).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.pause());
+  this.add.text(1236,100,'Ⅱ',{fontSize:'26px',fontStyle:'bold',color:'#f6e4bd',backgroundColor:'#202b31',padding:{x:11,y:4}}).setOrigin(1,0).setDepth(140).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.pause());
  }
- toggleArmory(){this.armoryOpen=!this.armoryOpen;if(this.armoryOpen)this.drawArmory();else{this.armoryLayer?.destroy(true);this.armoryLayer=null;}this.armoryToggleLabel?.setText(this.armoryOpen?'OCAĞI KAPAT  ▲':'OCAĞI AÇ  ▼');}
+ toggleArmory(){this.armoryOpen=!this.armoryOpen;if(this.armoryOpen)this.drawArmory();else{this.armoryLayer?.destroy(true);this.armoryLayer=null;}this.armoryToggleLabel?.setText(this.armoryOpen?'OCAĞI KAPAT  ▲':'BİRLİK OCAĞI  ▼');}
 
  drawArmoryIcon(g,kind,color){
   g.lineStyle(3,color,1);g.fillStyle(color,1);
@@ -566,7 +680,7 @@ class AkıncıScene extends Phaser.Scene{
   return c;
  }
  build(type){
-  const costs={tower:110,barracks:125,stable:150,farm:100},cost=costs[type]??125;if(this.gold<cost){this.say('İnşaat için altın yetersiz.');return;}
+  const costs={tower:110,barracks:125,stable:150,farm:100},cost=costs[type]??125;if(this.gold<cost){this.say('İnşaat için akçe yetersiz.');return;}
   if(this.level<(STRUCTURES.find(v=>v.id===type)?.unlock??1)){this.say('Bu yapı henüz açılmadı.');return;}if((this.structureStock[type]??0)<=0){this.say('Bu yapının kullanım hakkı bitti. Ocağı açıp yenile.');return;}if(this.buildings.filter(b=>b.type===type).length>=3){this.say('Bu yapıdan üç adet kurabilirsin.');return;}
   this.gold-=cost;this.structureStock[type]--;const offsets={tower:365,barracks:330,stable:440,farm:515},x=offsets[type]+this.buildings.filter(b=>b.type===type).length*72;this.makeBuilding(type,x);this.refresh();if(this.armoryOpen)this.drawArmory();this.say('Yeni yapı tamamlandı.');
  }
@@ -723,7 +837,7 @@ class AkıncıScene extends Phaser.Scene{
  impact(x,y){const fx=this.add.circle(x,y,5,0xffd27c,.9).setDepth(60);this.tweens.add({targets:fx,scale:2.5,alpha:0,duration:240,onComplete:()=>fx.destroy()});}
  activateCharge(){if(this.ended||this.paused)return;if(this.chargeCooldown>0){this.say('Hücum emri için '+Math.ceil(this.chargeCooldown)+' saniye bekle.');return;}this.chargeTime=6;this.chargeCooldown=24;this.say('HÜCUM! Akıncılar ileri!');}
  activateGuard(){if(this.ended||this.paused)return;if(this.guardCooldown>0){this.say('Siper için '+Math.ceil(this.guardCooldown)+' saniye bekle.');return;}this.guardTime=7;this.guardCooldown=26;this.say('SİPER AL! Birlikler korunuyor.');}
- upgradeWeapons(){if(this.ended||this.paused)return;const cost=180+this.weaponLevel*130;if(this.weaponLevel>=4){this.say('Silah ustalığı en yüksek seviyede.');return;}if(this.gold<cost){this.say('Silah geliştirmesi için '+cost+' altın gerekli.');return;}this.gold-=cost;this.weaponLevel++;this.friends.forEach(u=>{u.meta.damage+=4;});this.refresh();this.say('Silahlar geliştirildi. Hasar arttı.');}
+ upgradeWeapons(){if(this.ended||this.paused)return;const cost=180+this.weaponLevel*130;if(this.weaponLevel>=4){this.say('Silah ustalığı en yüksek seviyede.');return;}if(this.gold<cost){this.say('Silah geliştirmesi için '+cost+' akçe gerekli.');return;}this.gold-=cost;this.weaponLevel++;this.friends.forEach(u=>{u.meta.damage+=4;});this.refresh();this.say('Silahlar geliştirildi. Hasar arttı.');}
  upgradeArmor(){if(this.ended||this.paused)return;const cost=170+this.armorLevel*120;if(this.armorLevel>=4){this.say('Zırh ustalığı en yüksek seviyede.');return;}if(this.gold<cost){this.say('Zırh geliştirmesi için '+cost+' altın gerekli.');return;}this.gold-=cost;this.armorLevel++;this.friends.forEach(u=>{u.meta.hp+=12;u.meta.max+=12;});this.refresh();this.say('Zırhlar güçlendirildi. Birlik dayanıklılığı arttı.');}
  enemyCastleFire(dt){this.enemySiegeClock+=dt;if(this.enemySiegeClock<6.5)return;this.enemySiegeClock=0;const target=this.friends.filter(u=>u.active&&!u.meta.dead).sort((a,b)=>Math.abs(a.x-930)-Math.abs(b.x-930))[0];if(!target)return;const shot=this.add.circle(1100,FLOOR-125,7,0xe08a55).setDepth(65);this.tweens.add({targets:shot,x:target.x,y:FLOOR-55,duration:360,onComplete:()=>{shot.destroy();this.damage(target,22+this.wave);this.impact(target.x,FLOOR-55);}});}
  towerFire(dt){
@@ -942,8 +1056,8 @@ class AkıncıScene extends Phaser.Scene{
  closeMainMenu(){this.menuLayer?.destroy(true);this.menuLayer=null;this.paused=false;this.say('Sefer başladı. Ordunu hazırla!');}
  startCurrentLevel(){const level=this.level,carry=this.campaignSnapshot();try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level,carry}));}catch(e){}this.scene.restart({fresh:true,level,menu:false,carry});}
  returnToMainMenu(){this.saveProgress();const level=this.level,carry=this.campaignSnapshot();this.scene.restart({fresh:true,level,menu:true,carry});}
- startNewCampaign(){try{localStorage.removeItem('akinci-birligi-save-v1');localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level:1}));}catch(e){}this.scene.restart({fresh:true,level:1,menu:false});}
- resetAllProgress(){try{localStorage.removeItem('akinci-birligi-save-v1');localStorage.removeItem('akinci-birligi-campaign-v1');localStorage.removeItem('akinci-birligi-meta-v1');}catch(e){}this.scene.restart({fresh:true,level:1,menu:true});}
+ startNewCampaign(){try{localStorage.removeItem('akinci-birligi-save-v1');localStorage.removeItem('akinci-birligi-campaign-v1');localStorage.removeItem('akinci-birligi-meta-v1');}catch(e){}this.scene.restart({fresh:true,level:1,menu:false,resetMeta:true});}
+ resetAllProgress(){try{localStorage.removeItem('akinci-birligi-save-v1');localStorage.removeItem('akinci-birligi-campaign-v1');localStorage.removeItem('akinci-birligi-meta-v1');}catch(e){}this.scene.restart({fresh:true,level:1,menu:true,resetMeta:true});}
  nextLevel(){const level=Math.min(LEVELS.length,this.level+1),carry=this.campaignSnapshot();carry.gold=Math.min(999,carry.gold+120);carry.food=Math.min(350,carry.food+35);this.saveMeta();try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level,carry}));}catch(e){}this.scene.restart({fresh:true,level,menu:false,carry});}
  retryLevel(){const carry=this.campaignSnapshot();this.saveMeta();this.scene.restart({fresh:true,level:this.level,menu:false,carry});}
  finish(win){
