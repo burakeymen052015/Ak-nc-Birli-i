@@ -356,14 +356,14 @@ class AkıncıScene extends Phaser.Scene{
   const hit=this.add.rectangle(w/2,31,w,62,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerdown',fn);c.add([g,t,s,hit]);
  }
  controls(){
-  this.armoryToggle=this.add.container(640,550).setDepth(145);
+  this.armoryToggle=this.add.container(1090,585).setDepth(145);
   const bg=this.add.graphics();bg.fillStyle(0x8d4436,.98).fillRoundedRect(-112,-16,224,32,8);bg.lineStyle(1.5,0xe1bd80).strokeRoundedRect(-112,-16,224,32,8);
-  const label=this.add.text(0,0,'BİRLİK OCAĞI  ▼',{fontSize:'12px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5);
+  const label=this.add.text(0,0,'OCAĞI KAPAT  ▲',{fontSize:'12px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5);
   const hit=this.add.rectangle(0,0,224,32,0xffffff,0).setInteractive({useHandCursor:true});
   this.armoryToggle.add([bg,label,hit]);this.armoryToggleLabel=label;
   this.add.text(1236,100,'Ⅱ',{fontSize:'26px',fontStyle:'bold',color:'#f6e4bd',backgroundColor:'#202b31',padding:{x:11,y:4}}).setOrigin(1,0).setDepth(140).setInteractive({useHandCursor:true}).on('pointerdown',()=>this.pause());
  }
- toggleArmory(){this.armoryOpen=!this.armoryOpen;if(this.armoryOpen)this.drawArmory();else{this.armoryLayer?.destroy(true);this.armoryLayer=null;}this.armoryToggleLabel?.setText(this.armoryOpen?'OCAĞI KAPAT  ▲':'BİRLİK OCAĞI  ▼');}
+ toggleArmory(){this.armoryOpen=!this.armoryOpen;if(this.armoryOpen)this.drawArmory();else{this.armoryLayer?.destroy(true);this.armoryLayer=null;}this.armoryToggleLabel?.setText(this.armoryOpen?'OCAĞI KAPAT  ▲':'OCAĞI AÇ  ▼');}
 
  drawArmoryIcon(g,kind,color){
   g.lineStyle(3,color,1);g.fillStyle(color,1);
