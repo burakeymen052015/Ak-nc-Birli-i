@@ -1,6 +1,7 @@
 *{box-sizing:border-box}
-html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#10171c}
-body{touch-action:pan-x pan-y;font-family:Georgia,serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-#game{position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#35434a 0%,#11171c 82%)}
-canvas{display:block;max-width:100vw;max-height:100vh;object-fit:contain;touch-action:manipulation;image-rendering:auto;text-rendering:geometricPrecision}
+html,body,#game{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1419}
+body{touch-action:none;font-family:Georgia,serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;background:radial-gradient(ellipse at 50% 35%,#263a3b 0%,#101a20 58%,#080e13 100%)}
+#game{position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#344b4a 0%,#111b20 72%,#080e13 100%)}
+canvas{display:block;max-width:100vw;max-height:100vh;object-fit:contain;touch-action:none;image-rendering:auto;text-rendering:geometricPrecision;filter:drop-shadow(0 10px 28px rgba(0,0,0,.32))}
 @media (max-aspect-ratio: 4/3){#game{align-items:center}canvas{width:100vw;height:auto;max-height:100vh}}
+@media (min-aspect-ratio: 16/9){canvas{height:100vh;width:auto}}
