@@ -663,11 +663,10 @@ class AkıncıScene extends Phaser.Scene{
    // Face the enemy and friendly cavalry toward their respective objectives.
    body.setScale(dir,1);
   }else{
-   for(const lx of [-7,6]){const leg=this.add.rectangle(lx,-11,7,24,0x332f2a);legs.push(leg);body.add(leg);}
+   for(const lx of [-7,6]){const leg=this.add.container(lx,-27);const shin=this.add.rectangle(0,10,7,20,0x6c5b43).setOrigin(.5,0);const boot=this.add.rectangle(0,27,10,7,0x25241f).setOrigin(.5,.5);leg.add([shin,boot]);legs.push(leg);body.add(leg);}
    const art=this.add.graphics();
    // Boots, greaves and articulated tunic.
-   art.fillStyle(0x282923).fillRoundedRect(-11,-17,9,8,2).fillRoundedRect(3,-17,9,8,2);
-   art.fillStyle(0x6c5b43).fillRoundedRect(-10,-27,8,13,2).fillRoundedRect(2,-27,8,13,2);
+   
    art.fillStyle(cloth).fillRoundedRect(-14,-57,28,34,5);
    art.fillStyle(enemy?0x5c2926:0x927443).fillRect(-13,-30,26,5);
    art.fillStyle(enemy?0x6c3730:0x557b57).fillTriangle(-13,-23,0,-29,13,-23);
@@ -719,9 +718,7 @@ class AkıncıScene extends Phaser.Scene{
    const rightArm=this.add.container(12,-49),rightArt=this.add.graphics();rightArt.lineStyle(8,cloth,1).lineBetween(0,0,10,14);rightArt.lineStyle(5,0x6c5b43,1).lineBetween(10,14,13,22);rightArt.fillStyle(skin,1).fillCircle(13,23,4);rightArm.add(rightArt);body.addAt(rightArm,2);arms.push(rightArm);
   }
   c.add([shadow,body]);c.setSize(type==='horse'?70:42,100);
-  const eliteEnemy=enemy&&['janissary','serdengeci','deliler','topcu','humbaraci','kapikulu','bostanci'].includes(type),scale=enemy?(1+(this.level-1)*.065)*(eliteEnemy?1.18:1):1,ageHpBonus=enemy?0:(this.age===2?10:this.age>=3?25:0),ageDamageBonus=enemy?0:(this.age===2?3:this.age>=3?7:0);c.meta={type,enemy,dir,lane,laneY:LANES[lane],hp:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),max:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),damage:Math.round((s.damage+ageDamageBonus+this.weaponLevel*4)*scale),speed:s.speed*(enemy?1+(this.level-1)*.018:1),range:s.range,cool:Phaser.Math.FloatBetween(.1,.8),specialCooldown:Phaser.Math.FloatBetween(1,3),body,legs,dead:false};
-  this.tweens.add({targets:body,y:-1,duration:620,ease:'Sine.easeInOut',yoyo:true,repeat:-1});
-  c.setScale(enemy?1.035:1.055);c.meta.walk=[...legs.map((leg,i)=>this.tweens.add({targets:leg,angle:i%2?24:-24,duration:190,ease:'Sine.easeInOut',yoyo:true,repeat:-1,paused:true})),...arms.map((arm,i)=>this.tweens.add({targets:arm,angle:{from:i===0?-9:9,to:i===0?9:-9},duration:240,ease:'Sine.easeInOut',yoyo:true,repeat:-1,paused:true}))];
+  const eliteEnemy=enemy&&['janissary','serdengeci','deliler','topcu','humbaraci','kapikulu','bostanci'].includes(type),scale=enemy?(1+(this.level-1)*.065)*(eliteEnemy?1.18:1):1,ageHpBonus=enemy?0:(this.age===2?10:this.age>=3?25:0),ageDamageBonus=enemy?0:(this.age===2?3:this.age>=3?7:0);c.meta={type,enemy,dir,lane,laneY:LANES[lane],hp:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),max:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),damage:Math.round((s.damage+ageDamageBonus+this.weaponLevel*4)*scale),speed:s.speed*(enemy?1+(this.level-1)*.018:1),range:s.range,cool:Phaser.Math.FloatBetween(.1,.8),specialCooldown:Phaser.Math.FloatBetween(1,3),body,legs,arms,dead:false,moving:false,walkPhase:Phaser.Math.FloatBetween(0,Math.PI*2)};c.setScale(enemy?1.035:1.055);c.meta.walk=[];
   return c;
  }
  build(type){
@@ -745,8 +742,8 @@ class AkıncıScene extends Phaser.Scene{
   const defenderCount=Phaser.Math.Clamp(Math.round((c.targetArmy??120)/38),3,12);
   const friendlyTypes=['sword','bow','sword','horse','sword','bow','horse','sword','bow','sword','horse','bow','sword','bow','horse'];
   const enemyTypes=['sword','sword','bow','sword','horse','bow','sword','horse','bow','sword','bow','horse','sword'];
-  for(let i=0;i<friendlyCount;i++){const type=friendlyTypes[i%friendlyTypes.length],u=this.soldier(185-(i%5)*12,type,false,1,i%LANES.length);this.friends.push(u);}
-  for(let i=0;i<defenderCount;i++){const type=enemyTypes[i%enemyTypes.length],u=this.soldier(1035+(i%4)*12,type,true,-1,i%LANES.length);this.enemies.push(u);}
+  for(let i=0;i<friendlyCount;i++){const type=friendlyTypes[i%friendlyTypes.length],u=this.soldier(205-Math.floor(i/LANES.length)*58,type,false,1,i%LANES.length);this.friends.push(u);}
+  for(let i=0;i<defenderCount;i++){const type=enemyTypes[i%enemyTypes.length],u=this.soldier(1015+Math.floor(i/LANES.length)*58,type,true,-1,i%LANES.length);this.enemies.push(u);}
   this.wave=1;this.waveText.setText('HİSAR MUHASARASI');
   this.ageText.setText(this.age===1?'ÇAĞ I • SINIR BEYLİĞİ':this.age===2?'ÇAĞ II • UÇ BEYLİĞİ':'ÇAĞ III • GÜÇLÜ DEVLET');
   this.refresh();this.paintBar(this.playerBar,1,false);this.paintBar(this.enemyBar,1,true);
@@ -797,7 +794,7 @@ class AkıncıScene extends Phaser.Scene{
  fight(side,opponents,friendly,dt){
   for(const u of side){
    if(!u.active||u.meta.dead)continue;
-   const m=u.meta,base=friendly?1000:420;
+   const m=u.meta,base=friendly?1000:420;m.moving=false;
    // Her birlik kendi tayin edilen hattını korur; yalnızca hedef seçerken yakın hatları da gözetir.
    const ahead=opponents.filter(v=>v.active&&!v.meta.dead&&(v.x-u.x)*m.dir>=-8);
    const target=ahead.sort((a,b)=>{
@@ -829,8 +826,26 @@ class AkıncıScene extends Phaser.Scene{
    }else{
     const blocker=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<(m.type==='horse'?70:58)&&((v.x-u.x)*m.dir)>0);
     if(blocker){m.walk.forEach(t=>t.pause());}
-    else{m.walk.forEach(t=>t.resume());const nextX=u.x+m.dir*m.speed*dt*1.55*(friendly&&this.chargeTime>0?1.35:1);u.x=friendly?Math.min(base,Math.max(205,nextX)):Math.max(base,Math.min(1015,nextX));m.body.rotation=Phaser.Math.Linear(m.body.rotation,m.dir*(m.type==='horse' ? 0.045 : 0.025),Math.min(1,dt*7));}
+    else{m.walk.forEach(t=>t.resume());const nextX=u.x+m.dir*m.speed*dt*1.55*(friendly&&this.chargeTime>0?1.35:1);m.moving=true;u.x=friendly?Math.min(base,Math.max(110,nextX)):Math.max(base,Math.min(1170,nextX));m.body.rotation=Phaser.Math.Linear(m.body.rotation,m.dir*(m.type==='horse' ? 0.045 : 0.025),Math.min(1,dt*7));}
    }
+   this.animateSoldier(u,dt);
+  }
+ }
+ animateSoldier(u,dt){
+  const m=u.meta;if(!m||!m.body)return;
+  const horse=m.type==='horse';
+  if(m.moving){
+   m.walkPhase+=dt*(horse?13.5:10.5);
+   const lift=Math.max(0,Math.cos(m.walkPhase));
+   m.legs.forEach((leg,i)=>{const phase=m.walkPhase+(i%2)*Math.PI;leg.rotation=Math.sin(phase)*(horse?.43:.48);if(!horse)leg.y=Phaser.Math.Linear(leg.y,-27+Math.max(0,Math.cos(phase))*2.2,Math.min(1,dt*18));});
+   m.arms.forEach((arm,i)=>{arm.rotation=Math.sin(m.walkPhase+(i===0?Math.PI:0))*.24;});
+   m.body.y=-lift*(horse?2.8:2.1);
+   m.body.rotation=Phaser.Math.Linear(m.body.rotation,m.dir*(horse?.035:.018),Math.min(1,dt*10));
+  }else{
+   m.legs.forEach(leg=>{leg.rotation=Phaser.Math.Linear(leg.rotation,0,Math.min(1,dt*12));if(!horse)leg.y=Phaser.Math.Linear(leg.y,-27,Math.min(1,dt*12));});
+   m.arms.forEach(arm=>{arm.rotation=Phaser.Math.Linear(arm.rotation,0,Math.min(1,dt*12));});
+   m.body.y=Phaser.Math.Linear(m.body.y,0,Math.min(1,dt*12));
+   m.body.rotation=Phaser.Math.Linear(m.body.rotation,0,Math.min(1,dt*8));
   }
  }
  strike(attacker,target,m){
