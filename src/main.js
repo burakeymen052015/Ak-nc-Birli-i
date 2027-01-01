@@ -550,7 +550,7 @@ class AkıncıScene extends Phaser.Scene{
   const u=this.soldier(spawn,type,enemy,enemy?-1:1,lane);if(enemy&&this.nightRaidWave)u.meta.nightRaid=true;team.push(u);
  }
  soldier(x,type,enemy,dir,lane=2){
-  const s=TYPES[type],c=this.add.container(x,FLOOR-8+LANES[lane]).setDepth(30+lane*.15),cloth=enemy?0x8f4038:(s.color??0x3f6b50),skin=0xd9ae86,legs=[];
+  const s=TYPES[type],c=this.add.container(x,FLOOR-8+LANES[lane]).setDepth(30+lane*.15),cloth=enemy?0x8f4038:(s.color??0x3f6b50),skin=0xd9ae86,legs=[],arms=[];
   const shadow=this.add.ellipse(0,3,type==='horse'?60:34,10,0x172019,.38),body=this.add.container(0,0);
   if(type==='horse'){
    // A complete mounted cavalry silhouette: neck, chest, hindquarters, joints,
@@ -672,11 +672,15 @@ class AkıncıScene extends Phaser.Scene{
     art.fillStyle(0x8c5c3f).fillCircle(18,-48,8);art.lineStyle(2,0xe1c27d).lineBetween(18,-56,22,-65);art.fillStyle(0x5b4736).fillRoundedRect(-15,-57,30,34,5);
    }
    body.add(art);
+   // Layered cloak and articulated arms sit behind the armour, then swing while marching.
+   const cape=this.add.graphics();cape.fillStyle(enemy?0x542d2a:0x294c3b,.98).fillTriangle(-12,-55,-22,-20,1,-26);cape.fillStyle(enemy?0x8a453b:0x5e7a4e,.65).fillTriangle(-12,-52,-16,-29,-3,-31);body.addAt(cape,0);
+   const leftArm=this.add.container(-12,-49),leftArt=this.add.graphics();leftArt.lineStyle(8,cloth,1).lineBetween(0,0,-10,15);leftArt.lineStyle(5,0x6c5b43,1).lineBetween(-10,15,-13,23);leftArt.fillStyle(skin,1).fillCircle(-13,24,4);leftArm.add(leftArt);body.addAt(leftArm,1);arms.push(leftArm);
+   const rightArm=this.add.container(12,-49),rightArt=this.add.graphics();rightArt.lineStyle(8,cloth,1).lineBetween(0,0,10,14);rightArt.lineStyle(5,0x6c5b43,1).lineBetween(10,14,13,22);rightArt.fillStyle(skin,1).fillCircle(13,23,4);rightArm.add(rightArt);body.addAt(rightArm,2);arms.push(rightArm);
   }
   c.add([shadow,body]);c.setSize(type==='horse'?70:42,100);
   const eliteEnemy=enemy&&['janissary','serdengeci','deliler','topcu','humbaraci','kapikulu','bostanci'].includes(type),scale=enemy?(1+(this.level-1)*.065)*(eliteEnemy?1.18:1):1,ageHpBonus=enemy?0:(this.age===2?10:this.age>=3?25:0),ageDamageBonus=enemy?0:(this.age===2?3:this.age>=3?7:0);c.meta={type,enemy,dir,lane,laneY:LANES[lane],hp:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),max:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),damage:Math.round((s.damage+ageDamageBonus+this.weaponLevel*4)*scale),speed:s.speed*(enemy?1+(this.level-1)*.018:1),range:s.range,cool:Phaser.Math.FloatBetween(.1,.8),specialCooldown:Phaser.Math.FloatBetween(1,3),body,legs,dead:false};
   this.tweens.add({targets:body,y:-1,duration:620,ease:'Sine.easeInOut',yoyo:true,repeat:-1});
-  c.meta.walk=legs.map((leg,i)=>this.tweens.add({targets:leg,angle:i%2?24:-24,duration:190,ease:'Sine.easeInOut',yoyo:true,repeat:-1,paused:true}));
+  c.setScale(enemy?1.035:1.055);c.meta.walk=[...legs.map((leg,i)=>this.tweens.add({targets:leg,angle:i%2?24:-24,duration:190,ease:'Sine.easeInOut',yoyo:true,repeat:-1,paused:true})),...arms.map((arm,i)=>this.tweens.add({targets:arm,angle:{from:i===0?-9:9,to:i===0?9:-9},duration:240,ease:'Sine.easeInOut',yoyo:true,repeat:-1,paused:true}))];
   return c;
  }
  build(type){
@@ -913,125 +917,120 @@ class AkıncıScene extends Phaser.Scene{
  showMainMenu(){
   this.paused=true;
   const root=this.menuLayer=this.add.container(0,0).setDepth(500),g=this.add.graphics();
-  // Yeni ana menü: Osmanlı payitahtında gün batımı, katmanlı saray silueti ve sancaklar.
-  g.fillGradientStyle(0x101d2a,0x172b35,0x70513d,0x352b28,1).fillRect(0,0,W,H);
-  g.fillStyle(0xf2c98a,.09).fillCircle(1010,175,230);
-  g.fillStyle(0xf3d7a4,.18).fillCircle(1010,175,125);
-  g.fillStyle(0xf5d9a2,.92).fillCircle(1010,175,43);
-  g.fillStyle(0xffe7b9,.14).fillCircle(1010,175,62);
-  // Uzak tepeler ve Boğaz kıyısı.
-  g.fillStyle(0x26383a,.75).fillTriangle(430,470,660,245,895,470).fillTriangle(735,470,1000,218,1260,470);
-  g.fillStyle(0x304447,.9).fillRect(0,465,W,255);
-  g.fillStyle(0x1d3439,.9).fillRect(0,510,W,210);
-  g.fillStyle(0x35535a,.5).fillRect(0,492,W,20);
-  // Saray avlusu ve revaklar.
-  g.fillStyle(0x263b3b,.98).fillRoundedRect(600,315,680,225,8);
-  g.fillStyle(0x48554b,.98).fillRect(620,325,640,18);
-  for(let i=0;i<9;i++){
-   const x=635+i*72;
-   g.fillStyle(0x172a2c,.96).fillRect(x,350,13,174);
-   g.fillStyle(0x9b8059,.75).fillRect(x-5,346,23,7);
-   g.fillStyle(0x344b49,.95).fillTriangle(x-13,350,x+7,318,x+26,350);
-   g.fillStyle(0x111e22,.95).fillRoundedRect(x+2,398,9,36,5);
+  // Full-screen original campaign illustration: Bosphorus, imperial skyline and palace walls.
+  g.fillGradientStyle(0x152b3b,0x243e4b,0x9b7052,0x4d3931,1).fillRect(0,0,W,H);
+  g.fillStyle(0xf2c78a,.06).fillCircle(300,175,220);g.fillStyle(0xf2cf9b,.13).fillCircle(300,175,145);g.fillStyle(0xffe3b4,.92).fillCircle(300,175,48);
+  // Layered clouds and distant hills.
+  for(const [x,y,w] of [[70,110,160],[490,95,190],[660,175,150],[130,260,210]]){
+   g.fillStyle(0xe8d8bf,.1).fillEllipse(x,y,w,19).fillEllipse(x-w*.18,y-5,w*.42,17).fillEllipse(x+w*.2,y-4,w*.4,15);
   }
-  // Kubbe ve minareler.
-  g.fillStyle(0x273a3b,1).fillRect(780,280,310,70);
-  g.fillStyle(0x43584f,1).fillEllipse(935,280,330,108);
-  g.fillStyle(0x9c8057,.9).fillEllipse(935,258,270,28);
-  g.fillStyle(0x27383a,1).fillRect(900,218,70,50);
-  g.fillStyle(0x456158,1).fillEllipse(935,220,82,45);
-  g.fillStyle(0xb08c58,.9).fillTriangle(925,202,935,170,945,202);
-  for(const x of [720,1130]){
-   g.fillStyle(0x293c3d,1).fillRect(x,215,18,255);
-   g.fillStyle(0x43594f,1).fillTriangle(x-12,218,x+9,165,x+30,218);
-   g.fillStyle(0x26383a,1).fillRect(x-7,250,32,7);
-   g.fillStyle(0xd0ad70,.9).fillCircle(x+9,160,4);
+  g.fillStyle(0x30464a,.78).fillTriangle(-40,460,160,280,390,460).fillTriangle(260,460,520,255,790,460).fillTriangle(610,460,875,290,1160,460).fillTriangle(940,460,1160,320,1370,460);
+  // Bosphorus water, shorelines and distant bridge.
+  g.fillGradientStyle(0x426f7a,0x426f7a,0x1b3a48,0x1b3a48,1).fillRect(0,430,W,120);
+  g.fillStyle(0x9dc0bd,.22).fillRect(0,442,W,2);
+  for(let i=0;i<22;i++){const x=(i*73+17)%W,y=450+(i*29)%75;g.lineStyle(1,0xd8d9c4,.16).lineBetween(x,y,x+30+(i%4)*10,y);}
+  g.lineStyle(5,0x3c3d39,.85).beginPath().moveTo(0,405).lineTo(150,385).lineTo(300,405).lineTo(450,385).lineTo(600,405).strokePath();
+  for(const x of [140,300,460]){g.fillStyle(0x3c3d39,1).fillRect(x,386,8,65);g.fillStyle(0x3c3d39,1).fillTriangle(x-12,390,x+4,365,x+20,390);}
+  // Distant city: houses, domes and minarets with warm window lights.
+  for(let i=0;i<20;i++){
+   const x=i*67-10,h=38+(i*23)%58,w=42+(i%3)*8,base=430;
+   g.fillStyle(i%2?0x35413d:0x414842,.9).fillRect(x,base-h,w,h);
+   g.fillStyle(0x252f2e,.95).fillTriangle(x-5,base-h,x+w/2,base-h-17,x+w+5,base-h);
+   if(i%3===0){g.fillStyle(0x46514a,.95).fillEllipse(x+w/2,base-h-3,38,19);g.fillStyle(0x273532,1).fillRect(x+w/2-3,base-h-17,6,15);g.fillStyle(0xb89561,.9).fillTriangle(x+w/2-5,base-h-17,x+w/2,base-h-28,x+w/2+5,base-h-17);}
+   for(let j=0;j<2;j++){g.fillStyle(0xf0c47e,.52).fillRoundedRect(x+9+j*17,base-h+15,5,9,2);}
   }
-  // Ön planda taş avlu, fenerler ve geometrik döşeme.
-  g.fillStyle(0x1b2b2c,.96).fillRect(0,535,W,185);
-  g.fillGradientStyle(0x52604e,0x52604e,0x1c2929,0x1c2929,1).fillRect(0,545,W,175);
-  for(let i=0;i<13;i++){
-   const x=i*110;
-   g.lineStyle(1,0xc2a878,.18).lineBetween(x,548,x+80,720);
-   g.lineStyle(1,0xc2a878,.12).lineBetween(x+35,548,x-25,720);
+  // Prominent palace complex, domes, arches and four minarets.
+  g.fillStyle(0x202f30,.95).fillRect(515,338,440,116);
+  g.fillStyle(0x46544b,1).fillRect(500,329,470,16);
+  for(let i=0;i<11;i++){const x=520+i*42;g.fillStyle(0x253331,1).fillRect(x,355,10,95);g.fillStyle(0x7c735b,.75).fillRect(x-4,350,18,6);g.fillStyle(0x253331,1).fillTriangle(x-9,356,x+5,333,x+19,356);}
+  g.fillStyle(0x293936,1).fillRect(620,280,250,64);g.fillStyle(0x536255,1).fillEllipse(745,280,265,82);g.fillStyle(0x9e8057,.9).fillEllipse(745,260,205,22);
+  g.fillStyle(0x293936,1).fillRect(710,235,70,36);g.fillStyle(0x536255,1).fillEllipse(745,234,85,42);g.fillStyle(0xb28f5c,.95).fillTriangle(735,214,745,184,755,214);
+  for(const x of [570,665,840,930]){
+   g.fillStyle(0x293936,1).fillRect(x,215,14,185);g.fillStyle(0x536255,1).fillTriangle(x-11,219,x+7,169,x+25,219);
+   g.fillStyle(0x293936,1).fillRect(x-6,260,26,6);g.fillStyle(0xc5a16a,.9).fillCircle(x+7,165,3);
   }
-  for(const x of [555,1195]){
-   g.fillStyle(0x29221b,1).fillRoundedRect(x-4,460,8,90,3);
-   g.fillStyle(0xb58a50,1).fillRoundedRect(x-10,455,20,8,3);
-   g.fillStyle(0xffb65b,.18).fillCircle(x,448,34);
-   g.fillStyle(0xffd58a,.95).fillTriangle(x,430,x+8,449,x-8,449);
+  // Palace gardens, trees and courtyard lamps.
+  for(const x of [465,505,975,1020]){
+   g.fillStyle(0x302b22,.95).fillRect(x,398,7,58);g.fillStyle(0x34533c,.98).fillEllipse(x+3,385,52,55);g.fillStyle(0x58704b,.8).fillEllipse(x-8,376,25,28);g.fillStyle(0x70805a,.45).fillEllipse(x+11,368,20,20);
   }
-  // Sol tarafta karartılmış başlık alanı.
-  g.fillGradientStyle(0x0c1822,0x0c1822,0x101c23,0x101c23,.94).fillRect(0,0,650,H);
-  g.fillStyle(0x0b141a,.18).fillRect(0,0,650,H);
-  // Sağ menü için mürekkep yeşili panel.
-  g.fillStyle(0x101d20,.78).fillRoundedRect(748,236,465,420,18);
-  g.lineStyle(2,0xc5a36b,.78).strokeRoundedRect(748,236,465,420,18);
-  g.fillStyle(0x9b4938,.9).fillRoundedRect(748,236,8,420,4);
-  // Sol tarafta tuğra esintili dairesel arma.
-  g.lineStyle(3,0xc8a66d,.8).strokeCircle(143,112,46);
-  g.lineStyle(1,0xe4c78d,.65).strokeCircle(143,112,37);
-  g.lineStyle(3,0xc8a66d,.9).beginPath().moveTo(128,132).lineTo(139,91).lineTo(150,128).lineTo(161,94).strokePath();
-  g.lineStyle(2,0xc8a66d,.85).beginPath().moveTo(119,111).lineTo(167,111).moveTo(124,120).lineTo(162,120).strokePath();
+  for(const x of [490,1000]){
+   g.fillStyle(0x29231d,1).fillRoundedRect(x-3,420,6,50,2);g.fillStyle(0xb68a51,1).fillRoundedRect(x-9,416,18,6,3);g.fillStyle(0xffc16a,.2).fillCircle(x,410,26);g.fillStyle(0xffd58a,1).fillTriangle(x,398,x+6,414,x-6,414);
+  }
+  // Foreground stone approach with perspective joints.
+  g.fillStyle(0x182a2a,.97).fillRect(0,535,W,185);
+  g.fillGradientStyle(0x4b5144,0x4b5144,0x1c2928,0x1c2928,1).fillRect(0,545,W,175);
+  for(let i=0;i<16;i++){const x=i*88;g.lineStyle(1,0xd2b987,.16).lineBetween(x,548,x+95,720);g.lineStyle(1,0xd2b987,.1).lineBetween(x+35,548,x-30,720);}
+  // A mounted akıncı silhouette in the foreground, with horse, rider and standard.
+  g.fillStyle(0x101a1b,.45).fillEllipse(410,665,340,28);
+  g.fillStyle(0x392b21,1).fillEllipse(400,625,180,62);g.fillStyle(0x493326,1).fillEllipse(470,607,62,76);
+  g.fillStyle(0x493326,1).fillTriangle(478,590,508,535,527,600);g.fillStyle(0x5d402d,1).fillEllipse(520,555,38,31);
+  g.fillStyle(0x1e1a17,1).fillTriangle(500,541,502,520,515,543);g.fillStyle(0x1e1a17,1).fillTriangle(520,541,536,524,531,548);
+  g.fillStyle(0x1a1a17,1).fillCircle(530,553,3);g.lineStyle(8,0x2c211a).lineBetween(372,644,360,690);g.lineStyle(8,0x2c211a).lineBetween(430,644,438,690);g.lineStyle(8,0x2c211a).lineBetween(468,638,480,685);
+  g.fillStyle(0x8e3930,1).fillRoundedRect(382,590,77,38,6);g.fillStyle(0xc8a46a,.9).fillRect(388,600,64,3);
+  g.fillStyle(0x2e5944,1).fillRoundedRect(395,544,36,58,7);g.fillStyle(0xbba16b,1).fillEllipse(413,536,35,13);g.fillStyle(0xdbc18a,1).fillCircle(413,521,12);g.fillStyle(0x315b45,1).fillTriangle(399,523,413,492,427,523);
+  g.lineStyle(5,0x3c2c20).lineBetween(431,554,463,520);g.lineStyle(3,0xd8d2bd).lineBetween(463,520,472,505);
+  g.fillStyle(0x3a2b20,1).fillRect(340,480,5,175);g.fillStyle(0xa03d34,1).fillTriangle(345,485,345,548,420,515);g.fillStyle(0xd2b16d,1).fillCircle(342,477,4);
+  // Left title panel with a thin engraved border.
+  g.fillStyle(0x091419,.66).fillRoundedRect(48,48,510,410,16);g.lineStyle(2,0xc5a36b,.72).strokeRoundedRect(48,48,510,410,16);
+  g.lineStyle(1,0xf1d7a2,.3).strokeRoundedRect(58,58,490,390,12);
+  // Right command panel.
+  g.fillStyle(0x0c191d,.9).fillRoundedRect(785,104,442,522,18);g.lineStyle(2,0xc5a36b,.92).strokeRoundedRect(785,104,442,522,18);
+  g.fillStyle(0x913e33,1).fillRoundedRect(785,104,9,522,4);
+  // Decorative corner ornaments.
+  for(const [x,y,dx,dy] of [[70,70,1,1],[535,70,-1,1],[70,438,1,-1],[535,438,-1,-1]]){
+   g.lineStyle(2,0xd8bb7d,.85).beginPath().moveTo(x,y+dy*25).lineTo(x,y).lineTo(x+dx*25,y).strokePath();
+  }
   root.add(g);
   const add=o=>{root.add(o);return o;};
-  add(this.add.text(210,83,'OSMANLI SERHADDİNDE',{fontSize:'13px',fontStyle:'bold',color:'#d8bd8b',letterSpacing:4}).setOrigin(0));
-  add(this.add.text(103,184,'AKINCI',{fontFamily:'Georgia',fontSize:'76px',fontStyle:'bold',color:'#f4e4c6',stroke:'#1b201e',strokeThickness:6,shadow:{offsetX:0,offsetY:4,color:'#000000',blur:12,fill:true}}).setOrigin(0));
-  add(this.add.text(108,258,'BİRLİĞİ',{fontFamily:'Georgia',fontSize:'48px',fontStyle:'bold',color:'#d5b276',stroke:'#1b201e',strokeThickness:4}).setOrigin(0));
-  const rule=this.add.graphics();rule.lineStyle(2,0xc6a46a,.9).lineBetween(112,326,485,326);rule.fillStyle(0xc6a46a,1).fillCircle(112,326,4).fillCircle(485,326,4);root.add(rule);
-  add(this.add.text(112,354,'SINIRLARDA BİR DESTAN YAZ.',{fontSize:'16px',fontStyle:'bold',color:'#f0dfc1',letterSpacing:1.4}).setOrigin(0));
-  add(this.add.text(112,389,'Ordunu kur. Kaleni koru. Sancağını ileri taşı.',{fontSize:'14px',color:'#d3c8b4'}).setOrigin(0));
-  add(this.add.text(112,620,'SEFER DEFTERİ  •  BÖLÜM '+this.level+' / 20',{fontSize:'12px',fontStyle:'bold',color:'#c8ab78',letterSpacing:1.8}).setOrigin(0));
-  add(this.add.text(112,646,LEVELS[Math.min(this.level-1,LEVELS.length-1)].name,{fontSize:'13px',color:'#e3d4b9'}).setOrigin(0));
+  add(this.add.text(92,88,'SERHAT SEFERİ  •  OSMANLI DEVLETİ',{fontSize:'13px',fontStyle:'bold',color:'#d8bd8b',letterSpacing:2.5}).setOrigin(0));
+  add(this.add.text(88,146,'AKINCI',{fontFamily:'Georgia',fontSize:'76px',fontStyle:'bold',color:'#f7e8cb',stroke:'#171e1b',strokeThickness:6,shadow:{offsetX:0,offsetY:5,color:'#000000',blur:14,fill:true}}).setOrigin(0));
+  add(this.add.text(92,222,'BİRLİĞİ',{fontFamily:'Georgia',fontSize:'50px',fontStyle:'bold',color:'#d8b878',stroke:'#171e1b',strokeThickness:4}).setOrigin(0));
+  const underline=this.add.graphics();underline.lineStyle(2,0xc9a76c,.95).lineBetween(94,300,485,300);underline.fillStyle(0xc9a76c,1).fillCircle(94,300,4).fillCircle(485,300,4);root.add(underline);
+  add(this.add.text(94,327,'HUDUTLARDA BİR DESTAN YAZ.',{fontSize:'17px',fontStyle:'bold',color:'#f0dfc1',letterSpacing:1.2}).setOrigin(0));
+  add(this.add.text(94,359,'Ordunu kur. Kaleni koru. Sancağını ileri taşı.',{fontSize:'14px',color:'#d3c8b4'}).setOrigin(0));
+  add(this.add.text(94,414,'SEFER DEFTERİ  •  BÖLÜM '+this.level+' / 20',{fontSize:'13px',fontStyle:'bold',color:'#d7b77c',letterSpacing:1.5}).setOrigin(0));
+  add(this.add.text(94,438,LEVELS[Math.min(this.level-1,LEVELS.length-1)].name,{fontSize:'14px',fontStyle:'bold',color:'#f1e2c9'}).setOrigin(0));
+  add(this.add.text(1005,143,'KARARGÂH',{fontFamily:'Georgia',fontSize:'26px',fontStyle:'bold',color:'#f1dcb4'}).setOrigin(.5));
+  add(this.add.text(1005,177,'SEFER EMİRLERİ',{fontSize:'11px',fontStyle:'bold',color:'#bda77d',letterSpacing:2}).setOrigin(.5));
   const makeItem=(y,label,sub,fn,primary=false)=>{
-   const c=this.add.container(780,y),bg=this.add.graphics();
-   bg.fillStyle(primary?0x914638:0x20332f,.98).fillRoundedRect(0,0,400,70,10);
-   bg.lineStyle(1.6,primary?0xe4c58a:0x9c885f,.9).strokeRoundedRect(0,0,400,70,10);
-   bg.fillStyle(primary?0xe5c58a:0x9b493b,1).fillRoundedRect(0,0,6,70,3);
-   bg.fillStyle(0xffffff,.045).fillRoundedRect(8,5,384,24,6);
-   const title=this.add.text(23,12,label,{fontSize:'18px',fontStyle:'bold',color:'#fff1d8'}).setOrigin(0);
-   const detail=this.add.text(23,40,sub,{fontSize:'12px',color:'#d8cbb5',wordWrap:{width:350}}).setOrigin(0);
-   const hit=this.add.rectangle(200,35,400,70,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerover',()=>{bg.clear();bg.fillStyle(primary?0xa34d3d:0x2d453e,1).fillRoundedRect(0,0,400,70,10);bg.lineStyle(2,0xe0bf80,1).strokeRoundedRect(0,0,400,70,10);bg.fillStyle(0xe5c58a,1).fillRoundedRect(0,0,6,70,3);this.tweens.add({targets:c,x:790,duration:120,ease:'Sine.easeOut'});}).on('pointerout',()=>{bg.clear();bg.fillStyle(primary?0x914638:0x20332f,.98).fillRoundedRect(0,0,400,70,10);bg.lineStyle(1.6,primary?0xe4c58a:0x9c885f,.9).strokeRoundedRect(0,0,400,70,10);bg.fillStyle(primary?0xe5c58a:0x9b493b,1).fillRoundedRect(0,0,6,70,3);this.tweens.add({targets:c,x:780,duration:140,ease:'Sine.easeOut'});}).on('pointerup',fn);
-   c.add([bg,title,detail,hit]);root.add(c);
+   const c=this.add.container(840,y),bg=this.add.graphics();
+   const draw=(hover=false)=>{bg.clear();bg.fillStyle(hover?(primary?0xa34e3e:0x30483e):(primary?0x873c32:0x1d302d),.99).fillRoundedRect(0,0,330,66,9);bg.fillStyle(0xffffff,hover?.055:.025).fillRoundedRect(5,5,320,21,6);bg.fillStyle(primary?0xe0bf80:0xa17d4d,1).fillRoundedRect(0,0,5,66,2);bg.lineStyle(1.5,primary?0xe4c58a:0x9c885f,.92).strokeRoundedRect(0,0,330,66,9);};
+   draw();
+   const mark=this.add.graphics();mark.lineStyle(2,primary?0xf0d59c:0xc8a76d,.9).strokeCircle(24,33,13);mark.lineStyle(2,primary?0xf0d59c:0xc8a76d,.9).beginPath().moveTo(18,33).lineTo(30,33).moveTo(24,27).lineTo(24,39).strokePath();
+   const title=this.add.text(48,12,label,{fontSize:'17px',fontStyle:'bold',color:'#fff1d8'}).setOrigin(0);
+   const detail=this.add.text(48,38,sub,{fontSize:'11px',color:'#d8cbb5',wordWrap:{width:260}}).setOrigin(0);
+   const hit=this.add.rectangle(165,33,330,66,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerover',()=>{draw(true);this.tweens.add({targets:c,x:850,duration:110,ease:'Sine.easeOut'});}).on('pointerout',()=>{draw(false);this.tweens.add({targets:c,x:840,duration:130,ease:'Sine.easeOut'});}).on('pointerup',fn);
+   c.add([bg,mark,title,detail,hit]);root.add(c);
   };
-  const showPanel=(heading,lines)=>{
-   this.infoLayer?.destroy(true);
-   const panel=this.infoLayer=this.add.container(0,0).setDepth(520),shade=this.add.rectangle(0,0,W,H,0x080d12,.88).setOrigin(0).setInteractive(),box=this.add.graphics();
-   box.fillStyle(0x172923,.99).fillRoundedRect(300,180,680,380,14);box.fillStyle(0x9b4938,1).fillRect(300,180,6,380);box.lineStyle(1.5,0xc7a56e,.95).strokeRoundedRect(300,180,680,380,14);
-   panel.add([shade,box,this.add.text(350,214,heading,{fontFamily:'Georgia',fontSize:'27px',fontStyle:'bold',color:'#f0d8a9'})]);
-   lines.forEach((line,i)=>panel.add(this.add.text(350,278+i*48,line,{fontSize:'17px',color:'#e5dfd1',wordWrap:{width:580}})));
-   const back=this.add.text(640,510,'GERİ DÖN',{fontSize:'15px',fontStyle:'bold',color:'#f3dfb8',backgroundColor:'#874337',padding:{x:25,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{panel.destroy(true);this.infoLayer=null;});
-   panel.add(back);
+  makeItem(210,this.level>1?'SEFERE DEVAM ET':'SEFERE BAŞLA','Bölüm '+this.level+'  •  Muharebeye hazırlan',()=>this.startCurrentLevel(),true);
+  makeItem(288,'BİRLİK OCAĞI','Asker koleksiyonunu ve yapılarını düzenle',()=>{this.armoryTab='units';this.armoryScroll=0;showInfo('BİRLİK OCAĞI',['Muharebeye girdikten sonra alt kısımdaki Birlik Ocağı düğmesini kullan.','Asker kartlarını kaydırarak seçebilir, akçe ile temel birlik yetiştirebilirsin.','Paketlerden yeni birlikler ve yerleştirme hakları kazanılır.']);});
+  makeItem(366,'PAKETLER','Zümrüt ile yeni birlikler kazan',()=>this.showMenuPacks());
+  makeItem(444,'SEFER REHBERİ','Görevler, düşmanlar ve kumanda bilgileri',()=>showInfo('SEFER REHBERİ',['Her bölümün kendine mahsus arazi ve düşman düzeni vardır.','Yaya ve okçular başlangıç birlikleridir. Yeni birlikler sefer ilerledikçe açılır.','Kale sağlığı sıfıra inmeden düşman kalesini ele geçir.']));
+  makeItem(522,'KUMANDA','Hücum, siper ve geliştirme emirleri',()=>showInfo('KUMANDA',['Q: Hücum emri.  E: Siper emri.','R: Silah ustalığı.  T: Zırh talimi.','Boşluk: Seferi duraklat.','Dokunmatik ekranda muharebe düğmelerini kullan.']));
+  const showInfo=(heading,lines)=>{
+   this.menuInfoLayer?.destroy(true);const panel=this.menuInfoLayer=this.add.container(0,0).setDepth(700),shade=this.add.rectangle(0,0,W,H,0x071014,.9).setOrigin(0).setInteractive(),box=this.add.graphics();
+   box.fillStyle(0x142522,.99).fillRoundedRect(270,180,740,370,16);box.lineStyle(2,0xc9a76c,.95).strokeRoundedRect(270,180,740,370,16);box.fillStyle(0x943f34,1).fillRoundedRect(270,180,7,370,3);
+   panel.add([shade,box,this.add.text(330,220,heading,{fontFamily:'Georgia',fontSize:'29px',fontStyle:'bold',color:'#f0d8a9'})]);
+   lines.forEach((line,i)=>panel.add(this.add.text(332,286+i*48,'•  '+line,{fontSize:'16px',color:'#e5dfd1',wordWrap:{width:610}})));
+   const back=this.add.text(640,495,'KARARGÂHA DÖN',{fontSize:'15px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#874337',padding:{x:26,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{panel.destroy(true);this.menuInfoLayer=null;});panel.add(back);
   };
-  makeItem(265,this.level>1?'SEFERE DEVAM ET':'SEFERE BAŞLA','Bölüm '+this.level+'  •  Muharebeye hazırlan',()=>this.startCurrentLevel(),true);
-  makeItem(348,'SEFER REHBERİ','Birlikler, yapılar ve savaş düzeni',()=>showPanel('SEFER REHBERİ',['Ocaktan asker ve yapı seçebilirsin.','Yeni birlikler ilerleyen bölümlerde açılır.','Her bölümde farklı arazi ve düşman düzeni bulunur.']));
-  makeItem(431,'KUMANDA','Klavye ve dokunmatik kontroller',()=>showPanel('KUMANDA',['Q: Hücum emri.   E: Siper emri.','R: Silah geliştir.   T: Zırh geliştir.','Boşluk: Seferi duraklat.','Ekrandaki oyun içi düğmeleri kullan.']));
-  makeItem(514,'PAKETLER','Akıncı, Serhat ve Sultan paketleri • Zümrüt ile aç',()=>this.showMenuPacks());
-  const resetBtn=this.add.container(980,618),resetBg=this.add.graphics();
-  resetBg.fillStyle(0x542f2b,.98).fillRoundedRect(-190,-21,380,42,8);resetBg.lineStyle(1.3,0xc98976,.9).strokeRoundedRect(-190,-21,380,42,8);
-  const resetText=this.add.text(0,0,'OYUNU SIFIRLA',{fontSize:'13px',fontStyle:'bold',color:'#ffe2d7'}).setOrigin(.5);
-  const resetHit=this.add.rectangle(0,0,380,42,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>{
-   this.confirmResetLayer?.destroy(true);
-   const modal=this.confirmResetLayer=this.add.container(0,0).setDepth(700),shade=this.add.rectangle(0,0,W,H,0x080d12,.9).setOrigin(0).setInteractive(),box=this.add.graphics();
-   box.fillStyle(0x172923,.99).fillRoundedRect(340,235,600,250,16);box.lineStyle(2,0xc6a66e,.95).strokeRoundedRect(340,235,600,250,16);
-   modal.add([shade,box,this.add.text(640,278,'TÜM İLERLEME SIFIRLANSIN MI?',{fontSize:'24px',fontStyle:'bold',color:'#f2dfbd'}).setOrigin(.5),this.add.text(640,326,'Bölümler, zümrütler ve açılmış birlikler silinecek.',{fontSize:'16px',color:'#e5dfd1'}).setOrigin(.5)]);
-   const cancel=this.add.text(500,415,'VAZGEÇ',{fontSize:'16px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#34443c',padding:{x:22,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{modal.destroy(true);this.confirmResetLayer=null;});
-   const yes=this.add.text(780,415,'EVET, SIFIRLA',{fontSize:'16px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#914337',padding:{x:22,y:13}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>this.resetAllProgress());
-   modal.add([cancel,yes]);
+  // Reset remains deliberately separated from ordinary navigation.
+  const reset=this.add.text(1005,602,'İLERLEMEYİ SIFIRLA',{fontSize:'12px',fontStyle:'bold',color:'#e7c7b7',backgroundColor:'#4c2927',padding:{x:17,y:9}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{
+   const modal=this.confirmResetLayer=this.add.container(0,0).setDepth(750),shade=this.add.rectangle(0,0,W,H,0x071014,.92).setOrigin(0).setInteractive(),box=this.add.graphics();
+   box.fillStyle(0x182723,.99).fillRoundedRect(330,225,620,260,16);box.lineStyle(2,0xc9a76c,.95).strokeRoundedRect(330,225,620,260,16);
+   modal.add([shade,box,this.add.text(640,270,'SEFER KAYDI SİLİNSİN Mİ?',{fontSize:'24px',fontStyle:'bold',color:'#f2dfbd'}).setOrigin(.5),this.add.text(640,325,'Bölümler, zümrütler ve açılmış birlikler sıfırlanır.',{fontSize:'16px',color:'#e5dfd1'}).setOrigin(.5)]);
+   const cancel=this.add.text(500,415,'VAZGEÇ',{fontSize:'15px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#34443c',padding:{x:22,y:12}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{modal.destroy(true);this.confirmResetLayer=null;});
+   const yes=this.add.text(780,415,'EVET, SIFIRLA',{fontSize:'15px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#914337',padding:{x:22,y:12}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>this.resetAllProgress());modal.add([cancel,yes]);
   });
-  resetBtn.add([resetBg,resetText,resetHit]);root.add(resetBtn);
-  // Menünün arka planında ağır ağır süzülen közler ve sancaklar.
-  for(let i=0;i<18;i++){
-   const x=520+(i*79)%690,y=420+(i*43)%245;
-   const mote=this.add.circle(x,y,1.5+(i%3)*.5,i%2?0xe8c17d:0xb96b48,.55).setDepth(501);
-   root.add(mote);
-   this.tweens.add({targets:mote,x:x+Phaser.Math.Between(-18,18),y:y-Phaser.Math.Between(22,70),alpha:.08,duration:2200+(i%5)*360,yoyo:true,repeat:-1,delay:i*90});
-  }
-  const flag=this.add.graphics();flag.fillStyle(0x9d4438,.95).fillTriangle(723,165,723,215,772,190);flag.lineStyle(3,0xb99560,1).lineBetween(720,150,720,230);root.add(flag);
-  this.tweens.add({targets:flag,angle:{from:-0.025,to:0.025},duration:850,yoyo:true,repeat:-1});
+  root.add(reset);
+  add(this.add.text(94,615,'AKÇE  '+this.gold+'     ◆  ZÜMRÜT  '+this.gems,{fontSize:'14px',fontStyle:'bold',color:'#e6d5b5'}).setOrigin(0));
+  // Animated standards, drifting clouds and drifting sparks.
+  const flag=this.add.graphics();flag.fillStyle(0x9d4438,1).fillTriangle(344,478,344,542,420,510);flag.lineStyle(4,0x4b3524,1).lineBetween(340,468,340,656);root.add(flag);
+  this.tweens.add({targets:flag,angle:{from:-1.1,to:1.1},duration:950,yoyo:true,repeat:-1});
+  for(let i=0;i<22;i++){const x=560+(i*31)%220,y=485+(i*17)%195,mote=this.add.circle(x,y,1.5+(i%3),i%2?0xe8c17d:0xb96b48,.5).setDepth(510);root.add(mote);this.tweens.add({targets:mote,x:x+Phaser.Math.Between(-12,12),y:y-Phaser.Math.Between(24,65),alpha:.06,duration:2100+(i%5)*300,yoyo:true,repeat:-1,delay:i*65});}
  }
 
- showMenuPacks(){
+  showMenuPacks(){
   this.menuPackLayer?.destroy(true);
   const root=this.menuPackLayer=this.add.container(0,0).setDepth(560);
   const shade=this.add.rectangle(0,0,W,H,0x080f12,.94).setOrigin(0).setInteractive();
