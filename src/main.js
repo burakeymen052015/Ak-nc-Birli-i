@@ -562,7 +562,6 @@ class AkıncıScene extends Phaser.Scene{
   c.add([shadow,body]);c.setSize(type==='horse'?70:42,100);
   const eliteEnemy=enemy&&['janissary','serdengeci','deliler','topcu','humbaraci','kapikulu','bostanci'].includes(type),scale=enemy?(1+(this.level-1)*.065)*(eliteEnemy?1.18:1):1,ageHpBonus=enemy?0:(this.age===2?10:this.age>=3?25:0),ageDamageBonus=enemy?0:(this.age===2?3:this.age>=3?7:0);c.meta={type,enemy,dir,lane,laneY:LANES[lane],hp:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),max:Math.round((s.hp+ageHpBonus+this.armorLevel*12)*scale),damage:Math.round((s.damage+ageDamageBonus+this.weaponLevel*4)*scale),speed:s.speed*(enemy?1+(this.level-1)*.018:1),range:s.range,cool:Phaser.Math.FloatBetween(.1,.8),specialCooldown:Phaser.Math.FloatBetween(1,3),body,legs,dead:false};
   this.tweens.add({targets:body,y:-1,duration:620,ease:'Sine.easeInOut',yoyo:true,repeat:-1});
-  this.tweens.add({targets:body,angle:{from:-.018,to:.018},duration:type==='horse'?260:420,ease:'Sine.easeInOut',yoyo:true,repeat:-1,paused:true});
   c.meta.walk=legs.map((leg,i)=>this.tweens.add({targets:leg,angle:i%2?24:-24,duration:190,ease:'Sine.easeInOut',yoyo:true,repeat:-1,paused:true}));
   return c;
  }
@@ -671,7 +670,7 @@ class AkıncıScene extends Phaser.Scene{
    }else{
     const blocker=side.some(v=>v!==u&&v.active&&!v.meta.dead&&v.meta.lane===m.lane&&Math.abs(v.x-u.x)<(m.type==='horse'?70:58)&&((v.x-u.x)*m.dir)>0);
     if(blocker){m.walk.forEach(t=>t.pause());}
-    else{m.walk.forEach(t=>t.resume());const nextX=u.x+m.dir*m.speed*dt*1.55*(friendly&&this.chargeTime>0?1.35:1);u.x=friendly?Math.min(base,Math.max(205,nextX)):Math.max(base,Math.min(1015,nextX));m.body.rotation=Phaser.Math.Linear(m.body.rotation,m.dir*(m.type==='horse'?.045:.025),Math.min(1,dt*7));}
+    else{m.walk.forEach(t=>t.resume());const nextX=u.x+m.dir*m.speed*dt*1.55*(friendly&&this.chargeTime>0?1.35:1);u.x=friendly?Math.min(base,Math.max(205,nextX)):Math.max(base,Math.min(1015,nextX));m.body.rotation=Phaser.Math.Linear(m.body.rotation,m.dir*(m.type==='horse' ? 0.045 : 0.025),Math.min(1,dt*7));}
    }
   }
  }
@@ -849,7 +848,7 @@ class AkıncıScene extends Phaser.Scene{
    g.fillStyle(0xffd58a,.95).fillTriangle(x,430,x+8,449,x-8,449);
   }
   // Sol tarafta karartılmış başlık alanı.
-  g.fillGradientStyle(0x0c1822,.94,0x101c23,.82,0x101c23,.08).fillRect(0,0,650,H);
+  g.fillGradientStyle(0x0c1822,0x0c1822,0x101c23,0x101c23,.94).fillRect(0,0,650,H);
   g.fillStyle(0x0b141a,.18).fillRect(0,0,650,H);
   // Sağ menü için mürekkep yeşili panel.
   g.fillStyle(0x101d20,.78).fillRoundedRect(748,236,465,420,18);
