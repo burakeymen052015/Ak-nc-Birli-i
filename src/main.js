@@ -1042,8 +1042,8 @@ class AkıncıScene extends Phaser.Scene{
    const unlocked=!!this.unlockedUnits[key],count=this.reserves[key]??0,unlimited=key==='sword'||key==='bow';
    g.fillStyle(unlocked?0x253a31:0x20282a,.98).fillRoundedRect(0,0,218,132,9);g.lineStyle(1.4,unlocked?0xb79b65:0x625e55,.9).strokeRoundedRect(0,0,218,132,9);
    g.fillStyle(unlocked?v.color:0x55544c,.95).fillRoundedRect(8,8,58,82,7);
-   const portrait=this.soldier(x+37,key,false,1,2);portrait.setPosition(x+37,y+91).setScale(.52);portrait.meta.walk.forEach(t=>t.stop());this.tweens.killTweensOf(portrait.meta.body);root.add(portrait);
-   box.add(g);
+   const portrait=this.soldier(37,key,false,1,2);portrait.setPosition(37,91).setScale(.52);portrait.meta.walk.forEach(t=>t.stop());this.tweens.killTweensOf(portrait.meta.body);
+   box.add(g);box.add(portrait);
    box.add(this.add.text(76,12,v.name,{fontSize:'15px',fontStyle:'bold',color:unlocked?'#fff0d5':'#c9c2b5'}));
    box.add(this.add.text(76,40,'CAN  '+v.hp+'   •   HASAR  '+v.damage,{fontSize:'10px',fontStyle:'bold',color:'#d9c8a7'}));
    box.add(this.add.text(76,61,'HIZ  '+v.speed+'   •   MENZİL  '+v.range,{fontSize:'10px',color:'#c7d0c2'}));
