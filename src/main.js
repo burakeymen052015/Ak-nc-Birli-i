@@ -523,22 +523,63 @@ class AkıncıScene extends Phaser.Scene{
   };
   this.input.on('wheel',this.armoryWheelHandler);
  }
- makeBuilding(type,x){
-  const c=this.add.container(x,FLOOR-3).setDepth(9),g=this.add.graphics();
+ makeBuilding(type,x,row=0){
+  const baseY=FLOOR-3-row*100,c=this.add.container(x,baseY).setDepth(row?7:9),g=this.add.graphics();
+  g.fillStyle(0x111914,.35).fillEllipse(0,2,130,18);
+  g.fillStyle(0x252c27,.95).fillRoundedRect(-54,-13,108,14,3);
+  g.fillStyle(0x9a8b70,.8).fillRect(-49,-12,98,4);
   if(type==='barracks'){
-   g.fillStyle(0x4c3d30).fillRect(-42,-63,84,62);g.fillStyle(0x7b6246).fillRect(-38,-60,76,55);g.fillStyle(0x3c332c).fillTriangle(-48,-59,0,-108,48,-59);g.fillStyle(0x98704a).fillTriangle(-39,-60,0,-99,39,-60);
-   g.fillStyle(0x352d26).fillRect(-12,-39,24,34);g.fillStyle(0xc2a66d).fillRect(-4,-37,8,31);g.fillStyle(0x9b4438).fillRect(-32,-51,13,12);
+   // Timber barracks with a stone footing, roof tiles and a lit command doorway.
+   g.fillStyle(0x51483a,1).fillRect(-47,-68,94,57);g.fillStyle(0x8a7656,1).fillRect(-43,-64,86,49);
+   g.fillStyle(0x4c3a2b,1).fillTriangle(-55,-63,0,-116,55,-63);g.fillStyle(0x9a754b,1).fillTriangle(-45,-64,0,-106,45,-64);
+   for(let i=0;i<7;i++){const y=-101+i*6;g.lineStyle(1,0x5d442d,.65).lineBetween(-39+i*0,-0+y,-34,y+3);}
+   g.fillStyle(0x352d26,1).fillRoundedRect(-13,-43,26,31,8);g.fillStyle(0xb68e58,.9).fillRoundedRect(-3,-41,6,29,2);
+   g.fillStyle(0x1e2824,1).fillRoundedRect(-34,-52,12,18,5);g.fillStyle(0xf0c982,.85).fillRect(-29,-47,3,8);
+   g.fillStyle(0x1e2824,1).fillRoundedRect(22,-52,12,18,5);g.fillStyle(0xf0c982,.85).fillRect(27,-47,3,8);
+   g.fillStyle(0x9b4438,1).fillRect(-39,-60,12,12);g.fillStyle(0xd2b16d,1).fillCircle(-33,-54,2);
+   g.lineStyle(4,0x493426,1).lineBetween(-43,-62,-43,-13);g.lineBetween(43,-62,43,-13);
+   for(let i=0;i<5;i++){g.lineStyle(1,0x3b3025,.8).lineBetween(-40+i*20,-62,-40+i*20,-14);}
   }else if(type==='tower'){
-   g.fillStyle(0x4d4d48).fillRect(-21,-87,42,85);g.fillStyle(0x96958a).fillRect(-17,-82,34,78);g.fillStyle(0x5b5147).fillTriangle(-26,-84,0,-119,26,-84);g.fillStyle(0x8b5a42).fillRect(-5,-63,10,18);g.fillStyle(0x383b36).fillRect(-24,-91,48,8);
+   // Stone watchtower with a crenellated crown and an elevated archer platform.
+   g.fillStyle(0x424844,1).fillRect(-27,-100,54,88);g.fillStyle(0x9b9b8e,1).fillRect(-22,-96,44,81);
+   g.fillStyle(0xd1c7aa,.35).fillRect(-18,-92,6,72);
+   for(let row=0;row<5;row++){const y=-85+row*14;g.lineStyle(1,0x59605a,.7).lineBetween(-21,y,21,y);g.lineStyle(1,0x59605a,.55).lineBetween(-6,y,-6,y+12);g.lineBetween(11,y,11,y+12);}
+   g.fillStyle(0x333b37,1).fillRect(-34,-104,68,9);g.fillStyle(0xaaa898,1).fillRect(-32,-111,12,12);g.fillRect(-6,-111,12,12);g.fillRect(20,-111,12,12);
+   g.fillStyle(0x5b5147,1).fillTriangle(-34,-104,0,-139,34,-104);g.fillStyle(0x9b6848,1).fillTriangle(-23,-105,0,-130,23,-105);
+   g.fillStyle(0x1e2926,1).fillRoundedRect(-8,-70,16,24,7);g.fillStyle(0xe5c27e,.8).fillRect(-2,-66,4,10);
+   g.fillStyle(0x5b4734,1).fillRect(-39,-42,78,6);g.lineStyle(3,0x6a5338).lineBetween(-34,-36,-34,-12);g.lineBetween(34,-36,34,-12);
   }else if(type==='stable'){
-   g.fillStyle(0x4b3b2d).fillRect(-48,-58,96,57);g.fillStyle(0x8b6c48).fillRect(-43,-54,86,49);g.fillStyle(0x42352a).fillTriangle(-52,-55,0,-103,52,-55);g.fillStyle(0x60452f).fillRect(-18,-37,36,32);g.fillStyle(0xd4b77a).fillRect(-3,-36,6,31);g.fillStyle(0x594332).fillEllipse(27,-20,25,14);
+   // Stable with separate stalls, hay loft, timber framing and horse silhouette.
+   g.fillStyle(0x4b3b2d,1).fillRect(-55,-63,110,52);g.fillStyle(0x8b6c48,1).fillRect(-50,-59,100,45);
+   g.fillStyle(0x42352a,1).fillTriangle(-61,-58,0,-112,61,-58);g.fillStyle(0x805d3d,1).fillTriangle(-50,-59,0,-102,50,-59);
+   for(const x of [-37,-12,13,38]){g.fillStyle(0x513a28,1).fillRect(x,-56,4,42);g.lineStyle(2,0xc09a62,.7).lineBetween(x+4,-54,x+4,-15);}
+   g.fillStyle(0x30271f,1).fillRoundedRect(-17,-42,34,29,8);g.fillStyle(0x5c4732,1).fillRoundedRect(-13,-39,26,25,6);
+   g.fillStyle(0x9e7a4c,1).fillEllipse(24,-32,26,16);g.fillStyle(0x9e7a4c,1).fillEllipse(35,-43,14,17);g.fillStyle(0x34261e,1).fillCircle(40,-45,2);
+   g.fillStyle(0xc4a36c,1).fillTriangle(-46,-61,-34,-75,-21,-61);g.fillStyle(0xe2c37f,.8).fillEllipse(-34,-65,15,6);
   }else if(type==='farm'){
-   g.fillStyle(0x80623c).fillRect(-48,-20,96,19);for(let i=0;i<5;i++){g.lineStyle(3,0x4f713d).lineBetween(-38+i*18,-19,-38+i*18,-52);g.fillStyle(0xc5a64e).fillEllipse(-38+i*18,-49,13,20);}
+   // Farm plot with furrows, crop rows, a granary and a small windbreak.
+   g.fillStyle(0x6d5738,1).fillRoundedRect(-58,-28,116,17,3);
+   g.fillStyle(0x9b7b4b,1).fillRect(-52,-24,104,9);
+   for(let row=0;row<3;row++){const y=-18+row*7;g.lineStyle(2,0x51432d,.9).lineBetween(-49,y,49,y);}
+   for(let i=0;i<7;i++){const x=-42+i*14;g.lineStyle(3,0x41633b,1).lineBetween(x,-24,x-2,-48);g.lineStyle(2,0x7b9a52,1).lineBetween(x-2,-38,x-10,-45);g.lineBetween(x-2,-41,x+7,-48);g.fillStyle(0xd1ad5c,.9).fillEllipse(x-2,-49,8,11);}
+   g.fillStyle(0x55432f,1).fillRect(-22,-67,44,39);g.fillStyle(0x9a7951,1).fillRect(-18,-63,36,33);
+   g.fillStyle(0x4c3828,1).fillTriangle(-27,-63,0,-91,27,-63);g.fillStyle(0x967044,1).fillTriangle(-21,-64,0,-85,21,-64);
+   g.fillStyle(0x2b2922,1).fillRoundedRect(-6,-47,12,19,5);g.fillStyle(0xd2b16d,.85).fillRect(-2,-44,3,10);
   }
-  c.add(g);const buildingName={barracks:'KIŞLA',tower:'OKÇU KULESİ',stable:'AHIR',farm:'ÇİFTLİK'}[type]??'YAPI';c.add(this.add.text(0,-125,buildingName,{fontSize:'12px',fontStyle:'bold',color:'#fff3d5',stroke:'#31271d',strokeThickness:3}).setOrigin(.5));
-  this.buildings.push({type,x,cool:0});
+  // Small props and a hanging standard distinguish the garrison buildings.
+  g.fillStyle(0x4a3527,1).fillRoundedRect(-58,-20,15,18,3);g.lineStyle(1,0xb9945e,.8).strokeRoundedRect(-58,-20,15,18,3);
+  g.fillStyle(0x80613e,1).fillRoundedRect(45,-19,13,17,3);g.lineStyle(1,0xc6a36b,.7).strokeRoundedRect(45,-19,13,17,3);
+  g.fillStyle(0x3d3025,1).fillRect(48,-99,3,35);g.fillStyle(0x9b4438,1).fillTriangle(51,-97,51,-78,73,-87);
+  c.add(g);
+  const buildingName={barracks:'KIŞLA',tower:'OKÇU KULESİ',stable:'AHIR',farm:'ÇİFTLİK'}[type]??'YAPI';
+  c.add(this.add.text(0,-147,buildingName,{fontSize:'12px',fontStyle:'bold',color:'#fff3d5',stroke:'#31271d',strokeThickness:3}).setOrigin(.5));
+  if(type==='barracks'||type==='farm'){
+   for(let i=0;i<3;i++){const smoke=this.add.circle(-17+i*9,-116-i*5,3+i*.4,0xc9c5b4,.2);c.add(smoke);this.tweens.add({targets:smoke,y:smoke.y-28,alpha:0,scale:2.1,duration:1900+i*240,repeat:-1,delay:i*420});}
+  }
+  this.buildings.push({type,x,row,cool:0,c});
  }
- recruit(type,enemy=false){
+
+  recruit(type,enemy=false){
   if(this.ended)return;const spec=TYPES[type];if(!spec)return;
   const team=enemy?this.enemies:this.friends;
   
@@ -686,7 +727,7 @@ class AkıncıScene extends Phaser.Scene{
  build(type){
   const costs={tower:110,barracks:125,stable:150,farm:100},cost=costs[type]??125;if(this.gold<cost){this.say('İnşaat için akçe yetersiz.');return;}
   if(this.level<(STRUCTURES.find(v=>v.id===type)?.unlock??1)){this.say('Bu yapı henüz açılmadı.');return;}if((this.structureStock[type]??0)<=0){this.say('Bu yapının kullanım hakkı bitti. Ocağı açıp yenile.');return;}if(this.buildings.filter(b=>b.type===type).length>=3){this.say('Bu yapıdan üç adet kurabilirsin.');return;}
-  this.gold-=cost;this.structureStock[type]--;const offsets={tower:365,barracks:330,stable:440,farm:515},x=offsets[type]+this.buildings.filter(b=>b.type===type).length*72;this.makeBuilding(type,x);this.refresh();if(this.armoryOpen)this.drawArmory();this.say('Yeni yapı tamamlandı.');
+  if(this.buildings.length>=12){this.say('Karargâhta bütün yapı alanları dolu.');return;}this.gold-=cost;this.structureStock[type]--;const slot=this.buildings.length,col=slot%6,row=Math.floor(slot/6),x=320+col*120;this.makeBuilding(type,x,row);this.refresh();if(this.armoryOpen)this.drawArmory();this.say('Yeni yapı tamamlandı.');
  }
  advanceAge(){
   if(this.age>=3){this.say('Üçüncü çağın ötesine geçilemez.');return;}if(this.gold<280){this.say('Çağ atlamak için 280 altın gerekli.');return;}
@@ -721,7 +762,7 @@ class AkıncıScene extends Phaser.Scene{
    this.unlockedUnits={sword:true,bow:true,...(d.unlockedUnits||{})};Object.entries(TYPES).forEach(([k,v])=>{if(this.level>=v.unlock)this.unlockedUnits[k]=true;});
    this.reserves={...this.reserves,...(d.reserves||{})};this.structureStock={...this.structureStock,...(d.structureStock||{})};
    this.buildings.forEach(b=>b.c.destroy());this.buildings=[];
-   (d.buildings||[{type:'barracks',x:258}]).forEach(b=>this.makeBuilding(b.type,b.x));
+   (d.buildings||[{type:'barracks',x:258,row:0}]).forEach(b=>this.makeBuilding(b.type,b.x,b.row??0));
    (d.friends||[]).forEach(v=>{const u=this.soldier(v.x,v.type,false,1,v.lane??2);u.meta.hp=v.hp??u.meta.hp;this.friends.push(u);});
    (d.enemies||[]).forEach(v=>{const u=this.soldier(v.x,v.type,true,-1,v.lane??2);u.meta.hp=v.hp??u.meta.hp;this.enemies.push(u);});
    this.waveText.setText('DALGA '+this.wave);this.ageText.setText(this.age===1?'ÇAĞ I • SINIR BEYLİĞİ':this.age===2?'ÇAĞ II • UÇ BEYLİĞİ':'ÇAĞ III • GÜÇLÜ DEVLET');
