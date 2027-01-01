@@ -914,7 +914,7 @@ class AkıncıScene extends Phaser.Scene{
    this.tweens.add({targets:mote,x:x+Phaser.Math.Between(-18,18),y:y-Phaser.Math.Between(22,70),alpha:.08,duration:2200+(i%5)*360,yoyo:true,repeat:-1,delay:i*90});
   }
   const flag=this.add.graphics();flag.fillStyle(0x9d4438,.95).fillTriangle(723,165,723,215,772,190);flag.lineStyle(3,0xb99560,1).lineBetween(720,150,720,230);root.add(flag);
-  this.tweens.add({targets:flag,angle:{from:-1.5,to:1.5},duration:850,yoyo:true,repeat:-1});
+  this.tweens.add({targets:flag,angle:{from:-0.025,to:0.025},duration:850,yoyo:true,repeat:-1});
  }
 
  showMenuPacks(){
