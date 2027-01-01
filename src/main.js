@@ -26,6 +26,7 @@ const BASE_LEVELS=[
  {name:'PAYİTAHT KAPISI',sky:0x444b5d,horizon:0x9e887b,mountain:0x55515b,far:0x3b3d48,ground:0x555a4c,path:0x796b59,detail:0xc3a678}
 ];
 const STAGE_NAMES=["SINIR OVASI","ÇAMLI GEÇİT","KIZIL KANYON","KIYI HİSARI","BAŞKENT SURLARI","KARLI UÇLAR","BATI LİMANI","KARA ORMAN","KIZIL BOZKIR","DAĞ KALESİ","AKARSU GEÇİDİ","YIKIK KALE","GECE MUHASARASI","SİS VADİSİ","TAŞLIK YAYLA","KUŞATMA OVASI","GÜNEY LİMANI","KARANLIK GEÇİT","SON HİSAR","PAYİTAHT KAPISI"];
+const MISSION_STORY=[["HUDUTTA İLK AKIN","Söğüt'ten gelen ulak, sınır karakolunun düşman eline geçmek üzere olduğunu bildirdi. Geçidi tut ve sancağı yere düşürme.","Hafif piyade savunması","Yaya ile ön hattı kur; okçularla geriden destekle."],["TAŞ KÖPRÜNÜN EMNİYETİ","Düşman, Rumeli yoluna açılan taş köprüyü tutuyor. Köprü düşerse ikmal kervanları kesilecek.","Dar geçit ve sık hücum","Birliklerini tek hatta yığma; sipahi hücumlarını vakitlice kullan."],["KIZIL KANYON PUSUSU","Kanyon geçidinde keşif kolumuzun izine rastlandı. Düşman kayalıkların ardında kuvvet topluyor.","Hızlı düşman birlikleri","Hücum emrini düşman hattı inceldiğinde ver."],["KIYI HİSARININ FETHİ","Kıyı hisarı, denizden gelen erzakı düşman kuvvetlerine ulaştırıyor. Sahil yolu emniyete alınmalı.","Dengeli piyade ve menzilli birlikler","Okçuları koru; kule kurarak savunma hattını güçlendir."],["BAŞKENT SURLARI","Büyük surların önündeyiz. Düşman kumandanı, başkente giden yolu kapatmak için seçkin askerlerini topladı.","Ağır zırhlı muhafızlar","Silah ve zırh talimini ihmal etme; erzak gelirini artır."],["KARLI UÇLARDA KIŞ SEFERİ","Kar yolları kapanmadan dağ geçidini aşmalıyız. Soğuk, iki ordunun da direncini sınayacak.","Dayanıklı düşman öncüleri","Siper emrini düşman baskısı yoğunlaştığında kullan."],["BATI LİMANI","Batı limanındaki tersane düşmanın elinde. Leventlerin hücumu, kıyıdaki ikmal düzenini bozacak.","Menzilli savunma ve hızlı akınlar","Levent ve akıncı birliklerini birlikte sevk et."],["KARA ORMANDA TAKİP","Orman patikaları düşman keşifçileriyle dolu. Birliğimiz izini kaybettirmeden karargâha ulaşmalı.","Dalga hâlinde baskınlar","Hatların boş kalmasın; yeni birlikleri düzenli yetiştir."],["KIZIL BOZKIR MEYDAN MUHAREBESİ","Açık ovada iki ordu karşı karşıya geldi. Bu muharebe çevredeki sancakların kime bağlanacağını tayin edecek.","Karışık sınıflardan büyük ordu","Atlı hücumunu okçu desteğiyle birleştir."],["DAĞ KALESİ MUHASARASI","Dağ kalesinin burçları uzun zamandır aşılmaz sayılıyor. Kuşatma uzarsa erzakımız tükenecek.","Güçlü kale savunması","Topçu ve humbaracı birliklerini açtıysan menzilli üstünlük kur."],["AKARSU GEÇİDİ","Taşkın suların yanındaki geçit, düşmanın son ikmal damarlarından biridir. Geçidi tutan kuvvet dağıtılmalı.","Hızlı karşı taarruzlar","Ön hatta dayanıklı asker, geride menzilli birlik bulundur."],["YIKIK KALEDE SON DİRENİŞ","Harap surların ardında düşmanın son büyük garnizonu saklanıyor. Bu kale düşerse batı yolu açılacak.","Yoğun ve karışık savunma","Birlik ocağındaki yedekleri kullan; hücum ve müdafaayı dengele."],["AY IŞIĞINDA BASKIN","Gece karanlığında düşman karargâhına yaklaşan öncü birliklerimiz işaret bekliyor. Tedbir, cesaret kadar mühimdir.","Gece baskınları ve hızlı birlikler","Siper emrini sakla; baskın dalgasında kullan."],["SİS VADİSİ","Yoğun sis görüşü daraltıyor. Keşifçiler, düşman sancaklarının vadinin ötesinde toplandığını bildirdi.","Beklenmedik hat değişimleri","Her üç hattı gözet; zayıf kalan hattı takviye et."],["TAŞLIK YAYLA","Kayalık yaylada ilerlemek güç. Düşman, geçitleri tutarak ordumuzu yıpratmak istiyor.","Dayanıklı düşman birlikleri","Silah ustalığını yükselt; güçlü birlikleri ön safta kullan."],["BÜYÜK KUŞATMA OVASI","Düşman ordusu son kez geniş ovada toplandı. Kuşatma makineleri surlarımıza yaklaşmadan hücumu başlatmalıyız.","Ağır menzilli birlikler","Topçu tehdidine karşı hızlı akıncıları sevk et."],["GÜNEY LİMANI","Güney limanındaki düşman donanması ikmal yolumuzu kesiyor. Leventler kıyı savunmasını aşmalı.","Menzilli ve çevik savunma","Menzilli birliklerini koru, ön safta kalkanlı asker bulundur."],["KARANLIK GEÇİT","Dar geçitte meşaleler söndü. Düşman son savunma hattını burada kurmuş; geri dönüş yolu kapanmak üzere.","Sert ve sık düşman dalgaları","Akçe ve zümrüt yedeğini dikkatli kullan."],["SON HİSAR","Payitaht yolundaki son hisar önündeyiz. Düşman kumandanı bütün kuvvetini surların arkasına toplamış.","Seçkin birliklerden oluşan garnizon","En güçlü birliklerini destekli dalgalar hâlinde gönder."],["PAYİTAHT KAPISI","Uzun seferin son safhası başladı. Sancağımız payitaht kapısında dalgalanacak; bu muharebe bütün seferin hükmünü verecek.","En yüksek düşman kuvveti","Bütün talimlerini tamamla; hücum ile siperi vakitlice kullan."]];
 const LEVELS=Array.from({length:20},(_,i)=>({...BASE_LEVELS[i%BASE_LEVELS.length],name:STAGE_NAMES[i],stage:i+1,enemyScale:1+i*.1,castleScale:1+i*.07}));
 const TYPES={
 sword:{name:'YAYA',cost:38,food:6,hp:120,damage:19,speed:43,range:38,rate:.82,unlock:1,stock:12,color:0x3f6b50},
@@ -70,14 +71,14 @@ class AkıncıScene extends Phaser.Scene{
  }
  create(){
   this.resetState();
-  if(!this.startFresh&&!this.campaignData){try{const saved=JSON.parse(localStorage.getItem('akinci-birligi-campaign-v1')||'null');if(saved?.level)this.level=Math.max(1,Math.min(LEVELS.length,saved.level));}catch(e){}}
+  if(!this.startFresh&&!this.campaignData){try{const saved=JSON.parse(localStorage.getItem('akinci-birligi-campaign-v1')||'null');if(saved?.level)this.level=Math.max(1,Math.min(LEVELS.length,saved.level));if(saved?.carry)this.campaignData=saved.carry;}catch(e){}}
   if(this.campaignData){this.gold=this.campaignData.gold??210;this.food=this.campaignData.food??110;this.reserves={...this.reserves,...(this.campaignData.reserves||{})};this.structureStock={...this.structureStock,...(this.campaignData.structureStock||{})};this.age=this.campaignData.age??1;this.kills=this.campaignData.kills??0;this.weaponLevel=this.campaignData.weaponLevel??0;this.armorLevel=this.campaignData.armorLevel??0;}
   this.loadMeta();this.unlockedUnits={sword:true,...(this.unlockedUnits||{}),...(this.campaignData?.unlockedUnits||{})};
   this.enemyCastleMax=Math.round(1500*(1+(this.level-1)*.055));this.playerCastleMax=1500;this.enemyHp=this.enemyCastleMax;
   this.isNight=[13,17,20].includes(this.level);
   this.paintLand();this.playerCastle=this.castle(72,false);this.enemyCastle=this.castle(1040,true);this.decor();this.nightAmbience();
   this.hud();this.controls();this.makeBuilding('barracks',258);this.armoryTab='units';this.armoryScroll=0;this.armoryOpen=true;this.drawArmory();this.startFresh=false;this.campaignData=null;
-  if(this.showMenu)this.showMainMenu();
+  if(this.showMenu)this.showMainMenu();else this.showMissionBriefing();
   this.time.addEvent({delay:1000,loop:true,callback:()=>this.economy()});
   this.time.addEvent({delay:2000,loop:true,callback:()=>this.saveProgress()});
 
@@ -592,7 +593,8 @@ class AkıncıScene extends Phaser.Scene{
   this.refresh();this.paintBar(this.playerBar,1,false);this.paintBar(this.enemyBar,1,true);
   this.say('Muhasara başladı. Muharebeyi kazan ve sancağı fethet!');
  }
- saveProgress(){try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level:this.level}));}catch(e){}this.saveMeta();}
+ campaignSnapshot(){return {gold:this.gold,food:this.food,reserves:{...this.reserves},structureStock:{...this.structureStock},age:this.age,kills:this.kills,weaponLevel:this.weaponLevel,armorLevel:this.armorLevel,unlockedUnits:{...this.unlockedUnits}};}
+ saveProgress(){try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level:this.level,carry:this.campaignSnapshot()}));}catch(e){}this.saveMeta();}
  restoreProgress(){
   try{
    const raw=localStorage.getItem('akinci-birligi-save-v1');if(!raw)return;
@@ -778,6 +780,21 @@ class AkıncıScene extends Phaser.Scene{
    addButton(340,'SEFERE DEVAM ET',()=>this.pause(),true);addButton(420,'BÖLÜMÜ YENİDEN BAŞLAT',()=>this.retryLevel());addButton(500,'ANA MENÜYE DÖN',()=>this.returnToMainMenu());
   }else{this.pauseLayer?.destroy(true);this.pauseLayer=null;this.paused=false;}
  }
+ showMissionBriefing(){
+  const m=MISSION_STORY[Math.max(0,Math.min(MISSION_STORY.length-1,this.level-1))];this.paused=true;
+  const root=this.briefingLayer=this.add.container(0,0).setDepth(480),shade=this.add.rectangle(0,0,W,H,0x081019,.92).setOrigin(0).setInteractive(),art=this.add.graphics();
+  art.fillGradientStyle(0x14232c,0x14232c,0x45382c,0x45382c,1).fillRect(0,0,W,H);art.fillStyle(0x0b151a,.7).fillRect(0,0,510,H);art.fillStyle(0xc69a58,.16).fillCircle(1035,185,150);art.fillStyle(0xe5c58a,.8).fillCircle(1035,185,42);art.fillStyle(0x1d2b2b,.9).fillRect(0,470,W,250);
+  for(let i=0;i<9;i++){const x=640+i*70,h=80+(i%3)*24;art.fillStyle(i%2?0x34413e:0x263633).fillRect(x,470-h,48,h);art.fillStyle(0x172321).fillTriangle(x-8,470-h,x+24,445-h,x+56,470-h);}
+  root.add([art,shade]);root.add(this.add.text(76,64,'SEFER DEFTERİ  /  BÖLÜM '+String(this.level).padStart(2,'0'),{fontSize:'14px',fontStyle:'bold',color:'#d5b777',letterSpacing:3}).setDepth(481));
+  root.add(this.add.text(76,112,m[0],{fontFamily:'Georgia',fontSize:'38px',fontStyle:'bold',color:'#f4dfb5',stroke:'#1d1a16',strokeThickness:4,wordWrap:{width:620}}).setDepth(481));
+  root.add(this.add.text(78,185,m[1],{fontSize:'19px',color:'#e5dfd1',lineSpacing:8,wordWrap:{width:590}}).setDepth(481));
+  const info=(y,h,b,c)=>{const p=this.add.graphics();p.fillStyle(0x17252a,.96).fillRoundedRect(76,y,590,76,9);p.fillStyle(c,1).fillRoundedRect(76,y,5,76,2);p.lineStyle(1,0x9a805a,.65).strokeRoundedRect(76,y,590,76,9);root.add(p);root.add(this.add.text(96,y+12,h,{fontSize:'12px',fontStyle:'bold',color:'#d6b875',letterSpacing:1.5}).setDepth(482));root.add(this.add.text(96,y+34,b,{fontSize:'15px',color:'#f1e6cf',wordWrap:{width:545}}).setDepth(482));};
+  info(330,'İSTİHBARAT',m[2],0xa95a46);info(420,'KUMANDANIN EMRİ',m[3],0x6c9877);
+  root.add(this.add.text(78,530,'HEDEF  •  DÜŞMAN KALESİNİ ELE GEÇİR',{fontSize:'15px',fontStyle:'bold',color:'#f1d18b',letterSpacing:1}).setDepth(482));root.add(this.add.text(78,565,'Birliğini tertip et. Hatlarını koru. Sancağı ileri taşı.',{fontSize:'14px',color:'#c9c3b5'}).setDepth(482));
+  const start=this.add.container(920,590),bg=this.add.graphics();bg.fillStyle(0x8b4335,1).fillRoundedRect(-160,-31,320,62,9);bg.lineStyle(2,0xe2c58a,1).strokeRoundedRect(-160,-31,320,62,9);
+  const label=this.add.text(0,0,'MUHAREBEYE GİR  ›',{fontSize:'20px',fontStyle:'bold',color:'#fff0d5'}).setOrigin(.5),hit=this.add.rectangle(0,0,320,62,0xffffff,0).setInteractive({useHandCursor:true}).on('pointerup',()=>{root.destroy(true);this.briefingLayer=null;this.paused=false;this.say('Emir verildi. '+m[0]+' başladı.');});start.add([bg,label,hit]);root.add(start);
+  root.add(this.add.text(920,646,'AKINCI BİRLİĞİ  •  SERHAT SEFERİ',{fontSize:'11px',fontStyle:'bold',color:'#c5aa78',letterSpacing:2}).setOrigin(.5).setDepth(481));
+ }
  showMainMenu(){
   this.paused=true;const root=this.menuLayer=this.add.container(0,0).setDepth(500),g=this.add.graphics();
   g.fillGradientStyle(0x101b2a,0x101b2a,0x665044,0x665044,1).fillRect(0,0,W,H);g.fillStyle(0xe5b978,.12).fillCircle(1020,190,180);g.fillStyle(0xf2d4a0,.88).fillCircle(1020,190,55);g.fillStyle(0x202d32).fillRect(0,455,W,265);g.fillStyle(0x29343a).fillTriangle(510,500,790,230,1050,500).fillTriangle(800,500,1080,260,1370,500);
@@ -816,12 +833,12 @@ class AkıncıScene extends Phaser.Scene{
   root.add(back);
  }
  closeMainMenu(){this.menuLayer?.destroy(true);this.menuLayer=null;this.paused=false;this.say('Sefer başladı. Ordunu hazırla!');}
- startCurrentLevel(){const level=this.level;try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
- returnToMainMenu(){const level=this.level;try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));localStorage.removeItem('akinci-birligi-save-v1');}catch(e){}this.scene.restart({fresh:true,level,menu:true});}
+ startCurrentLevel(){const level=this.level,carry=this.campaignSnapshot();try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level,carry}));}catch(e){}this.scene.restart({fresh:true,level,menu:false,carry});}
+ returnToMainMenu(){this.saveProgress();const level=this.level,carry=this.campaignSnapshot();this.scene.restart({fresh:true,level,menu:true,carry});}
  startNewCampaign(){try{localStorage.removeItem('akinci-birligi-save-v1');localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level:1}));}catch(e){}this.scene.restart({fresh:true,level:1,menu:false});}
  resetAllProgress(){try{localStorage.removeItem('akinci-birligi-save-v1');localStorage.removeItem('akinci-birligi-campaign-v1');localStorage.removeItem('akinci-birligi-meta-v1');}catch(e){}this.scene.restart({fresh:true,level:1,menu:true});}
- nextLevel(){const level=Math.min(LEVELS.length,this.level+1);this.saveMeta();try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level}));}catch(e){}this.scene.restart({fresh:true,level,menu:false});}
- retryLevel(){this.saveMeta();this.scene.restart({fresh:true,level:this.level,menu:false});}
+ nextLevel(){const level=Math.min(LEVELS.length,this.level+1),carry=this.campaignSnapshot();carry.gold=Math.min(999,carry.gold+120);carry.food=Math.min(350,carry.food+35);this.saveMeta();try{localStorage.setItem('akinci-birligi-campaign-v1',JSON.stringify({level,carry}));}catch(e){}this.scene.restart({fresh:true,level,menu:false,carry});}
+ retryLevel(){const carry=this.campaignSnapshot();this.saveMeta();this.scene.restart({fresh:true,level:this.level,menu:false,carry});}
  finish(win){
   if(this.ended)return;this.ended=true;
   
