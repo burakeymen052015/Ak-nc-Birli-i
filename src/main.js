@@ -1030,7 +1030,31 @@ class AkıncıScene extends Phaser.Scene{
   for(let i=0;i<22;i++){const x=560+(i*31)%220,y=485+(i*17)%195,mote=this.add.circle(x,y,1.5+(i%3),i%2?0xe8c17d:0xb96b48,.5).setDepth(510);root.add(mote);this.tweens.add({targets:mote,x:x+Phaser.Math.Between(-12,12),y:y-Phaser.Math.Between(24,65),alpha:.06,duration:2100+(i%5)*300,yoyo:true,repeat:-1,delay:i*65});}
  }
 
-  showMenuPacks(){
+  showMenuRoster(){
+  this.menuRosterLayer?.destroy(true);
+  const root=this.menuRosterLayer=this.add.container(0,0).setDepth(570),shade=this.add.rectangle(0,0,W,H,0x071014,.96).setOrigin(0).setInteractive(),panel=this.add.graphics();
+  panel.fillStyle(0x142521,.99).fillRoundedRect(36,64,1208,590,16);panel.lineStyle(2,0xc7a66f,.95).strokeRoundedRect(36,64,1208,590,16);
+  panel.fillStyle(0x8e4035,1).fillRoundedRect(36,64,8,590,3);root.add([shade,panel]);
+  root.add(this.add.text(640,91,'BİRLİK OCAĞI',{fontFamily:'Georgia',fontSize:'30px',fontStyle:'bold',color:'#f1dcb4'}).setOrigin(.5));
+  root.add(this.add.text(640,129,'ASKER KOLEKSİYONU  •  AÇILAN BİRLİKLER VE YERLEŞTİRME HAKLARI',{fontSize:'12px',fontStyle:'bold',color:'#c8ad7b',letterSpacing:1.5}).setOrigin(.5));
+  Object.entries(TYPES).forEach(([key,v],i)=>{
+   const col=i%5,row=Math.floor(i/5),x=55+col*235,y=158+row*150,box=this.add.container(x,y),g=this.add.graphics();
+   const unlocked=!!this.unlockedUnits[key],count=this.reserves[key]??0,unlimited=key==='sword'||key==='bow';
+   g.fillStyle(unlocked?0x253a31:0x20282a,.98).fillRoundedRect(0,0,218,132,9);g.lineStyle(1.4,unlocked?0xb79b65:0x625e55,.9).strokeRoundedRect(0,0,218,132,9);
+   g.fillStyle(unlocked?v.color:0x55544c,.95).fillRoundedRect(8,8,58,82,7);
+   const portrait=this.soldier(x+37,y+91,key,false,1,2);portrait.setScale(.52);portrait.meta.walk.forEach(t=>t.stop());this.tweens.killTweensOf(portrait.meta.body);root.add(portrait);
+   box.add(g);
+   box.add(this.add.text(76,12,v.name,{fontSize:'15px',fontStyle:'bold',color:unlocked?'#fff0d5':'#c9c2b5'}));
+   box.add(this.add.text(76,40,'CAN  '+v.hp+'   •   HASAR  '+v.damage,{fontSize:'10px',fontStyle:'bold',color:'#d9c8a7'}));
+   box.add(this.add.text(76,61,'HIZ  '+v.speed+'   •   MENZİL  '+v.range,{fontSize:'10px',color:'#c7d0c2'}));
+   box.add(this.add.text(76,91,unlocked?(unlimited?'SINIRSIZ • AKÇE İLE YETİŞTİR':'HAK: '+count+' • AÇILDI'):'KİLİTLİ • PAKETTEN ÇIKAR',{fontSize:'10px',fontStyle:'bold',color:unlocked?'#a9e0bc':'#d3a69b'}));
+   root.add(box);
+  });
+  const back=this.add.text(640,620,'KARARGÂHA DÖN',{fontSize:'15px',fontStyle:'bold',color:'#fff0d5',backgroundColor:'#874337',padding:{x:26,y:12}}).setOrigin(.5).setInteractive({useHandCursor:true}).on('pointerup',()=>{root.destroy(true);this.menuRosterLayer=null;});
+  root.add(back);
+ }
+
+ showMenuPacks(){
   this.menuPackLayer?.destroy(true);
   const root=this.menuPackLayer=this.add.container(0,0).setDepth(560);
   const shade=this.add.rectangle(0,0,W,H,0x080f12,.94).setOrigin(0).setInteractive();
